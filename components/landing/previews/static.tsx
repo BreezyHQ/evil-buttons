@@ -11,6 +11,7 @@ import { DoubtButton } from "@/components/evil-buttons/doubt-button";
 import EvilEyeButton from "@/components/evil-buttons/evil-eye-button";
 import { GlitchButton } from "@/components/evil-buttons/glitch-button";
 import { MinecraftButton } from "@/components/evil-buttons/minecraft-button";
+import { TamperSealButton } from "@/components/evil-buttons/tamper-seal-button";
 import { RealisticSwitch } from "@/components/evil-buttons/realistic-switch";
 import TrollButton from "@/components/evil-buttons/troll-button";
 import { CooldownButton } from "@/components/evil-buttons/cooldown-button";
@@ -269,4 +270,8 @@ export function StaticTrollButtonPreview() {
 
 export function StaticMinecraftButtonPreview() {
   return <MinecraftButton>Singleplayer</MinecraftButton>;
+}
+
+export function StaticTamperSealButtonPreview() {
+  return <TamperSealButton>Delete project</TamperSealButton>;
 }

@@ -45,6 +45,7 @@ npx shadcn@latest add @evilbuttons/<component-name>
 - [ConfettiButton](https://www.evilbuttons.com/docs/confetti-button): A ringed dark button with a sparkle icon that fires a restrained confetti burst on click.
 - [AshBurstButton](https://www.evilbuttons.com/docs/ash-burst-button): A ringed dark button that glows like an ember on click and erupts ash that collides with it via Matter.js physics, piling onto its surface.
 - [MinecraftButton](https://www.evilbuttons.com/docs/minecraft-button): A pixel stone menu button that cracks every few taps, shatters into chips, and drops itself as a bobbing item you pick up to respawn it.
+- [TamperSealButton](https://www.evilbuttons.com/docs/tamper-seal-button): A dark action button sealed under a tamper-evident security label. Drag the dog-eared corner to peel it off, its adhesive side reads VOID, and a fresh seal is pressed on after every use.
 
 ## Source
 

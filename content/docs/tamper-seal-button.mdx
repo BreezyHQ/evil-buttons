@@ -1,0 +1,106 @@
+---
+title: TamperSealButton
+description: A dark action button sealed under a tamper-evident security label. Drag the dog-eared corner to peel it off, its adhesive side reads VOID, and a fresh seal is pressed on after every use.
+category: Interactive
+---
+
+TamperSealButton puts a dangerous action behind a silver security label, like the ones on server racks, meter boxes and warranty screws. The button does nothing until someone grabs the dog-eared corner and peels the label away. Its adhesive side reads VOID as it lifts. Pull past the tear point and it rips free, uncovering a clean black button with a dustbin icon. Click it and a fresh label, with the next serial number, is pressed back on.
+
+## Preview
+
+<PreviewCard live title="TamperSealButton" note="Drag the top-right corner">
+  <TamperSealButton>Delete project</TamperSealButton>
+</PreviewCard>
+
+## Variants
+
+### Stays open
+
+Set `resealAfter` to `0` to leave the button live once the seal is broken.
+
+<PreviewCard title="Stays open" note="No reseal">
+  <TamperSealButton resealAfter={0} sealLabel="Break seal to deploy">Deploy to production</TamperSealButton>
+</PreviewCard>
+
+### Stubborn adhesive
+
+A higher `tearThreshold` means the label has to come most of the way off before it lets go.
+
+<PreviewCard title="Stubborn adhesive" note="Tear at 65%">
+  <TamperSealButton tearThreshold={0.65} sealLabel="Authorized personnel only">Wipe database</TamperSealButton>
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/tamper-seal-button</Cmd>
+
+## Usage
+
+```tsx
+import { TamperSealButton } from "@/components/evil-buttons/tamper-seal-button";
+
+export function ButtonDemo() {
+  return (
+    <TamperSealButton
+      sealLabel="Peel to unlock"
+      onSealBreak={() => console.log("seal broken")}
+      onClick={() => deleteProject()}
+    >
+      Delete project
+    </TamperSealButton>
+  );
+}
+```
+
+## Props
+
+The component spreads any other `<button>` HTML attributes onto the button.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | `"Delete project"` | The action label, revealed once the seal is broken. |
+| `sealLabel` | `string` | `"Peel to unlock"` | Text printed on the seal. Also read out to screen readers while sealed. |
+| `serial` | `number` | `4213` | Serial number printed on the first seal. Every fresh seal counts up by one. It hides on buttons too narrow to fit it beside the seal label. |
+| `tearThreshold` | `number` | `0.4` | Share of the seal (0-1) that must be lifted off the button on release for it to tear free. The fold covers about as much again, so 0.4 already looks most of the way off. Lifting past 75% (or past the threshold, if higher) always tears. |
+| `resealAfter` | `number` | `1600` | Milliseconds after a click before a fresh seal goes back on. Set to `0` to stay unsealed. |
+| `onSealBreak` | `() => void` | - | Fired the moment the seal tears free and the button becomes live. |
+| `onClick` | `React.MouseEventHandler` | - | Fired only when the seal is broken. Clicks on a sealed button never reach it. |
+| `className` | `string` | - | Extra classes passed to the button. |
+
+## Good to know
+
+- Only the dog-eared corner is a handle. Hovering the seal lifts the corner a little, hovering the corner lifts it further, and a plain click on the seal gives slightly under your press, then tugs the corner to show where to grab.
+- Touch screens have no hover, so the first time the button scrolls mostly into view, the corner gives the same tug once to show where the handle is.
+- The foil is finely brushed along its length, like metallised label film. A soft band of light shimmers once across it on hover, breaking into streaks along the grain as light does on brushed metal, and turning the hologram as it passes. The same light sweeps once across the button when it comes alive, and across each fresh seal as it is smoothed down.
+- Under the seal the bin and label sit dimmed to 35%. They brighten the moment the seal tears free. Once live, hovering lifts the button and opens the bin lid, and pressing sinks it and slams the lid shut. The hover light is a soft wash from the top edge that tilts a few degrees towards the pointer, as if the button were turning slightly towards a lamp above it. The hairline rim tilts with it, and the angle glides after the pointer on a soft spring. Pressing pushes the button out of the light.
+- The motion follows classic animation principles:
+  - Grabbing the corner pinches it up first (anticipation). While you pull, the button leans towards your hand.
+  - The corner has weight: it follows your pointer on a stiff spring, trailing a little and overshooting when you stop. The adhesive holds the peel line while the paper stretches, then lets go in small, uneven steps, each with a tiny shudder through the button. Let go and the seal is judged from where your hand released it, not where the trailing corner had reached.
+  - While the adhesive holds, fine strands of glue stretch across the peel line, growing with the strain, and snap the instant it lets go.
+  - The fold answers your speed: a slow pull lets the paper roll over in a wide, soft curve, and a quick yank creases it tight and bright.
+  - On phones that support it, peeling by touch gives a tiny haptic tick each time the glue gives, and a firmer double pulse when the seal tears.
+  - Let go early and the seal slaps back with a flutter, while the button swings back past centre (follow-through).
+  - On a tear, the tension builds for a moment before the seal rips. It tumbles away in an arc as the button recoils and wobbles. The bin and label pop awake while the seal is still in the air (overlapping action).
+  - Pressing squashes the button flat, and it stretches tall as it springs back. Firing makes the bin squash, hop and land, and pulls the label in after it.
+  - A fresh seal is pressed on the way a hand applies one. It comes down from above, larger and with a soft shadow that tightens as it nears. It touches down along its left edge and is smoothed flat towards the right, while the button gives under the press. A band of light follows the thumb across, the corner springs up where the adhesive missed, the serial rolls over to the next number, and the dog-ear twinkles once.
+- The back of the seal is drawn as real security stock:
+  - A frosted adhesive coating with a fine matte grain, brightest where the fold catches the light and shading off towards the tip, with a pale cut edge.
+  - A faint security print in soft red: two crossing guilloche waves like the line work on a banknote, with light, widely spaced VOID lettering and small struck-through circle marks in a staggered grid. It turns with the paper as you pull, and reads true when the corner is pulled down and to the left.
+  - The front print (label, roundel, serial and frame) shows through faintly, reversed, as it would through thin label stock.
+  - The dog-eared corner is a pull tab with no adhesive, so the print fades out around it.
+  - The fold is rounded rather than knife-sharp: the paper turns through a narrow shaded band before it catches the light.
+  - The further you pull, the higher the flap stands off the seal, so its shadow falls further away, spreads and softens.
+- The padlock on the roundel unlocks as you peel. Its loop stays seated through the hover lift, starts to rise once you really pull, and is fully open just before the tear point, with the long leg still in the lock and the short leg free. Let go early and it closes again as the label snaps back.
+- Let go before the tear point and the label snaps back down.
+- From the keyboard, focusing the button lifts the corner as a hover does, <kbd>Enter</kbd> or <kbd>Space</kbd> peels the seal off, and pressing again fires the action.
+- Press <kbd>Escape</kbd> while dragging to call the peel off: the label settles back down and the release doesn't count as a click.
+- With reduced motion turned on, the seal fades away and back instead of peeling and flying off, and the glare, lid, bounce and twinkle effects are left out.
+- The button is 48px tall, the same height as SlideToDetonate and MinecraftButton, and at least 256px wide, with a deeper graded black and a hairline border that is brightest along the top edge. It casts a softer shadow in light mode than in dark. The seal sits inset 3px with a 10.5px radius so its corners run parallel to the button's 13.5px, with a holographic roundel on the left and a perforated serial stub on the right. A printed security frame runs round its edge, like the border on a banknote: a line of microtext reading SECURITY SEAL · VOID IF REMOVED, with a hairline inside it that the stub's perforation meets. The frame's seam sits under the dog-ear, and it lifts away with the corner as you peel. A faint darker edge runs round the bottom of the seal, so it reads as label stock sitting on the button rather than paint.
+- The seal's artwork scales with the button's height, so a `className` such as `h-10` or `h-14` keeps it in proportion.
+- The seal is drawn in SVG and follows the button's size, so a wider label or a `className` width works. Its text inherits your font.
+- The dustbin and padlock icons are `delete-dustbin-01` and `lock-close` from the free [Pikaicons](https://pikaicons.com) set (MIT), inlined in the component. The dustbin warms to red on hover and focus, only once the button is live.
+- The flap is allowed to hang past the button's edge while you peel, so leave a little room around it.
+
+## Registry
+
+The registry item includes `components/evil-buttons/tamper-seal-button.tsx` and installs `motion`, `clsx` and `tailwind-merge`. It uses `cn` from `@/lib/utils`. Both icons are inlined, so there is no icon package to install.

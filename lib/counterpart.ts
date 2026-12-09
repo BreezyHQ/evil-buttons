@@ -13,7 +13,7 @@ export const counterpart = {
 } as const;
 
 /** Buttons that only exist on this site (no page on the other one yet). */
-const ONLY_HERE = new Set<string>(["stretchy-button"]);
+const ONLY_HERE = new Set<string>(["stretchy-button", "tamper-seal-button"]);
 
 /** The other site's page for `pathname`, falling back to its docs index. */
 export function counterpartUrl(pathname: string): string {
