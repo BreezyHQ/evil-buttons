@@ -132,10 +132,10 @@ const handleCorners = [
  */
 function Selected({ children }: { children: ReactNode }) {
   return (
-    <span className="relative inline-block px-[0.1em]">
+    <span className="relative inline-block pr-[0.13em] pl-[0.05em]">
       <span
         aria-hidden
-        className="select-box pointer-events-none absolute inset-x-0 top-[0.06em] bottom-[-0.02em] border border-(--select) bg-[repeating-linear-gradient(135deg,color-mix(in_oklch,var(--select)_28%,transparent)_0_1px,transparent_1px_7px)]"
+        className="select-box pointer-events-none absolute inset-x-0 top-0 bottom-[0.05em] border border-(--select) bg-[repeating-linear-gradient(135deg,color-mix(in_oklch,var(--select)_28%,transparent)_0_1px,transparent_1px_7px)]"
       >
         {handleCorners.map((position) => (
           <span
