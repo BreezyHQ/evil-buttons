@@ -30,7 +30,6 @@ function Avatar({ item }: { item: Testimonial }) {
         alt=""
         width={36}
         height={36}
-        unoptimized
         className="chamfer size-9 shrink-0 bg-muted object-cover [--cut:6px]"
       />
     );
