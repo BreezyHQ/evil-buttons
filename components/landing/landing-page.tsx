@@ -119,6 +119,36 @@ function ShadcnChip() {
   );
 }
 
+const handleCorners = [
+  "-top-[4px] -left-[4px]",
+  "-top-[4px] -right-[4px]",
+  "-bottom-[4px] -left-[4px]",
+  "-right-[4px] -bottom-[4px]",
+];
+
+/**
+ * Wraps a phrase in a design-tool selection: a 1px blue box with a faint
+ * diagonal hatch and square handles on the corners. Decorative only.
+ */
+function Selected({ children }: { children: ReactNode }) {
+  return (
+    <span className="relative inline-block px-[0.1em]">
+      <span
+        aria-hidden
+        className="select-box pointer-events-none absolute inset-x-0 top-[0.06em] bottom-[-0.02em] border border-(--select) bg-[repeating-linear-gradient(135deg,color-mix(in_oklch,var(--select)_28%,transparent)_0_1px,transparent_1px_7px)]"
+      >
+        {handleCorners.map((position) => (
+          <span
+            key={position}
+            className={`absolute size-[7px] border border-(--select) bg-background ${position}`}
+          />
+        ))}
+      </span>
+      <span className="relative">{children}</span>
+    </span>
+  );
+}
+
 export function LandingPage({ categories, children }: LandingPageProps) {
   return (
     // <body> never scrolls, so the page is its own scroll container. Its
@@ -133,7 +163,9 @@ export function LandingPage({ categories, children }: LandingPageProps) {
         <section className="mx-auto flex max-w-4xl shrink-0 flex-col items-center px-4 pt-[clamp(0.75rem,5dvh,4rem)] text-center">
           <h1 className="text-[2.6rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-6xl lg:text-7xl short:text-4xl short:sm:text-5xl short:lg:text-6xl">
             {/* Always exactly two lines; the chip and "shadcn/ui" never wrap apart. */}
-            <span className="block">Animated buttons</span>
+            <span className="block">
+              Animated <Selected>buttons</Selected>
+            </span>
             <span className="block whitespace-nowrap">
               for <ShadcnChip />
               shadcn/ui
