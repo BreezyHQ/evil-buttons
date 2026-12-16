@@ -212,7 +212,7 @@ export function LandingPage({ categories, children }: LandingPageProps) {
             <div className="relative grid grid-cols-2 gap-3">
               <Link
                 href="/docs"
-                className="chamfer inline-flex h-11 items-center justify-center gap-2 bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors [--cut:10px] hover:bg-primary/90 sm:px-5 short:h-10"
+                className="inline-flex h-11 items-center justify-center gap-2 bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90 sm:px-5 short:h-10"
               >
                 Browse components
                 <ArrowRight className="size-4 max-[380px]:hidden" weight="bold" />
@@ -221,7 +221,7 @@ export function LandingPage({ categories, children }: LandingPageProps) {
                 href={siteConfig.github}
                 target="_blank"
                 rel="noreferrer"
-                className="chamfer-frame inline-flex h-11 items-center justify-center gap-2 px-3 text-sm font-medium whitespace-nowrap text-foreground [--cut:10px] hover:[--fill:var(--muted)] sm:px-5 short:h-10"
+                className="inline-flex h-11 items-center justify-center gap-2 border border-border bg-background px-3 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:bg-muted sm:px-5 short:h-10"
               >
                 <GithubLogo className="size-4" weight="bold" />
                 View on GitHub
