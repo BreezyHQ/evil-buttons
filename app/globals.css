@@ -223,26 +223,6 @@
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@keyframes docs-dot-swing {
-  0%,
-  100% {
-    transform: translateX(0) scale(1);
-  }
-  45% {
-    transform: translateX(-6px) scale(0.7);
-  }
-}
-
-.docs-dot-swing {
-  animation: docs-dot-swing 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .docs-dot-swing {
-    animation: none;
-  }
-}
-
 .docs-scroll {
   -ms-overflow-style: none;
   scrollbar-width: none;

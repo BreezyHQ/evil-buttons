@@ -54,44 +54,38 @@ function DocsNav({
 }) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
-  const dotRef = useRef<HTMLSpanElement>(null);
-  const swingRef = useRef<HTMLSpanElement>(null);
-  const lastY = useRef<number | null>(null);
+  const railRef = useRef<HTMLSpanElement>(null);
+  const placed = useRef(false);
 
   const activeUrl =
     pathname === DOCS_ROOT[frameworkOf(pathname)]
       ? (defaultPageUrl ?? pathname)
       : pathname;
 
-  // Pins the dot beside the active link. The first placement (and any
-  // re-measure after fonts or layout settle) is instant; route changes glide
-  // in y while the inner span swings out in x, tracing an arc.
+  // A dotted rail runs down the active section from its first link and curls
+  // into the current page. The first placement (and any re-measure after
+  // fonts or layout settle) is instant; route changes glide.
   useLayoutEffect(() => {
     const nav = navRef.current;
-    const dot = dotRef.current;
-    const swing = swingRef.current;
-    if (!nav || !dot || !swing) return;
+    const rail = railRef.current;
+    if (!nav || !rail) return;
 
-    const place = (animateMove: boolean) => {
+    const place = (animate: boolean) => {
       const link = nav.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!link) {
-        dot.style.opacity = "0";
-        lastY.current = null;
+      const list = link?.closest("ul");
+      if (!link || !list) {
+        rail.style.opacity = "0";
+        placed.current = false;
         return;
       }
 
-      const y = link.offsetTop + link.offsetHeight / 2;
-      const moved = lastY.current !== null && lastY.current !== y;
-      dot.dataset.animate = animateMove && moved ? "true" : "false";
-      dot.style.transform = `translateY(${y}px)`;
-      dot.style.opacity = "1";
-
-      if (animateMove && moved) {
-        swing.classList.remove("docs-dot-swing");
-        void swing.offsetWidth;
-        swing.classList.add("docs-dot-swing");
-      }
-      lastY.current = y;
+      const top = list.offsetTop + 6;
+      const bottom = link.offsetTop + link.offsetHeight / 2;
+      rail.dataset.animate = animate && placed.current ? "true" : "false";
+      rail.style.transform = `translateY(${top}px)`;
+      rail.style.height = `${Math.max(bottom - top, 8)}px`;
+      rail.style.opacity = "1";
+      placed.current = true;
     };
 
     place(true);
@@ -104,15 +98,27 @@ function DocsNav({
   return (
     <nav ref={navRef} aria-label="Docs" className="relative flex flex-col gap-6">
       <span
-        ref={dotRef}
+        ref={railRef}
         aria-hidden
         data-animate="false"
-        className="pointer-events-none absolute top-0 left-3 opacity-0 data-[animate=true]:transition-transform data-[animate=true]:duration-500 data-[animate=true]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none!"
+        className="pointer-events-none absolute top-0 left-[15px] w-3 text-brand opacity-0 data-[animate=true]:transition-[transform,height] data-[animate=true]:duration-500 data-[animate=true]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none!"
       >
-        <span
-          ref={swingRef}
-          className="-mt-[3px] block size-1.5 rounded-full bg-brand"
-        />
+        <span className="absolute top-0 bottom-[6px] left-0 w-[2px] bg-[radial-gradient(circle,currentColor_0.75px,transparent_1.1px)] bg-size-[2px_4px] bg-repeat-y" />
+        <svg
+          viewBox="0 0 12 6"
+          width="12"
+          height="6"
+          fill="none"
+          className="absolute -bottom-[0.75px] left-0 overflow-visible"
+        >
+          <path
+            d="M1 0 Q1 5.25 6 5.25 H11"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeDasharray="0 4"
+          />
+        </svg>
       </span>
       {sections.map((section) => (
         <div key={section.title} className="flex flex-col gap-1.5">
@@ -132,7 +138,7 @@ function DocsNav({
                       "block truncate rounded-md py-1.5 pr-3 text-sm transition-[padding,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
                       active
                         ? "pl-7 font-medium text-foreground"
-                        : "pl-3 text-muted-foreground hover:pl-4 hover:text-foreground",
+                        : "pl-7 text-muted-foreground hover:pl-8 hover:text-foreground",
                     )}
                   >
                     {page.title}
