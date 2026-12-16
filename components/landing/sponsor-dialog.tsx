@@ -2,10 +2,8 @@
 
 import { ArrowUpRightIcon, CheckIcon, MinusIcon, XLogoIcon } from "@phosphor-icons/react";
 import { type CSSProperties, type ReactNode, useState } from "react";
-import { SponsorShader } from "@/components/landing/sponsor-shader";
 import {
   perks,
-  type SponsorTier,
   sponsorTiers,
   type TierId,
 } from "@/components/landing/sponsor-tiers";
@@ -16,31 +14,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useAppTheme } from "@/hooks/use-app-theme";
 import { cn } from "@/lib/utils";
 
 const CONTACT_URL = "https://x.com/radiumcoders";
 
-/** The dialog's --popover, so the shader melts into it. */
-const POPOVER = { dark: "#171717", light: "#ffffff" };
-
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-
-/** Tier-colored light from above, if the shader can't run. */
-function TierGlow({ tier, active }: { tier: SponsorTier; active: boolean }) {
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        "pointer-events-none absolute inset-x-0 top-0 h-64 transition-opacity duration-500",
-        active ? "opacity-100" : "opacity-0",
-      )}
-      style={{
-        background: `radial-gradient(90% 100% at 50% 0%, color-mix(in oklch, ${tier.accent} 26%, transparent), transparent 70%)`,
-      }}
-    />
-  );
-}
 
 /**
  * Sponsorship details, opened from an open slot on the landing. Starts on
@@ -56,9 +34,7 @@ export function SponsorDialog({
   pageViews: number | null;
   children: ReactNode;
 }) {
-  const theme = useAppTheme();
   const [tierId, setTierId] = useState(initialTier);
-  const [shaderFailed, setShaderFailed] = useState(false);
   const tier = sponsorTiers.find((t) => t.id === tierId) ?? sponsorTiers[0];
 
   return (
@@ -66,47 +42,18 @@ export function SponsorDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent
         // Scrolls rather than overflowing on short phones; the footer stays put.
-        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 font-display sm:max-w-md"
         style={
           { "--tier": tier.accent, "--cta": tier.cta, "--cta-ink": tier.ctaInk } as CSSProperties
         }
       >
-        {/* Dithered glow in the tier's colors, fading out before the perks. The
-            layer clips itself to the dialog's corners: a masked WebGL canvas can
-            escape the parent's rounded overflow clip and paint square corners. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden rounded-t-[inherit] mask-[linear-gradient(to_bottom,black_35%,transparent)] [clip-path:inset(0_round_var(--radius-xl)_var(--radius-xl)_0_0)]"
-        >
-          {shaderFailed ? (
-            sponsorTiers.map((option) => (
-              <TierGlow key={option.id} tier={option} active={option.id === tierId} />
-            ))
-          ) : (
-            <SponsorShader
-              theme={theme}
-              palette={tier.palette}
-              background={POPOVER}
-              onError={(error) => {
-                console.warn("Sponsor shader disabled:", error.message);
-                setShaderFailed(true);
-              }}
-              className="opacity-75"
-            />
-          )}
-          {/* Keeps the left-aligned heading legible; the glow stays vivid on the right. */}
-          <div className="absolute inset-0 bg-[linear-gradient(100deg,var(--popover)_15%,color-mix(in_oklch,var(--popover)_65%,transparent)_55%,transparent_90%)]" />
-        </div>
-
         <div className="docs-scroll relative flex flex-col gap-5 overflow-y-auto p-5">
           <div>
             <p className="font-mono text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
               Sponsorship
             </p>
             <DialogTitle className="mt-2 text-xl font-semibold tracking-[-0.02em]">
-              Sponsor{" "}
-              <span className="font-pixel-display font-normal text-brand">Evil</span>{" "}
-              Buttons
+              Sponsor Evil Buttons
             </DialogTitle>
             <DialogDescription className="mt-1.5">
               Put your logo in front of developers picking components for their next build
@@ -152,7 +99,7 @@ export function SponsorDialog({
           <div>
             <div className="flex items-end justify-between gap-3">
               <p className="flex items-baseline gap-2">
-                <span className="font-pixel-display text-5xl leading-none tracking-tight">
+                <span className="font-display text-5xl leading-none tracking-tight">
                   ${tier.price}
                 </span>
                 <span className="text-sm text-muted-foreground">per month</span>
@@ -187,8 +134,8 @@ export function SponsorDialog({
 
             {tier.id === "sponsor" ? (
               <p className="mt-3 text-xs text-muted-foreground">
-                Shadcn Labs keeps its hero spot as our founding sponsor. They backed Evil
-                Buttons before there were tiers.
+                Shadcn Labs is our founding sponsor. They backed Evil Buttons before
+                there were tiers.
               </p>
             ) : null}
           </div>

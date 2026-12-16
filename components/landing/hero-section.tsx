@@ -41,11 +41,11 @@ export function HeroSection({ trapped = false }: HeroSectionProps) {
                 <img
                   src="/logo.png"
                   alt="Evil Buttons"
-                  width={288}
-                  height={192}
+                  width={512}
+                  height={512}
                   className="h-auto w-9 sm:w-10"
                 />
-                <span className="font-pixel-display text-base sm:text-lg">
+                <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
                   Evil Buttons
                 </span>
               </div>
@@ -57,11 +57,11 @@ export function HeroSection({ trapped = false }: HeroSectionProps) {
                 <img
                   src="/logo.png"
                   alt="Evil Buttons"
-                  width={288}
-                  height={192}
+                  width={512}
+                  height={512}
                   className="h-auto w-9 sm:w-10"
                 />
-                <span className="font-pixel-display text-base sm:text-lg">
+                <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
                   Evil Buttons
                 </span>
               </Link>

@@ -53,6 +53,7 @@ export function DocsCommandMenu({ pages }: { pages: DocsNavPage[] }) {
       onOpenChange={setOpen}
       title="Search docs"
       description="Jump to a button documentation page"
+      className="font-display"
     >
       <Command>
         <CommandInput placeholder="Search buttons…" />

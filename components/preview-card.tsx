@@ -22,7 +22,7 @@ export function PreviewCard({ live, source, children }: PreviewCardProps) {
   }
 
   return (
-    <DocsFrame innerClassName="flex min-h-104 items-center justify-center px-6 py-10">
+    <DocsFrame innerClassName="button-stage flex min-h-104 items-center justify-center px-6 py-10">
       {children}
     </DocsFrame>
   );

@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     version="1.1"
+     width="730"
+     height="730"
+     viewBox="148 132 730 730">
+  <title>Evil Buttons</title>
+
+  <defs>
+    <linearGradient id="face-shading" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#171717"/>
+      <stop offset="55%" stop-color="#141415"/>
+      <stop offset="100%" stop-color="#101011"/>
+    </linearGradient>
+
+    <linearGradient id="top-bevel" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c9c9cc"/>
+      <stop offset="50%" stop-color="#bdbdc1"/>
+      <stop offset="100%" stop-color="#afafb3"/>
+    </linearGradient>
+
+    <linearGradient id="upper-left-bevel" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d0d0d3"/>
+      <stop offset="100%" stop-color="#ceced1"/>
+    </linearGradient>
+
+    <linearGradient id="upper-right-bevel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bdbdc1"/>
+      <stop offset="100%" stop-color="#b5b5b9"/>
+    </linearGradient>
+
+    <linearGradient id="left-bevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#919195"/>
+      <stop offset="55%" stop-color="#8d8d91"/>
+      <stop offset="100%" stop-color="#929296"/>
+    </linearGradient>
+
+    <linearGradient id="right-bevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#747478"/>
+      <stop offset="55%" stop-color="#717175"/>
+      <stop offset="100%" stop-color="#78787c"/>
+    </linearGradient>
+
+    <linearGradient id="lower-left-bevel" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#555559"/>
+      <stop offset="100%" stop-color="#737377"/>
+    </linearGradient>
+
+    <linearGradient id="lower-right-bevel" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#69696d"/>
+      <stop offset="100%" stop-color="#505054"/>
+    </linearGradient>
+
+    <linearGradient id="bottom-bevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#252527"/>
+      <stop offset="100%" stop-color="#242426"/>
+    </linearGradient>
+
+    <linearGradient id="cyan-flame" gradientUnits="userSpaceOnUse"
+                    x1="514" y1="232" x2="514" y2="700">
+      <stop offset="0%" stop-color="#4cf7ff"/>
+      <stop offset="35%" stop-color="#37efff"/>
+      <stop offset="70%" stop-color="#20e5ff"/>
+      <stop offset="100%" stop-color="#10d7fa"/>
+    </linearGradient>
+
+    <linearGradient id="blue-flame" gradientUnits="userSpaceOnUse"
+                    x1="514" y1="256" x2="514" y2="677">
+      <stop offset="0%" stop-color="#008bff"/>
+      <stop offset="22%" stop-color="#0076ff"/>
+      <stop offset="48%" stop-color="#0082ff"/>
+      <stop offset="75%" stop-color="#0078ff"/>
+      <stop offset="100%" stop-color="#006fff"/>
+    </linearGradient>
+
+    <path id="face" d="
+      M293 178
+      H734
+      L816 263
+      V669
+      L731 758
+      H296
+      L210 669
+      V263
+      Z"/>
+
+    <clipPath id="face-clip" clipPathUnits="userSpaceOnUse">
+      <use xlink:href="#face"/>
+    </clipPath>
+
+    <!-- All flame geometry is aligned to integer pixel coordinates. -->
+    <path id="flame-outline" d="
+      M514 232
+      H609 V373
+      H586 V420
+      H630 V398
+      H652 V376
+      H673 V354
+      H697 V473
+      H673 V496
+      H651 V517
+      H697 V613
+      H673 V637
+      H651 V659
+      H630 V677
+      H606 V700
+      H380 V647
+      H355 V622
+      H331 V419
+      H355 V391
+      H381 V354
+      H408 V420
+      H420 V398
+      H442 V306
+      H465 V281
+      H490 V256
+      H514 V232
+      Z"/>
+
+    <path id="flame-body" d="
+      M514 256
+      H586 V373
+      H567 V442
+      H630 V420
+      H652 V398
+      H673 V473
+      H651 V496
+      H630 V538
+      H673 V613
+      H651 V637
+      H630 V647
+      H606 V677
+      H402 V647
+      H380 V622
+      H355 V419
+      H381 V391
+      H408 V442
+      H420 V420
+      H442 V398
+      H465 V306
+      H490 V281
+      H514 V256
+      Z"/>
+
+    <path id="flame-core" d="
+      M537 354
+      H561 V472
+      H537 V499
+      H514 V547
+      H560 V526
+      H600 V592
+      H577 V619
+      H553 V646
+      H433 V585
+      H408 V500
+      H434 V469
+      H465 V441
+      H490 V415
+      H514 V373
+      H537 V354
+      Z"/>
+
+    <clipPath id="body-clip" clipPathUnits="userSpaceOnUse">
+      <use xlink:href="#flame-body"/>
+    </clipPath>
+
+    <filter id="outer-glow" filterUnits="userSpaceOnUse"
+            x="228" y="156" width="572" height="628"
+            color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="22" result="wide"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="near"/>
+      <feComponentTransfer in="wide" result="wide-soft">
+        <feFuncA type="linear" slope="0.55"/>
+      </feComponentTransfer>
+      <feComponentTransfer in="near" result="near-soft">
+        <feFuncA type="linear" slope="0.35"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="wide-soft"/>
+        <feMergeNode in="near-soft"/>
+      </feMerge>
+    </filter>
+
+    <filter id="body-depth" filterUnits="userSpaceOnUse"
+            x="290" y="190" width="448" height="552"
+            color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
+    </filter>
+
+    <filter id="core-glow" filterUnits="userSpaceOnUse"
+            x="320" y="266" width="368" height="468"
+            color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="wide"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="near"/>
+      <feMerge>
+        <feMergeNode in="wide"/>
+        <feMergeNode in="near"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Graphite keycap -->
+  <g>
+    <path fill="#66666a" d="
+      M272 153
+      H754
+      L847 248
+      V746
+      L756 841
+      H270
+      L179 746
+      V248
+      Z"/>
+
+    <path fill="url(#top-bevel)"
+          d="M272 153 H754 L734 178 H293 Z"/>
+
+    <path fill="url(#upper-left-bevel)"
+          d="M179 248 L272 153 L293 178 L210 263 Z"/>
+
+    <path fill="url(#upper-right-bevel)"
+          d="M754 153 L847 248 L816 263 L734 178 Z"/>
+
+    <path fill="url(#left-bevel)"
+          d="M179 248 L210 263 V669 L179 698 Z"/>
+
+    <path fill="url(#right-bevel)"
+          d="M816 263 L847 248 V698 L816 669 Z"/>
+
+    <path fill="url(#lower-left-bevel)"
+          d="M179 698 L210 669 L296 758 L270 841 L179 746 Z"/>
+
+    <path fill="url(#lower-right-bevel)"
+          d="M816 669 L847 698 V746 L756 841 L731 758 Z"/>
+
+    <path fill="url(#bottom-bevel)"
+          d="M296 758 H731 L756 841 H270 Z"/>
+
+    <use xlink:href="#face" fill="url(#face-shading)"/>
+  </g>
+
+  <!-- Blue light cast onto the keycap face -->
+  <g clip-path="url(#face-clip)">
+    <use xlink:href="#flame-outline"
+         fill="#006dff"
+         filter="url(#outer-glow)"/>
+  </g>
+
+  <!-- Pixel-art flame -->
+  <g shape-rendering="crispEdges">
+    <use xlink:href="#flame-outline" fill="url(#cyan-flame)"/>
+    <use xlink:href="#flame-body" fill="#0098ff"/>
+  </g>
+
+  <!-- Internal blue shading and cyan incandescence -->
+  <g clip-path="url(#body-clip)">
+    <use xlink:href="#flame-body"
+         fill="url(#blue-flame)"
+         filter="url(#body-depth)"/>
+    <use xlink:href="#flame-core"
+         fill="#00eaff"
+         filter="url(#core-glow)"/>
+  </g>
+
+  <!-- White-hot pixel core -->
+  <use xlink:href="#flame-core"
+       fill="#ffffff"
+       shape-rendering="crispEdges"/>
+</svg>

@@ -22,7 +22,7 @@ const layout: Record<TierId, { size: string; slots: Slot[] }> = {
 };
 
 /** Platform sponsors give a service rather than money, so they sit outside the paid tiers. */
-const PLATFORM_ACCENT = "oklch(0.62 0.19 260)";
+const PLATFORM_ACCENT = "var(--muted-foreground)";
 const CONTACT_URL = "https://x.com/radiumcoders";
 
 function TierLabel({ label, accent }: { label: string; accent: string }) {
@@ -54,7 +54,7 @@ function OpenSlot({
         )}
       >
         <PlusIcon className="size-3.5 shrink-0" />
-        DM me if you&apos;re interested
+        Become a sponsor
       </button>
     </SponsorDialog>
   );
@@ -132,7 +132,7 @@ export function SponsorsSection({ pageViews }: { pageViews: number | null }) {
     <section className="bg-background px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto max-w-5xl">
         <h2 className="mx-auto max-w-md text-center text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Evil Buttons is backed and supported by the finest
+          Supported by our sponsors
         </h2>
 
         {sponsorTiers.map((tier) => {

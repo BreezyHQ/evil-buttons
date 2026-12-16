@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { CounterpartChip } from "@/components/counterpart-chip";
-import { DocsHeaderShader } from "@/components/docs-header-shader";
 import { DocsPageActions } from "@/components/docs-page-actions";
 import { getMDXComponents } from "@/components/mdx";
 import { PreviewCard } from "@/components/preview-card";
@@ -68,7 +67,6 @@ export default async function DocsPage({ params }: DocsPageProps) {
   return (
     <div className="flex w-full justify-center gap-10">
       <div className="relative min-h-dvh w-full max-w-4xl min-w-0 bg-background px-6 pt-16 pb-24 md:my-1.5 md:min-h-[calc(100dvh-0.75rem)] md:rounded-2xl md:border md:border-border md:px-10 md:pt-12">
-        <DocsHeaderShader className="absolute inset-x-0 top-0 h-[28rem] md:h-[36rem] md:rounded-t-[15px]" />
         <JsonLd
           data={[
             createTechArticleJsonLd({

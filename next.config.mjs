@@ -10,6 +10,12 @@ const nextConfig = {
         destination: "/docs/realistic-switch",
         permanent: true,
       },
+      // The "part of Shadcn Labs" announcement page; they're a sponsor now.
+      {
+        source: "/shadcn-labs",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };

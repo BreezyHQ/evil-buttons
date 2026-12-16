@@ -5,9 +5,9 @@ const DEFAULT_SITE_URL = "https://www.evilbuttons.com";
 export const siteConfig = {
   name: "Evil Buttons",
   shortName: "EvilButtons",
-  tagline: "Animated shadcn/ui components with Motion",
+  tagline: "Animated button components for shadcn/ui",
   description:
-    "A shadcn/ui registry of animated buttons built With an Evil Touch. Live previews, copy-paste docs, and one-command CLI installs.",
+    "Interactive, animated button components for shadcn/ui, built with React, Tailwind CSS and Motion. Live previews, documented props and one-command installs. Open source.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/$/, ""),
   locale: "en_US",
   github: "https://github.com/shadcn-labs/evil-buttons",
@@ -91,8 +91,6 @@ export const rootMetadata: Metadata = {
       "max-image-preview": "large",
       "max-snippet": -1,
     },
-  },
-  icons: {
   },
   other: {
     "msapplication-TileColor": "#000000",

@@ -29,7 +29,7 @@ export function DocsShell({
   return (
     <div
       data-docs-scroll
-      className="docs-scroll relative h-dvh overflow-y-auto bg-background text-foreground md:bg-chrome"
+      className="docs-scroll relative h-dvh overflow-y-auto bg-background font-display text-foreground md:bg-chrome"
     >
       <div className="mx-auto flex w-full max-w-[1440px] md:gap-4 md:px-3 lg:gap-6">
         <DocsSidebar
@@ -42,9 +42,9 @@ export function DocsShell({
             >
               <Image
                 src="/logo.png"
-                alt="EvilButtons"
-                width={288}
-                height={192}
+                alt=""
+                width={512}
+                height={512}
                 className="h-auto w-7"
               />
               <span className="text-[15px] font-semibold tracking-tight">

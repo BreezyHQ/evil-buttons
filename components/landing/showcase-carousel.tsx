@@ -115,7 +115,7 @@ function VariantPicker({
     <div
       role="radiogroup"
       aria-label="Variant"
-      className="flex items-center gap-0.5 rounded-lg bg-muted/60 p-0.5"
+      className="chamfer flex items-center gap-0.5 bg-muted/60 p-0.5 [--cut:6px]"
     >
       {variants.map((variant) => (
         <button
@@ -125,7 +125,7 @@ function VariantPicker({
           aria-checked={variant === value}
           onClick={() => onChange(variant)}
           className={cn(
-            "h-6 rounded-md px-2 text-xs font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "chamfer h-6 px-2 text-xs font-medium capitalize transition-colors [--cut:4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             variant === value
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground",
@@ -139,7 +139,7 @@ function VariantPicker({
 }
 
 const actionPill =
-  "inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 text-xs font-medium text-muted-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_12px_-4px_rgb(0_0_0/0.12)] backdrop-blur-md transition-[color,transform,box-shadow] hover:-translate-y-px hover:text-foreground hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_16px_-6px_rgb(0_0_0/0.18)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "chamfer-frame inline-flex h-7 items-center gap-1.5 px-3 text-xs font-medium text-muted-foreground backdrop-blur-md transition-[color,transform] [--cut:6px] [--fill:color-mix(in_oklch,var(--background)_80%,transparent)] hover:-translate-y-px hover:text-foreground active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function ShowcaseCard({
   item,
@@ -174,11 +174,11 @@ function ShowcaseCard({
   };
 
   return (
-    <article className="flex h-full flex-col rounded-xl bg-muted p-1 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.25)] dark:bg-[color-mix(in_oklch,var(--muted)_45%,var(--background))]">
+    <article className="chamfer flex h-full flex-col bg-muted p-1 [--cut:14px] dark:bg-[color-mix(in_oklch,var(--muted)_45%,var(--background))]">
       <header className="flex h-9 shrink-0 items-center justify-between gap-3 pr-1 pl-2.5">
         <h3 className="truncate text-sm font-medium">{item.name}</h3>
       </header>
-      <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-background">
+      <div className="chamfer-frame min-h-0 flex-1 overflow-hidden [--cut:11px]">
         <div className="relative h-full px-6 pt-8 pb-14">
           {category ? (
             <span className="absolute top-3 left-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
@@ -194,7 +194,8 @@ function ShowcaseCard({
               />
             </div>
           ) : null}
-          <FitToContainer key={variant}>
+          {/* Live buttons keep their own type, not the landing's display face. */}
+          <FitToContainer key={variant} className="button-stage">
             <ShowcasePreview
               registryName={item.registryName}
               variant={variant}
@@ -217,37 +218,6 @@ function ShowcaseCard({
         </div>
       </div>
     </article>
-  );
-}
-
-/** Soft blurred light behind the stage: brand red in the middle, foreground at the sides. */
-function GlowBackdrop() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 1200 600"
-      preserveAspectRatio="xMidYMid slice"
-      className="pointer-events-none absolute inset-x-0 -top-24 -bottom-24 -z-0 mx-auto h-[calc(100%+12rem)] w-full max-w-6xl text-foreground"
-    >
-      <defs>
-        <filter id="showcase-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="70" />
-        </filter>
-      </defs>
-      <g filter="url(#showcase-glow)" fill="currentColor">
-        <ellipse
-          cx="600"
-          cy="330"
-          rx="260"
-          ry="150"
-          opacity="0.1"
-          fill="currentColor"
-          className="text-brand"
-        />
-        <ellipse cx="380" cy="380" rx="170" ry="100" opacity="0.04" />
-        <ellipse cx="820" cy="380" rx="170" ry="100" opacity="0.04" />
-      </g>
-    </svg>
   );
 }
 
@@ -311,7 +281,6 @@ export function ShowcaseCarousel({
 
   return (
     <div className="relative h-full w-full">
-      <GlowBackdrop />
       <div
         role="region"
         aria-roledescription="carousel"
@@ -359,7 +328,7 @@ export function ShowcaseCarousel({
                     onClick={() => {
                       if (!swiped.current) step(offset);
                     }}
-                    className="absolute inset-0 cursor-pointer rounded-xl"
+                    className="chamfer absolute inset-0 cursor-pointer [--cut:14px]"
                     aria-label={`Show ${item.name}`}
                   />
                 ) : null}

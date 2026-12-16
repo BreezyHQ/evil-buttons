@@ -536,7 +536,7 @@ export default function DetonationOverlay({
           <div className="flex animate-in flex-col items-center text-center duration-700 fade-in zoom-in-95">
             <h2
               id="detonation-title"
-              className="font-pixel-display text-4xl tracking-tight text-orange-50 drop-shadow-[0_0_24px_rgb(255_120_40/0.55)] sm:text-6xl"
+              className="font-display text-4xl tracking-tight text-orange-50 drop-shadow-[0_0_24px_rgb(255_120_40/0.55)] sm:text-6xl"
             >
               You burned it all down.
             </h2>

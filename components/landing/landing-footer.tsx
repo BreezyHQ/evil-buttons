@@ -1,6 +1,6 @@
 "use client";
 
-import { ShaderBackdrop, TopScrim } from "@/components/landing/shader-backdrop";
+import Link from "next/link";
 import { siteConfig } from "@/lib/seo";
 
 const LICENSE_URL = `${siteConfig.github}/blob/main/LICENSE`;
@@ -39,17 +39,15 @@ export function LandingFooter() {
     // margin: a scroll container drops its last child's bottom margin.
     <div className="p-1 sm:p-1.5">
       <footer className="relative isolate flex min-h-[30rem] flex-col overflow-hidden rounded-2xl border border-border sm:min-h-[38rem] sm:rounded-3xl">
-        <div className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit] landing-bg">
-          <ShaderBackdrop />
-          <TopScrim />
-        </div>
-
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6">
           <p
             aria-hidden
             className="mt-auto pt-16 text-[clamp(3.5rem,20vw,11.5rem)] leading-[0.86] font-semibold tracking-[-0.05em] text-foreground select-none"
           >
-            <span className="block font-pixel-display font-normal tracking-[-0.02em]">Evil</span>
+            {/* Easter egg: a quiet link into the /drop trap. */}
+            <Link href="/drop" tabIndex={-1} className="block w-fit cursor-default">
+              Evil
+            </Link>
             <span className="block">Buttons.</span>
           </p>
 

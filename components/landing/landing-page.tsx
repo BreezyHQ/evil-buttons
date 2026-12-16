@@ -10,10 +10,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { ShaderBackdrop, TopScrim } from "@/components/landing/shader-backdrop";
 import { ShowcaseCarousel } from "@/components/landing/showcase-carousel";
+import { showcase } from "@/components/landing/showcase";
 import { SponsorRibbon } from "@/components/landing/sponsor-ribbon";
-import { ShadcnLabsLogotype } from "@/components/shadcn-labs";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { siteConfig } from "@/lib/seo";
 import { toggleTheme } from "@/lib/theme-preference";
@@ -31,13 +30,13 @@ const navLinks = [
 ];
 
 const navIcon =
-  "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "chamfer inline-flex size-8 items-center justify-center text-muted-foreground [--cut:5px] transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function Navbar() {
   const isDark = useAppTheme() === "dark";
 
   return (
-    <header className="shrink-0">
+    <header className="shrink-0 font-display">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
@@ -46,11 +45,11 @@ export function Navbar() {
           <Image
             src="/logo.png"
             alt=""
-            width={288}
-            height={192}
-            className="h-auto w-7"
+            width={512}
+            height={512}
+            className="size-8"
           />
-          <span className="font-pixel-display text-base">
+          <span className="text-base font-semibold tracking-tight">
             Evil Buttons
           </span>
         </Link>
@@ -59,7 +58,7 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+              className="chamfer inline-flex h-8 items-center px-2.5 text-sm font-medium text-muted-foreground transition-colors [--cut:5px] hover:bg-foreground/5 hover:text-foreground"
             >
               {link.label}
             </Link>
@@ -70,7 +69,7 @@ export function Navbar() {
             rel="noopener"
             title="Evil Buttons for GPUI (Rust)"
             // No room beside the theme toggle on phones; the footer links it there.
-            className="hidden h-8 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
+            className="chamfer hidden h-8 items-center px-2.5 text-sm font-medium [--cut:5px] text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
           >
             GPUI
           </a>
@@ -97,22 +96,26 @@ export function Navbar() {
   );
 }
 
-/** "Part of Shadcn Labs" chip above the headline: the way into /shadcn-labs. */
-function PartOfShadcnLabs() {
+/**
+ * The shadcn/ui mark on a small graphite keycap, tipped a few degrees inline in
+ * the headline (it echoes the keycap logo), with chamfered corners like Chakra
+ * Petch. Sized in em so it tracks the headline; straightens on hover.
+ */
+function ShadcnChip() {
   return (
-    <Link
-      href="/shadcn-labs"
-      aria-label="Part of Shadcn Labs"
-      className="group mb-6 inline-flex h-8 items-center gap-2 rounded-full border border-foreground/10 bg-background/75 pr-3 pl-3.5 text-[13px] font-medium text-foreground/75 shadow-xs backdrop-blur-md transition-colors hover:border-foreground/20 hover:bg-background/90 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring short:mb-3"
+    // overflow-hidden makes the box's bottom edge its baseline, so align
+    // centers the tile on the capitals instead of hanging off the SVG's baseline.
+    <span
+      aria-hidden
+      className="mr-[0.2em] inline-block size-[0.76em] -rotate-[8deg] overflow-hidden align-[-0.04em] transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] hover:rotate-0 motion-reduce:transition-none"
     >
-      Part of
-      <ShadcnLabsLogotype className="h-3 w-auto text-foreground" />
-      <ArrowRight
-        aria-hidden
-        className="size-3.5 text-foreground/60 transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-foreground"
-        weight="bold"
-      />
-    </Link>
+      <span className="chamfer flex size-full items-center justify-center bg-foreground text-background [--cut:0.18em]">
+        <svg viewBox="0 0 256 256" fill="none" className="size-[0.5em]">
+          <line x1="208" y1="128" x2="128" y2="208" stroke="currentColor" strokeLinecap="round" strokeWidth="30" />
+          <line x1="192" y1="40" x2="40" y2="192" stroke="currentColor" strokeLinecap="round" strokeWidth="30" />
+        </svg>
+      </span>
+    </span>
   );
 }
 
@@ -121,53 +124,46 @@ export function LandingPage({ categories, children }: LandingPageProps) {
     // <body> never scrolls, so the page is its own scroll container. Its
     // scrollbar is hidden like the docs', since a native one reads as a
     // grey rail beside the rounded frames.
-    <div className="docs-scroll h-full overflow-y-auto bg-background text-foreground">
-      {/* First screen: an inset, rounded frame that also clips the carousel. */}
-      <div className="relative isolate m-1 flex h-[calc(100dvh-0.5rem)] flex-col overflow-hidden rounded-2xl border border-border sm:m-1.5 sm:h-[calc(100dvh-0.75rem)] sm:rounded-3xl">
-        <div className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit] landing-bg">
-          <ShaderBackdrop />
-          <TopScrim />
-        </div>
+    <div className="docs-scroll h-full overflow-y-auto bg-background font-display text-foreground">
+      {/* First screen: full-bleed, and clips the carousel. */}
+      <div className="relative isolate flex h-dvh flex-col overflow-hidden">
         <SponsorRibbon />
         <Navbar />
 
-        <section className="mx-auto flex max-w-3xl shrink-0 flex-col items-center px-4 pt-[clamp(0.75rem,5dvh,4rem)] text-center">
-          <PartOfShadcnLabs />
-          <h1 className="text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-6xl short:text-3xl short:sm:text-5xl">
-            Animated buttons, built with an{" "}
-            {/* Easter egg: "evil" is a quiet link into the /drop trap. It reads as
-                plain text; the only tell is the glow heating up on hover. */}
-            <Link
-              href="/drop"
-              className="cursor-default rounded-sm font-pixel-display font-normal text-brand transition-[text-shadow] duration-500 [text-shadow:0_0_24px_color-mix(in_oklch,var(--brand)_45%,transparent)] hover:[text-shadow:0_0_32px_color-mix(in_oklch,var(--brand)_80%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              evil
-            </Link>{" "}
-            touch.
+        <section className="mx-auto flex max-w-4xl shrink-0 flex-col items-center px-4 pt-[clamp(0.75rem,5dvh,4rem)] text-center">
+          <h1 className="text-[2.6rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-6xl lg:text-7xl short:text-4xl short:sm:text-5xl short:lg:text-6xl">
+            {/* Always exactly two lines; the chip and "shadcn/ui" never wrap apart. */}
+            <span className="block">Animated buttons</span>
+            <span className="block whitespace-nowrap">
+              for <ShadcnChip />
+              shadcn/ui
+            </span>
           </h1>
           <p className="mt-5 max-w-xl text-base text-balance text-muted-foreground sm:text-lg short:mt-3 short:text-sm short:sm:text-base">
-            Hold, slide, doubt, glitch and detonate. Every button below is live
-            — play with it, pick a variant, and install it with one command.
+            {showcase.length} interactive buttons with live previews and one-command installs.
           </p>
 
           <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-3 short:mt-5">
             <Link
               href="/docs"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg short:h-10 bg-primary px-3 text-sm whitespace-nowrap sm:px-5 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className="chamfer inline-flex h-11 items-center justify-center gap-2 bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors [--cut:10px] hover:bg-primary/90 sm:px-5 short:h-10"
             >
-              Browse docs
-              <ArrowRight className="size-4" weight="bold" />
+              Browse components
+              <ArrowRight className="size-4 max-[380px]:hidden" weight="bold" />
             </Link>
             <a
               href={siteConfig.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg short:h-10 border border-border bg-background px-3 text-sm whitespace-nowrap sm:px-5 font-medium text-foreground shadow-xs transition-colors hover:bg-muted"
+              className="chamfer-frame inline-flex h-11 items-center justify-center gap-2 px-3 text-sm font-medium whitespace-nowrap text-foreground [--cut:10px] hover:[--fill:var(--muted)] sm:px-5 short:h-10"
             >
               <GithubLogo className="size-4" weight="bold" />
-              GitHub
+              View on GitHub
             </a>
           </div>
+          <p className="mt-4 text-xs text-muted-foreground short:hidden">
+            Open source under the Apache 2.0 license.
+          </p>
         </section>
 
         <section className="flex min-h-0 flex-1 pt-[clamp(1rem,5dvh,3.5rem)] pb-[clamp(0.75rem,3dvh,2rem)]">

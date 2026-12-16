@@ -92,7 +92,7 @@ export function LivePreview({ source, fallback }: LivePreviewProps) {
 
   if (!hasDialPreview(source.registryName)) {
     return (
-      <DocsFrame innerClassName="flex min-h-104 items-center justify-center px-6 py-10">
+      <DocsFrame innerClassName="button-stage flex min-h-104 items-center justify-center px-6 py-10">
         {fallback}
       </DocsFrame>
     );
@@ -100,7 +100,7 @@ export function LivePreview({ source, fallback }: LivePreviewProps) {
 
   return (
     <DocsFrame key={theme} innerClassName="flex flex-col">
-      <div className="relative flex min-h-104 items-center justify-center px-6 py-10">
+      <div className="button-stage relative flex min-h-104 items-center justify-center px-6 py-10">
         <LivePropsProvider value={report}>
           <ButtonPreview registryName={source.registryName} dial />
         </LivePropsProvider>
