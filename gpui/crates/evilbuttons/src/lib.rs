@@ -82,6 +82,8 @@ mod sticky;
 pub use sticky::*;
 mod stretchy;
 pub use stretchy::*;
+mod tamper_seal;
+pub use tamper_seal::*;
 mod three_d;
 pub use three_d::*;
 mod thruster;

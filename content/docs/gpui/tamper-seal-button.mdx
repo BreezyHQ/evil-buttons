@@ -1,0 +1,102 @@
+---
+title: TamperSealButton
+description: A dark action button sealed under a tamper-evident security label. Drag the dog-eared corner to peel it off, its adhesive side reads VOID, and a fresh seal is pressed on after every use.
+category: Interactive
+---
+
+## Preview
+
+<PreviewCard live title="TamperSealButton" note="Drag the top-right corner">
+  <GpuiPreview demo="tamper-seal-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::TamperSealButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            TamperSealButton::new("delete")
+                .label("Delete project")
+                .seal_label("Peel to unlock")
+                .on_seal_break(|_, _| println!("seal broken"))
+                .on_click(|_, _, _| delete_project()),
+        )
+    }
+}
+```
+
+## Variants
+
+### Stays open
+
+`reseal_after(Duration::ZERO)` leaves the button live once the seal is broken.
+
+<PreviewCard title="Stays open" note="No reseal">
+  <GpuiPreview demo="tamper-seal-button" variant="stays-open" />
+</PreviewCard>
+
+```rust
+TamperSealButton::new("deploy")
+    .label("Deploy to production")
+    .seal_label("Break seal to deploy")
+    .reseal_after(Duration::ZERO)
+```
+
+### Stubborn adhesive
+
+A higher `tear_threshold` means the label has to come most of the way off before it lets go.
+
+<PreviewCard title="Stubborn adhesive" note="Tear at 65%">
+  <GpuiPreview demo="tamper-seal-button" variant="stubborn" />
+</PreviewCard>
+
+```rust
+TamperSealButton::new("wipe")
+    .label("Wipe database")
+    .seal_label("Authorized personnel only")
+    .tear_threshold(0.65)
+```
+
+## Props
+
+`TamperSealButton` is a GPUI `RenderOnce` builder; its seal state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the seal state. |
+| `label(s)` | `impl Into<SharedString>` | `"Delete project"` | The action label, revealed once the seal is broken. |
+| `seal_label(s)` | `impl Into<SharedString>` | `"Peel to unlock"` | Text printed on the seal. |
+| `serial(n)` | `u32` | `4213` | Serial number printed on the first seal. Every fresh seal counts up by one. It hides on buttons too narrow to fit it beside the seal label. |
+| `tear_threshold(t)` | `f32` | `0.4` | Share of the seal (0-1) that must be lifted off the button on release for it to tear free. The fold covers about as much again, so 0.4 already looks most of the way off. Lifting past 75% (or past the threshold, if higher) always tears. |
+| `reseal_after(d)` | `Duration` | `1600ms` | How long after a click before a fresh seal goes back on. `Duration::ZERO` stays unsealed. |
+| `serial_font(family)` | `impl Into<SharedString>` | inherited | Font family for the serial number, e.g. your monospace font. |
+| `on_seal_break(f)` | `Fn(&mut Window, &mut App)` | - | Fired the moment the seal tears free and the button becomes live. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired only when the seal is broken. Clicks on a sealed button never reach it. |
+| `disabled(bool)` | `bool` | `false` | Dims the button, lays a half-peeled seal back down and ignores input. |
+
+## Good to know
+
+- Only the dog-eared corner is a handle. Hovering the button lifts the corner a little, hovering the corner lifts it further, and a plain click on the seal tugs the corner to show where to grab.
+- Once grabbed, the corner follows the pointer anywhere in the window, on a stiff spring that trails a little and overshoots when you stop. The adhesive holds the peel line while the paper stretches, then lets go in small, uneven steps, each with a tiny shudder through the button. While it holds, strands of glue stretch across the peel line and snap when it gives. The release is judged from where the pointer let go, not where the trailing corner had reached.
+- A slow pull lets the fold roll over wide and soft; a quick yank creases it tight and bright.
+- While you pull, the button is dragged a few pixels towards your hand. GPUI can't rotate an element, so it shifts rather than leans.
+- Let go before the tear point and the label slaps back down with a flutter while the button swings back past centre.
+- On a tear, the tension builds for a moment, then the seal tumbles away in an arc as the button recoils and wobbles. The bin and label pop awake while the seal is still in the air, and a band of light runs across the button.
+- The back of the seal is a frosted adhesive coat with a soft red security print: VOID lettering, struck-through circle marks and two crossing guilloche waves. The print turns with the paper, reads true when the corner is pulled down and to the left, and fades out round the dog-ear, which is a pull tab with no adhesive. The fold is shaded where the paper turns over, the cut edge catches a pale rim, and the flap's shadow falls further away and softens the higher it is lifted.
+- The padlock on the holographic roundel unlocks as you peel: its shackle starts to rise once you really pull and is fully open just before the tear point. Let go early and it closes again.
+- Once live, hovering opens the bin lid, warms the bin to red and brings up a soft light from the top edge that turns a few degrees towards the pointer. Pressing squashes the button and slams the lid shut; firing makes the bin squash, hop and land.
+- A fresh seal comes down from above with a shadow that tightens as it nears, touches down on its left edge and is smoothed flat towards the right while the button gives under the press. A band of light follows, the corner springs up, the serial rolls over to the next number and the dog-ear twinkles.
+- From the keyboard, focusing the button lifts the corner as a hover does, <kbd>Enter</kbd> or <kbd>Space</kbd> peels the seal off, and pressing again fires the action. Press <kbd>Escape</kbd> while dragging to call the peel off.
+- Compared with the React version: the brushed foil is a few fine streaks rather than noise, the printed security frame is a pair of fine rules rather than microtext, the front print doesn't show through the flap, and the seal's text stays upright while it flies off. There is no reduced-motion mode, haptics or touch hint.
+- The button is 48px tall and at least 256px wide, and the seal follows its width. The flap hangs past the button's edge while you peel, so leave a little room around it.
+- The dustbin and padlock are `delete-dustbin-01` and `lock-close` from the free [Pikaicons](https://pikaicons.com) set (MIT), painted as paths.

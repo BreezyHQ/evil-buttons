@@ -30,6 +30,7 @@ mod reveal_button;
 mod shiny_button;
 mod slide_to_detonate;
 mod sticky_button;
+mod tamper_seal_button;
 mod three_d_button;
 mod thruster_button;
 mod troll_button;
@@ -112,6 +113,7 @@ pub const ALL: &[Demo] = &[
     reveal_button::DEMO,
     slide_to_detonate::DEMO,
     sticky_button::DEMO,
+    tamper_seal_button::DEMO,
     thruster_button::DEMO,
     troll_button::DEMO,
 ];

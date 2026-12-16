@@ -131,6 +131,16 @@ export const gpuiDials: Record<string, GpuiDial> = {
       resetAfter: [1600, 0, 5000],
     },
   },
+  "tamper-seal-button": {
+    name: "TamperSealButton",
+    id: "tamper-seal-button",
+    config: {
+      label: "Delete project",
+      sealLabel: "Peel to unlock",
+      tearThreshold: [0.4, 0.2, 0.75, 0.05],
+      resealAfter: [1600, 0, 5000],
+    },
+  },
   "minecraft-button": {
     name: "MinecraftButton",
     id: "minecraft-button",

@@ -26,7 +26,8 @@ BrutalButton, ChromeButton, ClickPowerUp, CommandButton, ConfettiButton, Cooldow
 CopyButton, DemonicButton, DitherButton, DoubtButton, EvilEyeButton, FrameButton,
 GlitchButton, HighlightButton, HoldButton, MinecraftButton, MinimalButton,
 MorphStatusButton, MoviePassButton, RealisticSwitch, RevealButton, ShinyButton,
-SlideToDetonate, StickyButton, StretchyButton, ThrusterButton and TrollButton.
+SlideToDetonate, StickyButton, TamperSealButton, ThrusterButton and TrollButton. The crate
+also ships StretchyButton, which has no React version.
 The WebGL, canvas and physics effects of the originals are re-created natively with
 GPUI paint primitives.
 
