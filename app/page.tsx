@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/landing/landing-page";
 import { SponsorsSection } from "@/components/landing/sponsors-section";
+import { TestimonialsSection } from "@/components/landing/testimonials-section";
 import { source } from "@/lib/source";
 import { getStats } from "@/lib/stats";
 
@@ -37,6 +38,7 @@ export default async function HomePage() {
 
   return (
     <LandingPage categories={categories}>
+      <TestimonialsSection />
       <SponsorsSection pageViews={pageViews} />
     </LandingPage>
   );
