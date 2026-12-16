@@ -34,10 +34,10 @@ export default async function HomePage() {
     source.getPages().map((page) => [page.url, page.data.category]),
   );
 
-  const { pageViews } = await getStats();
+  const { pageViews, stars } = await getStats();
 
   return (
-    <LandingPage categories={categories}>
+    <LandingPage categories={categories} stars={stars}>
       <TestimonialsSection />
       <SponsorsSection pageViews={pageViews} />
     </LandingPage>

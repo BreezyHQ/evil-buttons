@@ -84,7 +84,7 @@ function Card({ item, pinned }: { item: Testimonial; pinned?: boolean }) {
         <blockquote
           className={`mt-4 whitespace-pre-line text-foreground/90 ${
             pull
-              ? "flex flex-1 items-end pb-2 text-3xl leading-[1.15] font-medium tracking-[-0.025em] sm:text-[2.6rem]"
+              ? "flex flex-1 items-center text-2xl leading-snug font-medium tracking-[-0.02em] sm:text-[1.7rem]"
               : pinned
                 ? "flex-1 text-lg leading-relaxed sm:text-xl"
                 : "text-[15px] leading-relaxed"

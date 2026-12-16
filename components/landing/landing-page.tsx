@@ -4,6 +4,7 @@ import {
   ArrowRight,
   GithubLogo,
   Moon,
+  Star,
   Sun,
 } from "@phosphor-icons/react";
 import Image from "next/image";
@@ -31,7 +32,11 @@ type LandingPageProps = {
   categories: Record<string, string | undefined>;
   /** Sections below the first screen, rendered on the server. */
   children?: ReactNode;
+  /** GitHub stars, refreshed with the page; null when GitHub didn't answer. */
+  stars?: number | null;
 };
+
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 const navLinks = [
   { label: "Docs", href: "/docs" },
@@ -272,7 +277,7 @@ function DraftGuides() {
   );
 }
 
-export function LandingPage({ categories, children }: LandingPageProps) {
+export function LandingPage({ categories, children, stars }: LandingPageProps) {
   return (
     // <body> never scrolls, so the page is its own scroll container. Its
     // scrollbar is hidden like the docs', since a native one reads as a
@@ -318,6 +323,15 @@ export function LandingPage({ categories, children }: LandingPageProps) {
               >
                 <GithubLogo className="size-4" weight="bold" />
                 View on GitHub
+                {stars != null ? (
+                  <span
+                    aria-label={`${stars} stars`}
+                    className="ml-1 inline-flex items-center gap-1 border-l border-foreground/15 pl-2.5 font-mono text-xs text-muted-foreground tabular-nums max-[380px]:hidden"
+                  >
+                    <Star aria-hidden className="size-3" weight="fill" />
+                    {compact.format(stars)}
+                  </span>
+                ) : null}
               </a>
             </div>
           </div>
