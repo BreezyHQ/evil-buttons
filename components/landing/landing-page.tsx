@@ -149,6 +149,38 @@ function Selected({ children }: { children: ReactNode }) {
   );
 }
 
+// Square 2px dots every 6px in a faint foreground: rough-draft guide lines.
+// Written out in full so Tailwind can find the classes.
+const guideX =
+  "h-px bg-[linear-gradient(to_right,color-mix(in_oklch,var(--foreground)_26%,transparent)_2px,transparent_2px)] bg-[length:6px_1px] bg-repeat-x";
+const guideY =
+  "w-px bg-[linear-gradient(to_bottom,color-mix(in_oklch,var(--foreground)_26%,transparent)_2px,transparent_2px)] bg-[length:1px_6px] bg-repeat-y";
+
+/**
+ * Dotted construction lines around the hero buttons, like a design-tool draft:
+ * horizontals along their top and bottom edges running out across the hero,
+ * verticals along each button's sides. They sit behind the buttons, so only
+ * the extensions show, and fade out at the ends.
+ */
+function DraftGuides() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {["top-0", "bottom-0"].map((edge) => (
+        <span
+          key={edge}
+          className={`absolute ${edge} left-1/2 w-[min(100vw,72rem)] -translate-x-1/2 ${guideX} mask-[linear-gradient(to_right,transparent,black_30%,black_70%,transparent)]`}
+        />
+      ))}
+      {["left-0", "left-[calc(50%-7px)]", "left-[calc(50%+6px)]", "right-0"].map((edge) => (
+        <span
+          key={edge}
+          className={`absolute ${edge} -top-12 -bottom-12 ${guideY} mask-[linear-gradient(to_bottom,transparent,black_35%,black_65%,transparent)]`}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function LandingPage({ categories, children }: LandingPageProps) {
   return (
     // <body> never scrolls, so the page is its own scroll container. Its
@@ -175,23 +207,26 @@ export function LandingPage({ categories, children }: LandingPageProps) {
             {showcase.length} interactive buttons with live previews and one-command installs.
           </p>
 
-          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-3 short:mt-5">
-            <Link
-              href="/docs"
-              className="chamfer inline-flex h-11 items-center justify-center gap-2 bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors [--cut:10px] hover:bg-primary/90 sm:px-5 short:h-10"
-            >
-              Browse components
-              <ArrowRight className="size-4 max-[380px]:hidden" weight="bold" />
-            </Link>
-            <a
-              href={siteConfig.github}
-              target="_blank"
-              rel="noreferrer"
-              className="chamfer-frame inline-flex h-11 items-center justify-center gap-2 px-3 text-sm font-medium whitespace-nowrap text-foreground [--cut:10px] hover:[--fill:var(--muted)] sm:px-5 short:h-10"
-            >
-              <GithubLogo className="size-4" weight="bold" />
-              View on GitHub
-            </a>
+          <div className="relative mt-8 w-full max-w-md short:mt-5">
+            <DraftGuides />
+            <div className="relative grid grid-cols-2 gap-3">
+              <Link
+                href="/docs"
+                className="chamfer inline-flex h-11 items-center justify-center gap-2 bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors [--cut:10px] hover:bg-primary/90 sm:px-5 short:h-10"
+              >
+                Browse components
+                <ArrowRight className="size-4 max-[380px]:hidden" weight="bold" />
+              </Link>
+              <a
+                href={siteConfig.github}
+                target="_blank"
+                rel="noreferrer"
+                className="chamfer-frame inline-flex h-11 items-center justify-center gap-2 px-3 text-sm font-medium whitespace-nowrap text-foreground [--cut:10px] hover:[--fill:var(--muted)] sm:px-5 short:h-10"
+              >
+                <GithubLogo className="size-4" weight="bold" />
+                View on GitHub
+              </a>
+            </div>
           </div>
           <p className="mt-4 text-xs text-muted-foreground short:hidden">
             Open source under the Apache 2.0 license.
