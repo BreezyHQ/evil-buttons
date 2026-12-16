@@ -9,7 +9,11 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import type { ComponentType, SVGProps } from "react";
+import { TestimonialsGrid } from "@/components/landing/testimonials-grid";
 import { testimonials, type Testimonial } from "@/components/landing/testimonials";
+
+/** Two full rows of three show up front; the rest wait behind Show more. */
+const VISIBLE = 6;
 
 const platformIcon: Partial<
   Record<Testimonial["platform"], ComponentType<SVGProps<SVGSVGElement>>>
@@ -56,11 +60,22 @@ function pullQuoteLines(text: string) {
   return text.replace(/(…|\.\.\.|—)\s+/, "$1\n");
 }
 
-function Card({ item, pinned }: { item: Testimonial; pinned?: boolean }) {
+function Card({
+  item,
+  pinned,
+  extra,
+}: {
+  item: Testimonial;
+  pinned?: boolean;
+  extra?: boolean;
+}) {
   const PlatformIcon = platformIcon[item.platform];
   const pull = isPullQuote(item, pinned);
   return (
-    <figure className={pinned ? "h-full" : "mb-3 break-inside-avoid"}>
+    <figure
+      data-extra={extra || undefined}
+      className={extra ? "hidden h-full group-data-open/more:block" : "h-full"}
+    >
       <a
         href={item.url}
         target="_blank"
@@ -87,7 +102,7 @@ function Card({ item, pinned }: { item: Testimonial; pinned?: boolean }) {
               ? "flex flex-1 items-center text-2xl leading-snug font-medium tracking-[-0.02em] sm:text-[1.7rem]"
               : pinned
                 ? "flex-1 text-lg leading-relaxed sm:text-xl"
-                : "text-[15px] leading-relaxed"
+                : "flex-1 text-[15px] leading-relaxed"
           }`}
         >
           {pull ? <span>{pullQuoteLines(item.text)}</span> : item.text}
@@ -103,7 +118,7 @@ function Card({ item, pinned }: { item: Testimonial; pinned?: boolean }) {
 
 /**
  * Quotes from real posts: the pinned ones larger in a row on top, the rest in a
- * masonry of chamfered cards. Hidden when empty.
+ * an even three-column grid of equal-height cards. Hidden when empty.
  */
 export function TestimonialsSection() {
   if (testimonials.length === 0) return null;
@@ -122,13 +137,14 @@ export function TestimonialsSection() {
             ))}
           </div>
         ) : null}
-        <div
-          className={`columns-1 gap-3 sm:columns-2 lg:columns-3 ${pinned.length > 0 ? "mt-3" : "mt-12"}`}
+        <TestimonialsGrid
+          extra={Math.max(0, rest.length - VISIBLE)}
+          className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${pinned.length > 0 ? "mt-3" : "mt-12"}`}
         >
-          {rest.map((item) => (
-            <Card key={item.url} item={item} />
+          {rest.map((item, index) => (
+            <Card key={item.url} item={item} extra={index >= VISIBLE} />
           ))}
-        </div>
+        </TestimonialsGrid>
       </div>
     </section>
   );
