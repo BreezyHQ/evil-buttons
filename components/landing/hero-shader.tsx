@@ -5,14 +5,14 @@ import { useAppTheme } from "@/hooks/use-app-theme";
 
 /**
  * Hero background: blue flame smoke rising from the bottom of the screen,
- * drawn on 4px square pixels. A domain-warped fbm flows upward like heat,
- * ridged noise draws bright filaments through it, and each pixel takes one
- * flat colour from a blue ramp, so it stays boxy like the type and the
+ * ordered-dithered onto 4px square pixels. A domain-warped fbm flows upward
+ * like heat, ridged noise draws bright filaments through it, and a 4x4 Bayer
+ * matrix quantises it to a few blues, so it stays boxy like the type and the
  * pixel-flame logo. Its top edge curves high, low, high: tall at the screen
  * edges, thinning out below the hero buttons in the middle.
  *
  * The canvas renders at a quarter of the CSS resolution and is upscaled with
- * image-rendering: pixelated, so each pixel is a crisp 4x4 CSS block (and the
+ * image-rendering: pixelated, so each dither pixel is a crisp 4x4 CSS block (and the
  * GPU shades a sixteenth of the pixels). WebGL2, one full-screen
  * triangle. Pauses off-screen and in hidden tabs, draws one still frame under
  * prefers-reduced-motion, and renders nothing if WebGL2 is unavailable.
@@ -57,6 +57,19 @@ float fbm(vec2 p) {
   return v;
 }
 
+const float BAYER[16] = float[16](
+  0.0, 8.0, 2.0, 10.0,
+  12.0, 4.0, 14.0, 6.0,
+  3.0, 11.0, 1.0, 9.0,
+  15.0, 7.0, 13.0, 5.0
+);
+
+float bayer(vec2 px) {
+  int x = int(mod(px.x, 4.0));
+  int y = int(mod(px.y, 4.0));
+  return (BAYER[x + y * 4] + 0.5) / 16.0;
+}
+
 void main() {
   vec2 px = floor(gl_FragCoord.xy);
   vec2 uv = px / u_res;              // 0..1, y up
@@ -89,19 +102,25 @@ void main() {
   float body = clamp(n * 0.62 * density * 1.2 - 0.1, 0.0, 0.62);
   float v = clamp(body + ridge * density * 0.85, 0.0, 1.0);
 
-  // A smooth ramp, one flat colour per pixel: deep blue in the body,
-  // brightening to the near-white core where the filaments run.
-  vec3 deep = mix(vec3(0.08, 0.22, 0.72), vec3(0.05, 0.13, 0.45), u_dark);
-  vec3 mid = mix(vec3(0.12, 0.36, 0.95), vec3(0.11, 0.33, 0.9), u_dark);
+  // Ordered dither into five tones: none, then four blues.
+  float level = floor(v * 4.0 + bayer(px)) / 4.0;
+
+  vec3 deep = mix(vec3(0.08, 0.22, 0.72), vec3(0.05, 0.12, 0.42), u_dark);
+  vec3 mid = mix(vec3(0.12, 0.36, 0.95), vec3(0.1, 0.3, 0.88), u_dark);
+  vec3 bright = mix(vec3(0.2, 0.5, 1.0), vec3(0.25, 0.58, 1.0), u_dark);
   vec3 core = mix(vec3(0.05, 0.2, 0.75), vec3(0.6, 0.82, 1.0), u_dark);
-  vec3 color = mix(deep, mid, smoothstep(0.1, 0.55, v));
-  color = mix(color, core, smoothstep(0.6, 0.95, v));
-  float alpha = smoothstep(0.04, 0.5, v) * mix(0.6, 0.9, u_dark);
+
+  vec3 color = deep;
+  float alpha = mix(0.14, 0.38, u_dark);
+  if (level > 0.3) { color = mid; alpha = mix(0.28, 0.6, u_dark); }
+  if (level > 0.55) { color = bright; alpha = mix(0.5, 0.85, u_dark); }
+  if (level > 0.8) { color = core; alpha = mix(0.85, 0.95, u_dark); }
+  alpha *= step(0.05, level);
 
   outColor = vec4(color * alpha, alpha);
 }`;
 
-/** Each pixel is this many CSS pixels square. */
+/** Each dither pixel is this many CSS pixels square. */
 const PIXEL = 4;
 /** Starting time, so the still frame and the first frame already show smoke. */
 const T0 = 30;
