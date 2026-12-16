@@ -44,15 +44,15 @@ function Avatar({ item }: { item: Testimonial }) {
   );
 }
 
-function Card({ item }: { item: Testimonial }) {
+function Card({ item, pinned }: { item: Testimonial; pinned?: boolean }) {
   const PlatformIcon = platformIcon[item.platform];
   return (
-    <figure className="mb-3 break-inside-avoid">
+    <figure className={pinned ? "h-full" : "mb-3 break-inside-avoid"}>
       <a
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="group chamfer-frame block p-5 transition-colors [--cut:12px] [--fill:var(--background)] hover:[--frame:color-mix(in_oklch,var(--foreground)_30%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={`group chamfer-frame flex h-full flex-col transition-colors ${pinned ? "p-6 sm:p-7" : "p-5"} [--cut:12px] [--fill:var(--background)] hover:[--frame:color-mix(in_oklch,var(--foreground)_30%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
       >
         <figcaption className="flex items-center gap-3">
           <Avatar item={item} />
@@ -68,7 +68,16 @@ function Card({ item }: { item: Testimonial }) {
             <PlatformIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           ) : null}
         </figcaption>
-        <blockquote className="mt-4 text-[15px] leading-relaxed whitespace-pre-line text-foreground/90">
+        <blockquote
+          className={`mt-4 whitespace-pre-line text-foreground/90 ${
+            pinned
+              ? item.text.length < 80
+                ? // A one-liner pinned beside a long post reads as a pull quote.
+                  "flex flex-1 items-center text-3xl leading-tight font-medium tracking-[-0.02em] text-balance sm:text-4xl"
+                : "flex-1 text-lg leading-relaxed sm:text-xl"
+              : "text-[15px] leading-relaxed"
+          }`}
+        >
           {item.text}
         </blockquote>
         <span className="mt-4 inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors group-hover:text-foreground">
@@ -80,17 +89,31 @@ function Card({ item }: { item: Testimonial }) {
   );
 }
 
-/** Quotes from real posts, in a masonry of chamfered cards. Hidden when empty. */
+/**
+ * Quotes from real posts: the pinned ones larger in a row on top, the rest in a
+ * masonry of chamfered cards. Hidden when empty.
+ */
 export function TestimonialsSection() {
   if (testimonials.length === 0) return null;
+  const pinned = testimonials.filter((item) => item.pinned);
+  const rest = testimonials.filter((item) => !item.pinned);
   return (
     <section className="bg-background px-4 pt-24 sm:px-6 sm:pt-32">
       <div className="mx-auto max-w-5xl">
         <h2 className="mx-auto max-w-md text-center text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           What people are saying
         </h2>
-        <div className="mt-12 columns-1 gap-3 sm:columns-2 lg:columns-3">
-          {testimonials.map((item) => (
+        {pinned.length > 0 ? (
+          <div className="mt-12 grid gap-3 sm:grid-cols-2">
+            {pinned.map((item) => (
+              <Card key={item.url} item={item} pinned />
+            ))}
+          </div>
+        ) : null}
+        <div
+          className={`columns-1 gap-3 sm:columns-2 lg:columns-3 ${pinned.length > 0 ? "mt-3" : "mt-12"}`}
+        >
+          {rest.map((item) => (
             <Card key={item.url} item={item} />
           ))}
         </div>

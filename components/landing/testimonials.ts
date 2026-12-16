@@ -11,6 +11,8 @@ export type Testimonial = {
   /** Verbatim. Line breaks are kept. */
   text: string;
   url: string;
+  /** Shown larger, in a row above the rest. */
+  pinned?: boolean;
 };
 
 export const testimonials: Testimonial[] = [
@@ -21,6 +23,16 @@ export const testimonials: Testimonial[] = [
     avatar: "/testimonials/evilrabbit_.jpg",
     text: "Evil Charts… and now Evil Buttons 🤍",
     url: "https://x.com/evilrabbit_/status/2058222367726580140",
+    pinned: true,
+  },
+  {
+    platform: "x",
+    name: "OrcDev",
+    handle: "@orcdev",
+    avatar: "/testimonials/orcdev.jpg",
+    text: "Have to share this awesome open source project: It is called Evil Buttons, inspired by Evil Charts by @legionsdev.\n\nA whole library of crazy buttons. It even supports GPUI.\n\nThe creator, @radiumcoders, is only 16 years old. Go give him a follow, he's cooking 🔥",
+    url: "https://x.com/orcdev/status/2121597057878179939",
+    pinned: true,
   },
   {
     platform: "x",
