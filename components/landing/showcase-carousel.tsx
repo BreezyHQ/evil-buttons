@@ -36,27 +36,19 @@ const INTERACTIVE =
 const ease = [0.32, 0.72, 0, 1] as const;
 
 /**
- * Slot offsets from the center card: 0 main, ±1 before/after, ±2 the blurred
- * outer pair. ±3 are the off-stage spots cards enter from and exit to.
- * Together they sit on the face of a cylinder: each step out turns the card
- * further away (`rotate`, degrees) and pushes it back (`z`, px), so the
- * stage's perspective shrinks the far edges. `x` is in card widths.
+ * Slot offsets from the center card: 0 main, ±1 before/after, ±2 the outer
+ * pair. ±3 are the off-stage spots cards enter from and exit to. The row is
+ * flat: every card sits in the same plane at full size, one card width plus a
+ * small gap apart. `x` is in card widths.
  */
 const slots = [
-  { x: 0, z: 0, rotate: 0, scale: 1, opacity: 1, blur: 0 },
-  // Scales are matched so each card's inner edge is as tall as its
-  // neighbour's facing edge, keeping the top and bottom one smooth arc.
-  { x: 0.93, z: -140, rotate: 34, scale: 1, opacity: 1, blur: 0 },
-  // Kept shallow: seen from off-axis, perspective adds ~25° of apparent turn,
-  // and anything much steeper collapses to a sliver.
-  { x: 1.54, z: -300, rotate: 46, scale: 0.86, opacity: 1, blur: 1.5 },
-  { x: 2.12, z: -560, rotate: 58, scale: 0.78, opacity: 0, blur: 4 },
+  { x: 0, opacity: 1 },
+  { x: 1.1, opacity: 1 },
+  { x: 2.2, opacity: 1 },
+  { x: 3.3, opacity: 0 },
 ];
 
-/**
- * Narrow cards sit under the same perspective as wide ones, which pulls their
- * neighbours in until the gaps close, so phones spread the slots a touch.
- */
+/** Phones spread the slots a touch, so narrow cards keep a visible gap. */
 const NARROW_SPREAD = 1.08;
 const narrowQuery = "(max-width: 639px)";
 
@@ -79,13 +71,7 @@ function slotStyle(offset: number, spread = 1) {
   const slot = slots[distance];
   return {
     x: `${side * slot.x * spread * 100}%`,
-    z: slot.z,
-    // Turns each side card away from the center, so its inner edge stays
-    // nearest the viewer and the stage bulges outward like a drum.
-    rotateY: side * slot.rotate,
-    scale: slot.scale,
     opacity: slot.opacity,
-    filter: `blur(${slot.blur}px)`,
     zIndex: 10 - distance,
   };
 }
@@ -294,7 +280,7 @@ export function ShowcaseCarousel({
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false);
         }}
-        className="relative mx-auto grid h-full w-[min(30rem,calc(100vw-3rem))] touch-pan-y grid-rows-[minmax(0,1fr)] items-center select-none [perspective:1400px]"
+        className="relative mx-auto grid h-full w-[min(26rem,calc(100vw-3rem))] touch-pan-y grid-rows-[minmax(0,1fr)] items-center select-none"
       >
         <AnimatePresence initial={false} custom={custom}>
           {visible.map(({ offset, item }) => {
@@ -310,7 +296,7 @@ export function ShowcaseCarousel({
                 exit="exit"
                 transition={{ duration: 0.6, ease }}
                 style={{ transformOrigin: "50% 50%" }}
-                className="relative h-full max-h-[27rem] [grid-area:1/1]"
+                className="relative h-full max-h-[25rem] [grid-area:1/1]"
                 aria-hidden={!main}
               >
                 <div inert={!main} className="h-full">

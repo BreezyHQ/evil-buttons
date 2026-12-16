@@ -9,6 +9,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HeroShader } from "@/components/landing/hero-shader";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { ShowcaseCarousel } from "@/components/landing/showcase-carousel";
 import { showcase } from "@/components/landing/showcase";
@@ -189,6 +190,7 @@ export function LandingPage({ categories, children }: LandingPageProps) {
     <div className="docs-scroll h-full overflow-y-auto bg-background font-display text-foreground">
       {/* First screen: full-bleed, and clips the carousel. */}
       <div className="relative isolate flex h-dvh flex-col overflow-hidden">
+        <HeroShader className="pointer-events-none absolute inset-0 -z-10 size-full" />
         <SponsorRibbon />
         <Navbar />
 
