@@ -11,7 +11,7 @@ import Link from "next/link";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { packageCommands } from "@/components/cli-block";
 import { FitToContainer } from "@/components/landing/fit-to-container";
-import { GhostUser, ghostDemo } from "@/components/landing/ghost-user";
+import { FEATURED_LABEL, GhostUser, ghostDemo } from "@/components/landing/ghost-user";
 import { ShowcasePreview } from "@/components/landing/showcase-preview";
 import { showcase, type ShowcaseEntry } from "@/components/landing/showcase";
 import { type PackageManager, useConfig } from "@/hooks/use-config";
@@ -344,7 +344,14 @@ export function ShowcaseCarousel({
                 aria-hidden={!main}
                 data-main={main || undefined}
               >
-                <div inert={!main} className="h-full">
+                {/* The featured card is a labelled region, so the ghost's agent
+                    steps can name its buttons as "Featured button > Save". */}
+                <div
+                  inert={!main}
+                  role={main ? "group" : undefined}
+                  aria-label={main ? FEATURED_LABEL : undefined}
+                  className="h-full"
+                >
                   <ShowcaseCard
                     item={item}
                     category={categories[item.href]}

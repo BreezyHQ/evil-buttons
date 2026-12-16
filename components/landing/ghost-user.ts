@@ -1,13 +1,41 @@
+import { createAgent } from "@ui-sdk/react/agent";
+
 /**
- * A pretend visitor for the landing carousel: a cursor that glides to the main
- * card's button and uses it, by dispatching the same pointer and mouse events
- * a real mouse would. The buttons can't tell the difference, so hover glows,
- * presses, holds and pupil tracking all play for real.
+ * A pretend visitor for the landing carousel. The buttons are built on UI SDK,
+ * so the ghost uses UI SDK's agent bridge the way an AI agent would: it reads
+ * the featured card with `snapshot()` to see what can be pressed, glides the
+ * cursor there, and presses it through the component's own API with `act()`.
+ * When a press brings new buttons onto the card (Minecraft's dropped item),
+ * it goes after those too, and a button that answers with a question ("Are
+ * you sure?") gets confirmed.
  *
- * Every event it sends has `isTrusted: false`, which is how the carousel tells
- * it apart from the real user. CSS `:hover` never matches a synthetic pointer,
- * so only effects driven by JS events show.
+ * The bridge can press but not hover or hold, so the ghost still sends pointer
+ * events for those: hover glows, the press-down look, hold-to-confirm and
+ * pupil tracking. They carry `isTrusted: false`, which is how the carousel
+ * tells the ghost from the real user. CSS `:hover` never matches a synthetic
+ * pointer, so only effects driven by JS events show.
  */
+
+/** The accessible name of the featured card's region; steps use it as a place. */
+export const FEATURED_LABEL = "Featured button";
+
+type Agent = ReturnType<typeof createAgent>;
+let agent: Agent | null = null;
+
+/** One bridge for the page, created on first use in the browser. */
+function getAgent() {
+  agent ??= createAgent();
+  return agent;
+}
+
+/** Whitespace-collapsed, lowercased, for matching the bridge's labels. */
+function norm(text: string | null | undefined) {
+  return (text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function accessibleName(element: Element) {
+  return norm(element.getAttribute("aria-label") ?? (element as HTMLElement).innerText);
+}
 
 export type GhostDemo =
   | { kind: "tap" }
@@ -41,7 +69,10 @@ export function ghostDemo(registryName: string): GhostDemo {
 const POINTER_ID = 7331;
 
 const TARGET =
-  'button, [role="button"], [role="switch"], [role="slider"], a, input';
+  '[data-slot="button"], button, [role="button"], [role="switch"], [role="slider"], a, input';
+
+/** How many follow-up buttons a press may lead the ghost to. */
+const MAX_FOLLOW_UPS = 2;
 
 type Point = { x: number; y: number };
 
@@ -136,11 +167,23 @@ export class GhostUser {
           this.place(stage);
           await nextFrame(signal);
         }
-      } else {
+      } else if (demo.kind === "hold") {
         await sleep(320, signal);
         this.down(stage);
-        await sleep(demo.kind === "hold" ? demo.ms : 130, signal);
+        await sleep(demo.ms, signal);
         this.up(stage, true);
+      } else {
+        await sleep(320, signal);
+        let next: Element | null = target;
+        for (let hop = 0; next && hop <= MAX_FOLLOW_UPS; hop++) {
+          if (hop > 0) {
+            const element = next;
+            await sleep(450, signal);
+            await this.moveTo(() => center(element), 560, stage, signal);
+            await sleep(260, signal);
+          }
+          next = await this.press(next, stage, signal);
+        }
       }
 
       await sleep(420, signal);
@@ -156,6 +199,46 @@ export class GhostUser {
       this.reset(stage);
       throw error;
     }
+  }
+
+  /**
+   * Presses `target` the way an agent would: the pointer goes down and up for
+   * the look of it, then the bridge presses the button through its API. Falls
+   * back to a plain synthetic click for anything the bridge doesn't know.
+   * Returns a button the press brought onto the card, if any.
+   */
+  private async press(target: Element, stage: HTMLElement, signal: AbortSignal) {
+    this.down(stage);
+    await sleep(120, signal);
+    this.up(stage, false);
+
+    const name = accessibleName(target);
+    const known = getAgent()
+      .snapshot()
+      .some((entry) => entry.component === "button" && norm(entry.label) === name);
+    const before = new Set(stage.querySelectorAll('[data-slot="button"]'));
+    let pressed = false;
+    if (known && name) {
+      const result = await getAgent().act(
+        { steps: [{ ref: `${FEATURED_LABEL} > ${name}`, action: "press" }] },
+        { signal },
+      );
+      pressed = result.ok;
+    }
+    if (!pressed) {
+      target.dispatchEvent(new MouseEvent("click", { ...this.init(), detail: 1 }));
+    }
+
+    // Give the press a moment to render what it brings, then look for it: a
+    // new button on the card, or this one asking a question ("Are you
+    // sure?"), which gets an answer.
+    await sleep(300, signal);
+    const appeared = [...stage.querySelectorAll('[data-slot="button"]')].find(
+      (element) => !before.has(element) && element.isConnected,
+    );
+    if (appeared) return appeared;
+    const now = accessibleName(target);
+    return target.isConnected && now !== name && now.endsWith("?") ? target : null;
   }
 
   /** Releases anything held and moves the pointer out, then hides. */
