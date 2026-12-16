@@ -217,11 +217,12 @@ export function LandingPage({ categories, children }: LandingPageProps) {
                 Browse components
                 <ArrowRight className="size-4 max-[380px]:hidden" weight="bold" />
               </Link>
-              <a
-                href={siteConfig.github}
+              {/* No border or fill: the dotted guides behind it draw its outline. */}
+                <a
+                  href={siteConfig.github}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-11 items-center justify-center gap-2 border border-border bg-background px-3 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:bg-muted sm:px-5 short:h-10"
+                className="inline-flex h-11 items-center justify-center gap-2 px-3 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:bg-foreground/5 sm:px-5 short:h-10"
               >
                 <GithubLogo className="size-4" weight="bold" />
                 View on GitHub
