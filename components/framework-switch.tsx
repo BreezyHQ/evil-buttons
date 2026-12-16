@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const segment =
   "chamfer flex h-7 items-center justify-center px-3 text-[12px] font-medium transition-colors [--cut:4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** React | GPUI switch in the docs top bar; the other side keeps the current button. */
+/** React | GPUI switch at the top of the docs sidebar; the other side keeps the current button. */
 export function FrameworkSwitch({
   counterparts,
   className,

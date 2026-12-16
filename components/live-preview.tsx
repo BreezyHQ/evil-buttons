@@ -53,7 +53,7 @@ Keep every prop value as listed. Wire any event callbacks (onClick, onConfirm, a
 }
 
 const toolbarButton =
-  "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-brand/10 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50";
+  "inline-flex h-7 cursor-pointer items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-brand/10 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50";
 
 /**
  * Docs preview wired to DialKit: the button on top, its props as live

@@ -42,7 +42,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     h2: ({ className, ...props }: ComponentPropsWithoutRef<"h2">) => (
       <h2
         className={cn(
-          "docs-section mt-16 mb-1 font-heading text-[1.375rem] leading-8 font-semibold tracking-[-0.02em] text-foreground first:mt-0",
+          "mt-16 mb-1 font-heading text-[1.375rem] leading-8 font-semibold tracking-[-0.02em] text-foreground first:mt-0",
           className,
         )}
         {...props}

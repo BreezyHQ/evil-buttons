@@ -84,9 +84,9 @@ export default async function DocsPage({ params }: DocsPageProps) {
             createBreadcrumbJsonLd(breadcrumbs),
           ]}
         />
-        <header className="relative -mx-6 mb-14 overflow-hidden border-b border-border px-6 pt-14 pb-10 md:-mx-12 md:px-12 md:pt-20">
-          {/* The landing's pixel smoke, rising from the header's bottom rule. */}
-          <HeroShader className="pointer-events-none absolute inset-x-0 bottom-0 h-full w-full opacity-60 [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.35)_35%,transparent_70%)]" />
+        <header className="relative -mx-6 mb-14 overflow-hidden border-b border-border px-6 pt-28 pb-10 md:-mx-12 md:px-12 md:pt-32">
+          {/* The landing's pixel smoke, flipped to hang down from the top edge. */}
+          <HeroShader className="pointer-events-none absolute inset-x-0 top-0 h-full w-full -scale-y-100 opacity-70 [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.4)_35%,transparent_75%)]" />
           <div className="relative mx-auto flex max-w-3xl flex-col gap-4">
             <p className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
               <span>{framework}</span>
@@ -124,7 +124,7 @@ export default async function DocsPage({ params }: DocsPageProps) {
         </article>
         <DocsPager prev={prev} next={next} />
       </div>
-      <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 self-start border-l border-border xl:block">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 self-start border-l border-border xl:block">
         <div className="docs-scroll flex h-full flex-col gap-3 overflow-y-auto px-5 pt-14 pb-6">
           <p className="font-mono text-[10.5px] tracking-[0.18em] text-muted-foreground/70 uppercase">
             On this page

@@ -224,32 +224,8 @@
 
 .docs-content {
   color: var(--foreground);
-  counter-reset: docs-section;
 }
 
-/* Section headings: a numbered label, the title, then a hairline to the edge. */
-.docs-content h2.docs-section {
-  counter-increment: docs-section;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.docs-content h2.docs-section::before {
-  content: counter(docs-section, decimal-leading-zero);
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--brand);
-}
-
-.docs-content h2.docs-section::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: color-mix(in oklch, var(--foreground) 10%, transparent);
-}
 
 /*
  * Wraps live button previews. The site chrome uses Chakra Petch and JetBrains
@@ -313,7 +289,7 @@
 
 .docs-content h2,
 .docs-content h3 {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 2rem;
 }
 
 .docs-content [data-rehype-pretty-code-figure] pre {
@@ -533,38 +509,29 @@ html.dark .docs-content .shiki span {
 }
 
 /* DialKit inline (docs live preview) — rounded, raised controls */
+/*
+ * Docs live-props panel: flat. Each row is a square bordered box with a gap
+ * between rows; no rounded pills, bevels, inner shadows or gradients. The blue accent marks
+ * values (slider fill, handle, toggles, active segment).
+ */
 .dialkit-root[data-mode="inline"] {
-  --dial-radius: 10px;
+  --dial-radius: 0px;
   --dial-row-height: 38px;
-  --dial-row-gap: 8px;
+  --dial-row-gap: 6px;
   --dial-control-border: color-mix(in oklab, var(--foreground) 9%, transparent);
-  --dial-control-shadow:
-    0 1px 2px color-mix(in oklab, black 6%, transparent),
-    inset 0 1px 0 color-mix(in oklab, white 55%, transparent);
-  --dial-knob-shadow:
-    0 0 0 1px color-mix(in oklab, black 8%, transparent),
-    0 1px 3px color-mix(in oklab, black 18%, transparent),
-    0 2px 6px color-mix(in oklab, black 8%, transparent);
-  --dial-surface: color-mix(in oklab, var(--foreground) 3%, var(--background));
-  --dial-surface-hover: color-mix(in oklab, var(--foreground) 6%, var(--background));
+  --dial-knob-shadow: none;
+  --dial-surface: transparent;
+  --dial-surface-hover: color-mix(in oklab, var(--foreground) 4%, transparent);
   --dial-glass-bg: transparent;
-}
-
-.dialkit-root[data-mode="inline"][data-theme="dark"] {
-  --dial-control-border: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --dial-control-shadow:
-    0 1px 2px color-mix(in oklab, black 40%, transparent),
-    inset 0 1px 0 color-mix(in oklab, white 5%, transparent);
-  --dial-knob-shadow:
-    0 0 0 1px color-mix(in oklab, black 30%, transparent),
-    0 1px 3px color-mix(in oklab, black 50%, transparent),
-    0 2px 8px color-mix(in oklab, black 30%, transparent);
-  --dial-surface: color-mix(in oklab, var(--foreground) 5%, var(--background));
-  --dial-surface-hover: color-mix(in oklab, var(--foreground) 8%, var(--background));
+  --dial-focus-ring: color-mix(in oklab, var(--brand) 55%, transparent);
+  --dial-text-focus: var(--brand);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-panel-inner {
-  padding: 10px 14px 14px !important;
+  padding: 6px 16px 16px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
 }
 
 /* The docs header above the panel carries the title, reset and copy actions. */
@@ -581,13 +548,10 @@ html.dark .docs-content .shiki span {
     .dialkit-color-control,
     .dialkit-button
   ) {
-  border-radius: var(--dial-radius) !important;
-  box-shadow:
-    0 0 0 1px var(--dial-control-border),
-    var(--dial-control-shadow);
-  transition:
-    background 0.15s,
-    box-shadow 0.15s;
+  border-radius: 0 !important;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--dial-control-border);
+  transition: background 0.15s;
 }
 
 .dialkit-root[data-mode="inline"] :is(
@@ -600,78 +564,69 @@ html.dark .docs-content .shiki span {
   background: var(--dial-surface-hover);
 }
 
-/* Slider: soft gradient fill and a raised pill handle */
 .dialkit-root[data-mode="inline"] .dialkit-slider-fill {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--foreground) 7%, transparent),
-    color-mix(in oklab, var(--foreground) 10%, transparent)
-  );
+  background: color-mix(in oklab, var(--brand) 16%, transparent);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-slider-active .dialkit-slider-fill {
-  background: color-mix(in oklab, var(--foreground) 13%, transparent);
+  background: color-mix(in oklab, var(--brand) 24%, transparent);
+}
+
+.dialkit-root[data-mode="inline"] .dialkit-slider-hashmark {
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+}
+
+.dialkit-root[data-mode="inline"] .dialkit-slider-active .dialkit-slider-hashmark {
+  background: color-mix(in oklab, var(--brand) 45%, transparent);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-slider-handle {
-  width: 6px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--background);
-  box-shadow: var(--dial-knob-shadow);
+  width: 2px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--brand);
+  box-shadow: none;
 }
 
-/* Toggle: rounded track with a lifted thumb */
 .dialkit-root[data-mode="inline"] .dialkit-toggle-track {
-  border-radius: 999px;
-  box-shadow: inset 0 1px 2px color-mix(in oklab, black 12%, transparent);
+  border-radius: 0;
+  box-shadow: none;
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-toggle[data-checked="true"] .dialkit-toggle-track {
-  background: var(--foreground);
+  background: var(--brand);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-toggle-thumb {
-  border-radius: 999px !important;
+  border-radius: 0 !important;
   background: var(--background);
-  box-shadow: var(--dial-knob-shadow);
+  box-shadow: none;
 }
 
-.dialkit-root[data-mode="inline"] :is(
-    .dialkit-select-content,
-    .dialkit-preset-item
-  ) {
-  border-radius: calc(var(--dial-radius) - 2px) !important;
+.dialkit-root[data-mode="inline"] :is(.dialkit-select-content, .dialkit-preset-item) {
+  border-radius: 0 !important;
 }
 
-/* Segmented (Off / On): recessed track with a raised active pill */
 .dialkit-root[data-mode="inline"] .dialkit-segmented {
   gap: 0;
-  padding: 2px;
-  border-radius: 8px;
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-  box-shadow: inset 0 1px 2px color-mix(in oklab, black 8%, transparent);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--dial-control-border);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-labeled-control .dialkit-segmented {
-  margin-right: -4px;
+  margin-right: 0;
 }
 
-.dialkit-root[data-mode="inline"] .dialkit-segmented-pill {
-  top: 2px;
-  bottom: 2px;
-  border-radius: 6px;
-  background: var(--background);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
-    0 1px 2px color-mix(in oklab, black 12%, transparent);
-}
-
+.dialkit-root[data-mode="inline"] .dialkit-segmented-pill,
 .dialkit-root[data-mode="inline"][data-theme="dark"] .dialkit-segmented-pill {
-  background: color-mix(in oklab, var(--foreground) 14%, var(--background));
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, black 30%, transparent),
-    0 1px 2px color-mix(in oklab, black 40%, transparent);
+  top: 0;
+  bottom: 0;
+  border-radius: 0;
+  background: color-mix(in oklab, var(--brand) 14%, transparent);
+  box-shadow: none;
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-segmented-button {
@@ -681,71 +636,17 @@ html.dark .docs-content .shiki span {
   line-height: 18px;
 }
 
-/* Brand accents: the live props panel wears the site red. */
-.dialkit-root[data-mode="inline"] {
-  --dial-focus-ring: color-mix(in oklab, var(--brand) 55%, transparent);
-  --dial-text-focus: var(--brand);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-slider-fill {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--brand) 14%, transparent),
-    color-mix(in oklab, var(--brand) 22%, transparent)
-  );
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-slider-active .dialkit-slider-fill {
-  background: color-mix(in oklab, var(--brand) 28%, transparent);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-slider-active .dialkit-slider-hashmark {
-  background: color-mix(in oklab, var(--brand) 45%, transparent);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-slider-handle {
-  background: var(--brand);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--brand) 60%, black),
-    0 1px 3px color-mix(in oklab, var(--brand) 40%, transparent),
-    0 2px 8px color-mix(in oklab, var(--brand) 25%, transparent);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-toggle[data-checked="true"] .dialkit-toggle-track {
-  background: var(--brand);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-segmented-pill,
-.dialkit-root[data-mode="inline"][data-theme="dark"] .dialkit-segmented-pill {
-  background: color-mix(in oklab, var(--brand) 14%, var(--background));
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--brand) 35%, transparent),
-    0 1px 2px color-mix(in oklab, var(--brand) 20%, transparent);
-}
-
 .dialkit-root[data-mode="inline"] .dialkit-segmented-button[data-active="true"] {
   color: var(--brand);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-button:hover {
   color: var(--brand);
-  background: color-mix(in oklab, var(--brand) 8%, var(--background));
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-button:active {
-  background: color-mix(in oklab, var(--brand) 14%, var(--background));
-}
-
-/* The docs frame already draws the border; drop the panel's own chrome. */
-.dialkit-root[data-mode="inline"] .dialkit-panel-inner {
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-color-swatch {
-  border-radius: 6px !important;
-  box-shadow: var(--dial-knob-shadow);
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--dial-control-border);
 }
 
 /* Select menu: solid popover surface; the panel itself stays transparent */
@@ -756,7 +657,7 @@ html.dark .docs-content .shiki span {
   padding: 4px;
   background: var(--popover);
   border: 1px solid var(--dial-control-border);
-  border-radius: var(--dial-radius);
+  border-radius: 0;
   box-shadow:
     0 4px 12px color-mix(in oklab, black 8%, transparent),
     0 12px 32px color-mix(in oklab, black 10%, transparent);

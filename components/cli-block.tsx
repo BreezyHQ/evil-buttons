@@ -120,7 +120,7 @@ export function CliBlock({
                 <div
                   role="radiogroup"
                   aria-label="Build"
-                  className="flex items-center rounded-md border border-border p-0.5"
+                  className="flex items-center border border-border p-0.5"
                 >
                   {primitives.map(({ value: option, label }) => (
                     <button
@@ -130,7 +130,7 @@ export function CliBlock({
                       aria-checked={primitive === option}
                       onClick={() => setConfig({ primitive: option })}
                       className={cn(
-                        "h-6 rounded-[5px] px-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "h-6 px-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         primitive === option
                           ? "bg-foreground/10 text-foreground"
                           : "text-muted-foreground hover:text-foreground",
