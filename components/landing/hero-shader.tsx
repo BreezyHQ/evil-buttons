@@ -105,16 +105,19 @@ void main() {
   // Ordered dither into five tones: none, then four blues.
   float level = floor(v * 4.0 + bayer(px)) / 4.0;
 
-  vec3 deep = mix(vec3(0.08, 0.22, 0.72), vec3(0.05, 0.12, 0.42), u_dark);
-  vec3 mid = mix(vec3(0.12, 0.36, 0.95), vec3(0.1, 0.3, 0.88), u_dark);
-  vec3 bright = mix(vec3(0.2, 0.5, 1.0), vec3(0.25, 0.58, 1.0), u_dark);
-  vec3 core = mix(vec3(0.05, 0.2, 0.75), vec3(0.6, 0.82, 1.0), u_dark);
+  // Dark mode glows from navy up to an ice-white core. Light mode runs the
+  // other way, pale sky up to saturated cobalt, in pure blues: darker blues at
+  // low alpha would read lavender over white.
+  vec3 deep = mix(vec3(0.62, 0.78, 1.0), vec3(0.05, 0.12, 0.42), u_dark);
+  vec3 mid = mix(vec3(0.36, 0.6, 1.0), vec3(0.1, 0.3, 0.88), u_dark);
+  vec3 bright = mix(vec3(0.14, 0.44, 1.0), vec3(0.25, 0.58, 1.0), u_dark);
+  vec3 core = mix(vec3(0.02, 0.3, 0.96), vec3(0.6, 0.82, 1.0), u_dark);
 
   vec3 color = deep;
-  float alpha = mix(0.14, 0.38, u_dark);
-  if (level > 0.3) { color = mid; alpha = mix(0.28, 0.6, u_dark); }
-  if (level > 0.55) { color = bright; alpha = mix(0.5, 0.85, u_dark); }
-  if (level > 0.8) { color = core; alpha = mix(0.85, 0.95, u_dark); }
+  float alpha = mix(0.4, 0.38, u_dark);
+  if (level > 0.3) { color = mid; alpha = mix(0.6, 0.6, u_dark); }
+  if (level > 0.55) { color = bright; alpha = mix(0.82, 0.85, u_dark); }
+  if (level > 0.8) { color = core; alpha = mix(0.95, 0.95, u_dark); }
   alpha *= step(0.05, level);
 
   outColor = vec4(color * alpha, alpha);
