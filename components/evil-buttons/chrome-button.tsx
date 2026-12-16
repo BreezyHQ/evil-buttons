@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export type ChromeTone = "auto" | "dark" | "light";
@@ -369,7 +370,7 @@ export const ChromeButton = React.forwardRef<
     const sizes = SIZES[size];
 
     return (
-      <button
+      <Button
         ref={setShellRef}
         type={type}
         disabled={disabled}
@@ -391,7 +392,7 @@ export const ChromeButton = React.forwardRef<
           if (interactive) wave(toCanvas(event.clientX, event.clientY));
         }}
         onClick={(event) => {
-          onClick?.(event);
+          onClick?.(event as React.MouseEvent<HTMLButtonElement>);
           // Keyboard activation has no pointer: send the wave from the center.
           const canvas = canvasRef.current;
           if (interactive && event.detail === 0 && canvas) {
@@ -434,7 +435,7 @@ export const ChromeButton = React.forwardRef<
         >
           {children ?? label}
         </span>
-      </button>
+      </Button>
     );
   },
 );

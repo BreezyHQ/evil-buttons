@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface EvilEyeButtonProps
@@ -473,7 +474,7 @@ export const EvilEyeButton = React.forwardRef<
     }, [blink, blinkNow]);
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         disabled={disabled}
@@ -486,7 +487,7 @@ export const EvilEyeButton = React.forwardRef<
           live.current.focusTarget = 0;
         }}
         onClick={(event) => {
-          onClick?.(event);
+          onClick?.(event as React.MouseEvent<HTMLButtonElement>);
           blinkNow();
         }}
         style={{ "--eye": eyeColor, ...style } as React.CSSProperties}
@@ -553,7 +554,7 @@ export const EvilEyeButton = React.forwardRef<
         >
           {children ?? label}
         </span>
-      </button>
+      </Button>
     );
   },
 );

@@ -9,6 +9,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface StickyButtonProps
@@ -51,6 +52,7 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
       tilt = 8,
       disabled,
       type = "button",
+      onClick,
       ...props
     },
     ref,
@@ -146,13 +148,24 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
         ref={wrapperRef}
         className="relative inline-flex [perspective:600px]"
       >
-        <motion.button
+        <Button
           ref={ref}
           type={type}
           disabled={disabled}
-          style={{ x, y, rotateX, rotateY }}
-          whileTap={disabled ? undefined : { scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 400, damping: 22 }}
+          onClick={
+            onClick
+              ? (event) => {
+                  onClick(event as React.MouseEvent<HTMLButtonElement>);
+                }
+              : undefined
+          }
+          render={
+            <motion.button
+              style={{ x, y, rotateX, rotateY }}
+              whileTap={disabled ? undefined : { scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 22 }}
+            />
+          }
           className={cn(
             "relative inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-dashed border-border bg-background px-4 text-sm font-medium text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05),0_2px_6px_-3px_rgb(0_0_0/0.07),inset_0_-1px_0_rgb(0_0_0/0.03)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.05)] outline-none select-none transform-3d",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
@@ -172,7 +185,7 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
           >
             {children}
           </motion.span>
-        </motion.button>
+        </Button>
       </span>
     );
   },

@@ -6,7 +6,7 @@
     "title": "ClickPowerUp",
     "description": "A bracketed button that arms on hover and powers up with an accent flash and bracket burst on every click.",
     "file": "components/evil-buttons/click-powerup.tsx",
-    "dependencies": ["motion", "clsx", "tailwind-merge"]
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "sticky",
@@ -15,7 +15,7 @@
     "title": "StickyButton",
     "description": "A magnetic button whose body and label are pulled toward the cursor from a wide field, with parallax depth and tilt.",
     "file": "components/evil-buttons/sticky.tsx",
-    "dependencies": ["motion", "clsx", "tailwind-merge"]
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "thruster-button",
@@ -24,7 +24,7 @@
     "title": "ThrusterButton",
     "description": "A magnetic button that rests on the floor of its container, then flies to the cursor anywhere inside it on compressed-air jets, trailing WebGL smoke, and lands where it is when the cursor leaves.",
     "file": "components/evil-buttons/thruster-button.tsx",
-    "dependencies": ["motion", "clsx", "tailwind-merge"]
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "shiny-button",
@@ -33,7 +33,7 @@
     "title": "ShinyButton",
     "description": "A glossy, gradient-styled button with a layered inner glow and a glint that sweeps across on every click.",
     "file": "components/evil-buttons/shiny-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "movie-pass",
@@ -42,7 +42,7 @@
     "title": "MoviePassButton",
     "description": "A cinema ticket button that tears along its perforation on click, hinging open or snapping apart.",
     "file": "components/evil-buttons/movie-pass.tsx",
-    "dependencies": ["motion", "clsx", "tailwind-merge"]
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "minimal",
@@ -51,7 +51,7 @@
     "title": "MinimalButton",
     "description": "A quiet dark button with a hairline ring, inner highlight, soft drop shadow, and a chevron that nudges on hover.",
     "file": "components/evil-buttons/minimal.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "dither-button",
@@ -60,7 +60,7 @@
     "title": "DitherButton",
     "description": "A button with an animated 4x4 ordered-dither wave background and a knockout label.",
     "file": "components/evil-buttons/dither-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "evil-eye-button",
@@ -69,7 +69,7 @@
     "title": "EvilEyeButton",
     "description": "An obsidian pill with a burning evil eye behind its label that tracks the cursor across the page, focuses on hover, and blinks.",
     "file": "components/evil-buttons/evil-eye-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "troll-button",
@@ -78,7 +78,7 @@
     "title": "TrollButton",
     "description": "A button that dodges the cursor until it runs out of stamina, then gives up and lets you click it.",
     "file": "components/evil-buttons/troll-button.tsx",
-    "dependencies": ["motion", "clsx", "tailwind-merge"]
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "chrome-button",
@@ -87,7 +87,7 @@
     "title": "ChromeButton",
     "description": "A metallic pill whose border is a ring of flowing liquid chrome around a solid face that follows the light or dark theme, with pill, compact, and icon sizes.",
     "file": "components/evil-buttons/chrome-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "brutal-button",
@@ -96,7 +96,7 @@
     "title": "BrutalButton",
     "description": "A NeoBrutalism style button with sharp shadows and stark borders.",
     "file": "components/evil-buttons/brutal-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "aqua-button",
@@ -105,7 +105,7 @@
     "title": "AquaButton",
     "description": "A glossy pill button inspired by Apple's Aqua interface, with layered highlights and a soft inner glow.",
     "file": "components/evil-buttons/aqua-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "3d-button",
@@ -114,7 +114,7 @@
     "title": "ThreeDButton",
     "description": "A minimal 3D button with a clean deck-style press and sliding click sheen.",
     "file": "components/evil-buttons/3d-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge", "motion"]
+    "dependencies": ["clsx", "tailwind-merge", "motion", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "frame-button",
@@ -123,7 +123,7 @@
     "title": "FrameButton",
     "description": "A futuristic button with springy corner markers that spread on hover and lock on when pressed, plus a scan sweep.",
     "file": "components/evil-buttons/frame-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge", "motion"]
+    "dependencies": ["clsx", "tailwind-merge", "motion", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "highlight-button",
@@ -132,7 +132,7 @@
     "title": "HighlightButton",
     "description": "A button with a cursor spotlight, a border that lights up near the pointer, and a ripple from wherever you click.",
     "file": "components/evil-buttons/highlight-button.tsx",
-    "dependencies": ["motion", "clsx", "tailwind-merge"]
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "glitch-button",
@@ -141,7 +141,7 @@
     "title": "GlitchButton",
     "description": "A button with randomized RGB-split glitch bursts, a scanline overlay, and a flickering label.",
     "file": "components/evil-buttons/glitch-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "command-button",
@@ -150,7 +150,7 @@
     "title": "CommandButton",
     "description": "A button with a global keyboard shortcut, shown as keycaps that sink as you hold each key.",
     "file": "components/evil-buttons/command-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "copy-button",
@@ -159,7 +159,7 @@
     "title": "CopyButton",
     "description": "A copy button that briefly shows the copied text above itself, so you see exactly what landed on the clipboard.",
     "file": "components/evil-buttons/copy-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge", "motion"]
+    "dependencies": ["clsx", "tailwind-merge", "motion", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "reveal-button",
@@ -168,7 +168,7 @@
     "title": "RevealButton",
     "description": "A button that reveals a hidden secret value on hold or toggle, with a blur-in animation and an eye icon indicator.",
     "file": "components/evil-buttons/reveal-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge", "motion"]
+    "dependencies": ["clsx", "tailwind-merge", "motion", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "demonic-button",
@@ -177,7 +177,7 @@
     "title": "DemonicButton",
     "description": "A hold-to-summon button: keep pressing to raise ridged devil horns from behind it while a canvas fire builds into a roar.",
     "file": "components/evil-buttons/demonic-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "hold-button",
@@ -186,7 +186,7 @@
     "title": "HoldButton",
     "description": "A hold-to-confirm button whose inner fill grows from 0 to 100%; release early to shake and abort, hold to the end to fire the action.",
     "file": "components/evil-buttons/hold-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "doubt-button",
@@ -195,7 +195,7 @@
     "title": "DoubtButton",
     "description": "An escalating-confirmation button that makes you click through increasingly absurd, guilt-tripping prompts before the real action finally fires.",
     "file": "components/evil-buttons/doubt-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge", "motion"]
+    "dependencies": ["clsx", "tailwind-merge", "motion", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "slide-to-detonate",
@@ -213,7 +213,7 @@
     "title": "MorphStatusButton",
     "description": "A single button that morphs through idle, loading, success, and error states in place, with no layout shift.",
     "file": "components/evil-buttons/morph-status-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge", "motion"]
+    "dependencies": ["clsx", "tailwind-merge", "motion", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "cooldown-button",
@@ -222,7 +222,7 @@
     "title": "CooldownButton",
     "description": "A button that locks itself behind a draining radial timer after each click to stop spam and double-submits, taunting you while you wait.",
     "file": "components/evil-buttons/cooldown-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge", "motion"]
+    "dependencies": ["clsx", "tailwind-merge", "motion", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "realistic-switch",
@@ -231,7 +231,7 @@
     "title": "RealisticSwitch",
     "description": "A latching push switch, a raised box that sinks into its socket when pressed, stays down and glows while on, and springs back up on the next press.",
     "file": "components/evil-buttons/realistic-switch.tsx",
-    "dependencies": ["clsx", "tailwind-merge", "motion"]
+    "dependencies": ["clsx", "tailwind-merge", "motion", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "confetti-button",
@@ -240,7 +240,7 @@
     "title": "ConfettiButton",
     "description": "A ringed dark button with a sparkle icon that fires a restrained confetti burst on click.",
     "file": "components/evil-buttons/confetti-button.tsx",
-    "dependencies": ["canvas-confetti", "clsx", "tailwind-merge"]
+    "dependencies": ["canvas-confetti", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "ash-burst-button",
@@ -249,7 +249,7 @@
     "title": "AshBurstButton",
     "description": "A ringed dark button that glows like an ember on click and erupts ash that collides with it via Matter.js physics, piling onto its surface.",
     "file": "components/evil-buttons/ash-burst-button.tsx",
-    "dependencies": ["matter-js", "clsx", "tailwind-merge"]
+    "dependencies": ["matter-js", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "minecraft-button",
@@ -258,7 +258,7 @@
     "title": "MinecraftButton",
     "description": "A pixel stone menu button that cracks every few taps, shatters into chips, and drops itself as a bobbing item you pick up to respawn it.",
     "file": "components/evil-buttons/minecraft-button.tsx",
-    "dependencies": ["clsx", "tailwind-merge"]
+    "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
     "name": "tamper-seal-button",
@@ -267,6 +267,6 @@
     "title": "TamperSealButton",
     "description": "A dark action button sealed under a tamper-evident security label. Drag the dog-eared corner to peel it off, its adhesive side reads VOID, and a fresh seal is pressed on after every use.",
     "file": "components/evil-buttons/tamper-seal-button.tsx",
-    "dependencies": ["motion", "clsx", "tailwind-merge"]
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   }
 ]

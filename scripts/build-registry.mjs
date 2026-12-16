@@ -47,7 +47,8 @@ function buildItem({ name, title, description, file, dependencies, registryDepen
 await mkdir(registryDir, { recursive: true });
 
 for (const component of components) {
-  const content = await readFile(resolve(root, component.file), "utf8");
+  // LF, whatever the checkout uses, so a Windows build ships the same source.
+  const content = (await readFile(resolve(root, component.file), "utf8")).replace(/\r\n/g, "\n");
   const item = buildItem(component, content);
   await writeFile(
     resolve(registryDir, `${component.name}.json`),

@@ -9,6 +9,7 @@ import {
     type CSSProperties,
     type MouseEvent,
 } from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 const STYLES = `
@@ -99,6 +100,7 @@ export function GlitchButton({
     style,
     onMouseEnter,
     onMouseLeave,
+    onClick,
     ...props
 }: GlitchButtonProps) {
     const reduceMotion = usePrefersReducedMotion();
@@ -174,8 +176,13 @@ export function GlitchButton({
     } as CSSProperties;
 
     return (
-        <button
+        <Button
             {...props}
+            onClick={
+                onClick
+                    ? (event) => onClick(event as MouseEvent<HTMLButtonElement>)
+                    : undefined
+            }
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             className={cn(
@@ -236,7 +243,7 @@ export function GlitchButton({
             >
                 {children}
             </span>
-        </button>
+        </Button>
     );
 }
 

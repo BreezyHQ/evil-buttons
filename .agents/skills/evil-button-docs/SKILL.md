@@ -94,7 +94,7 @@ node .agents/skills/evil-button-docs/scripts/generate-docs.mjs \
   --description "A concise registry-ready description." \
   --component-file my-button \
   --export named \
-  --deps "clsx,tailwind-merge"
+  --deps "clsx,tailwind-merge,@ui-sdk/react,@ui-sdk/core"
 ```
 
 Use `--doc-slug` when the docs filename differs from the registry name. Use `--registry-deps` for shadcn registry dependencies.

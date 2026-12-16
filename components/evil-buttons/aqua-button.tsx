@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export type AquaButtonVariant = "primary" | "secondary";
@@ -56,13 +57,19 @@ const SECONDARY_THEME_CLASSES = [
 ] as const;
 
 export const AquaButton = React.forwardRef<HTMLButtonElement, AquaButtonProps>(
-  ({ className, variant = "primary", style, children, ...props }, ref) => {
+  (
+    { className, variant = "primary", style, children, onClick, ...props },
+    ref,
+  ) => {
     const v = VARIANTS[variant];
     const isSecondary = variant === "secondary";
 
     return (
-      <button
+      <Button
         ref={ref}
+        onClick={(event) => {
+          onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+        }}
         className={cn(
           "group relative inline-flex h-[1.75em] min-w-[6em] max-w-full cursor-pointer items-center justify-center overflow-hidden rounded-full px-[2em] text-base font-medium outline-none will-change-transform",
           v.text,
@@ -135,7 +142,7 @@ export const AquaButton = React.forwardRef<HTMLButtonElement, AquaButtonProps>(
         >
           {children}
         </span>
-      </button>
+      </Button>
     );
   },
 );

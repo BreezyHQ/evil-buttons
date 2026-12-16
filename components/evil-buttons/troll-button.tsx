@@ -12,6 +12,7 @@ import {
   useVelocity,
   type AnimationPlaybackControls,
 } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface TrollButtonProps
@@ -165,13 +166,13 @@ const TrollButton = React.forwardRef<HTMLButtonElement, TrollButtonProps>(
       }
     };
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
       // Keyboard activation (detail 0) always goes through.
       if (evasive && event.detail !== 0) {
         event.preventDefault();
         return;
       }
-      onClick?.(event);
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
 
       if (state === "tired" && resetAfter > 0) {
         window.clearTimeout(resetTimerRef.current);
@@ -188,19 +189,23 @@ const TrollButton = React.forwardRef<HTMLButtonElement, TrollButtonProps>(
 
     return (
       <span ref={wrapperRef} className="relative inline-flex">
-        <motion.button
+        <Button
           ref={ref}
           type={type}
           disabled={disabled}
-          style={{ x, y, rotate }}
           onPointerDown={handlePointerDown}
           onClick={handleClick}
-          animate={
-            state === "tired" && !reduceMotion
-              ? { scaleY: [1, 0.92, 1.03, 1], scaleX: [1, 1.05, 0.98, 1] }
-              : undefined
+          render={
+            <motion.button
+              style={{ x, y, rotate }}
+              animate={
+                state === "tired" && !reduceMotion
+                  ? { scaleY: [1, 0.92, 1.03, 1], scaleX: [1, 1.05, 0.98, 1] }
+                  : undefined
+              }
+              transition={{ duration: 0.45, ease: "easeOut" }}
+            />
           }
-          transition={{ duration: 0.45, ease: "easeOut" }}
           className={cn(
             "relative inline-flex h-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none",
             // Graded dark surface: dark outer hairline, faint inner ring, top highlight, soft drop.
@@ -252,7 +257,7 @@ const TrollButton = React.forwardRef<HTMLButtonElement, TrollButtonProps>(
               opacity: state === "fleeing" ? staminaOpacity : 0,
             }}
           />
-        </motion.button>
+        </Button>
       </span>
     );
   },

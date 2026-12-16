@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface HighlightButtonProps extends Omit<
@@ -107,8 +108,8 @@ export const HighlightButton = React.forwardRef<
       if (hit) addRipple(hit.x, hit.y, hit.rect);
     };
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       // Keyboard activation has no pointer, so ripple from the center.
       if (event.detail === 0 && buttonRef.current) {
         const rect = buttonRef.current.getBoundingClientRect();
@@ -117,7 +118,7 @@ export const HighlightButton = React.forwardRef<
     };
 
     return (
-      <motion.button
+      <Button
         ref={setRefs}
         type={type}
         onPointerMove={handlePointerMove}
@@ -188,7 +189,7 @@ export const HighlightButton = React.forwardRef<
         <span className="relative inline-flex items-center gap-1.5">
           {children}
         </span>
-      </motion.button>
+      </Button>
     );
   },
 );

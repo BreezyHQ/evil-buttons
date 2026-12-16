@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface ClickPowerUpProps extends Omit<
@@ -86,8 +87,8 @@ export const ClickPowerUp = React.forwardRef<
       [],
     );
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       setPowered(true);
       window.clearTimeout(poweredTimerRef.current);
       poweredTimerRef.current = window.setTimeout(
@@ -106,12 +107,11 @@ export const ClickPowerUp = React.forwardRef<
           : "rest";
 
     return (
-      <motion.button
+      <Button
         ref={ref}
         type={type}
         disabled={disabled}
-        initial={false}
-        animate={phase}
+        render={<motion.button initial={false} animate={phase} />}
         onClick={handleClick}
         onPointerDown={(event) => {
           onPointerDown?.(event);
@@ -195,7 +195,7 @@ export const ClickPowerUp = React.forwardRef<
         >
           {children}
         </motion.span>
-      </motion.button>
+      </Button>
     );
   },
 );

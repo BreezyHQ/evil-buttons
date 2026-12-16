@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface CommandButtonProps extends Omit<
@@ -164,7 +165,7 @@ export const CommandButton = React.forwardRef<
     const label = parts.map((part) => formatPart(part, isApple)).join(" ");
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         disabled={disabled}
@@ -175,7 +176,9 @@ export const CommandButton = React.forwardRef<
             part === "mod" ? (isApple ? "Meta" : "Control") : part,
           )
           .join("+")}
-        onClick={onClick}
+        onClick={(event) => {
+          onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+        }}
         className={cn(
           "group/cmd relative inline-flex h-9 cursor-pointer items-center justify-center gap-2.5 rounded-[10px] px-4 text-sm font-medium outline-none select-none",
           // Graded dark surface: dark outer hairline, faint inner ring, top highlight, soft drop.
@@ -215,7 +218,7 @@ export const CommandButton = React.forwardRef<
             ))}
           </kbd>
         ) : null}
-      </button>
+      </Button>
     );
   },
 );

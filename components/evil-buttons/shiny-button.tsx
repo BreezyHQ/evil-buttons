@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface ShinyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -23,8 +24,8 @@ const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
     const shineRef = React.useRef<HTMLSpanElement>(null);
     const faceRef = React.useRef<HTMLSpanElement>(null);
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       // Web Animations restart cleanly on every click, even mid-sweep.
@@ -48,7 +49,7 @@ const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
     };
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         onClick={handleClick}
@@ -76,7 +77,7 @@ const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
             className="absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/55 to-transparent opacity-0"
           />
         </span>
-      </button>
+      </Button>
     );
   },
 );

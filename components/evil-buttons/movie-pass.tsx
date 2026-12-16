@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion, useReducedMotion, type Transition } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export type MoviePassVariant = "tilt" | "snap";
@@ -123,8 +124,8 @@ export const MoviePassButton = React.forwardRef<
 
     React.useEffect(() => clearTimer, [clearTimer]);
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (event.defaultPrevented) return;
 
       clearTimer();
@@ -153,7 +154,7 @@ export const MoviePassButton = React.forwardRef<
         : MEND;
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         onClick={handleClick}
@@ -195,7 +196,7 @@ export const MoviePassButton = React.forwardRef<
           <span className="absolute inset-y-2 left-0 w-px bg-[linear-gradient(to_bottom,currentColor_50%,transparent_50%)] bg-size-[1px_5px] opacity-40" />
           {stub}
         </motion.span>
-      </button>
+      </Button>
     );
   },
 );

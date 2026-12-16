@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import {
   animate,
   motionValue,
@@ -1357,7 +1358,7 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
       if (stateRef.current === "sealed") springTo(pose(REST));
     };
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
       // event.timeStamp runs on the same clock as performance.now().
       if (swallowClickRef.current || event.timeStamp - dragEndedAtRef.current < 80) {
         swallowClickRef.current = false;
@@ -1366,7 +1367,7 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
       }
       const current = stateRef.current;
       if (current === "armed") {
-        onClick?.(event);
+        onClick?.(event as React.MouseEvent<HTMLButtonElement>);
         // The lid has just slammed shut on press. The bin squashes with the slam,
         // hops, and lands; the label is pulled in towards it a beat later (overlap).
         play(
@@ -1578,7 +1579,7 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
       : null;
 
     return (
-      <button
+      <Button
         ref={setButtonRef}
         type={type}
         disabled={disabled}
@@ -2191,7 +2192,7 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
             )}
           />
         ) : null}
-      </button>
+      </Button>
     );
   },
 );

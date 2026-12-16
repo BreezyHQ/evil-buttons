@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { ComponentPropsWithoutRef } from "react";
 import { motion, type Variants } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import Link from "next/link";
 import type { Route } from "next";
 import type { UrlObject } from "url";
@@ -133,16 +134,23 @@ export function FrameButton({
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { as, type = "button", ...buttonProps } = props;
+  const { as, type = "button", onClick, disabled, ...buttonProps } = props;
   return (
-    <motion.button
+    <Button
       type={type}
+      disabled={disabled}
+      onClick={
+        onClick
+          ? (event) => {
+              onClick(event as React.MouseEvent<HTMLButtonElement>);
+            }
+          : undefined
+      }
       className={classes}
-      {...motionProps}
-      {...buttonProps}
+      render={<motion.button {...motionProps} {...buttonProps} />}
     >
       {content}
-    </motion.button>
+    </Button>
   );
 }
 

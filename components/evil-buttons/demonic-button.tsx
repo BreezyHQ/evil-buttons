@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface DemonicButtonProps
@@ -406,7 +407,7 @@ export const DemonicButton = React.forwardRef<
           <Horn side="right" />
         </span>
 
-        <button
+        <Button
           ref={setButtonRef}
           type={type}
           disabled={disabled}
@@ -459,7 +460,7 @@ export const DemonicButton = React.forwardRef<
             }}
           />
           <span className="relative">{children ?? label}</span>
-        </button>
+        </Button>
       </div>
     );
   },

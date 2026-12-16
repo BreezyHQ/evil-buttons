@@ -7,6 +7,7 @@ import {
   useReducedMotion,
   type Variants,
 } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 type DoubtState = "idle" | "doubting" | "success";
@@ -147,7 +148,7 @@ export const DoubtButton = React.forwardRef<
     const labelKey = isSuccess ? "success" : `step-${index}`;
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         disabled={disabled}
@@ -214,7 +215,7 @@ export const DoubtButton = React.forwardRef<
             style={{ transform: `scaleX(${progress})` }}
           />
         )}
-      </button>
+      </Button>
     );
   },
 );

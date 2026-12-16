@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 type HoldState = "idle" | "holding" | "success";
@@ -179,7 +180,7 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
     );
 
     return (
-      <button
+      <Button
         ref={setButtonRef}
         type={type}
         disabled={disabled}
@@ -235,7 +236,7 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
             {content}
           </span>
         </span>
-      </button>
+      </Button>
     );
   },
 );

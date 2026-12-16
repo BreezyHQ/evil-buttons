@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 import { ButtonHTMLAttributes, useEffect, useRef } from "react";
 
@@ -53,6 +54,7 @@ function DitherButton({
   ditherColor = "#999999",
   ditherOpacity = 1,
   ditherSize = PIXEL_SIZE,
+  onClick,
   ...props
 }: DitherButtonProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -169,8 +171,13 @@ function DitherButton({
   }, []);
 
   return (
-    <button
+    <Button
       {...props}
+      onClick={
+        onClick
+          ? (e) => onClick(e as React.MouseEvent<HTMLButtonElement>)
+          : undefined
+      }
       className={cn(
         "group relative inline-flex items-center justify-center overflow-hidden rounded-md border-2 border-foreground bg-background px-7 py-3 font-mono text-sm font-bold uppercase tracking-wider text-foreground transition-transform active:translate-y-0.5 active:scale-[0.99]",
         className,
@@ -185,7 +192,7 @@ function DitherButton({
       <span className="relative z-10 [text-shadow:1px_1px_0_var(--color-background),-1px_1px_0_var(--color-background),1px_-1px_0_var(--color-background),-1px_-1px_0_var(--color-background),0_2px_0_var(--color-background),0_-2px_0_var(--color-background),2px_0_0_var(--color-background),-2px_0_0_var(--color-background)]">
         {children}
       </span>
-    </button>
+    </Button>
   );
 }
 

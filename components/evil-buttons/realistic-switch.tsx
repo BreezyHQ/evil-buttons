@@ -8,6 +8,8 @@ import {
   useTransform,
 } from "motion/react"
 
+import { Button } from "@ui-sdk/react/button"
+
 import { cn } from "@/lib/utils"
 
 type RealisticSwitchSize = "sm" | "default" | "lg"
@@ -160,7 +162,7 @@ function RealisticSwitch({
   const lit = illuminated && checked
 
   return (
-    <button
+    <Button
       type="button"
       role="switch"
       aria-checked={checked}
@@ -290,7 +292,7 @@ function RealisticSwitch({
           </svg>
         </motion.span>
       </span>
-    </button>
+    </Button>
   )
 }
 

@@ -8,6 +8,7 @@ import {
   useSpring,
   type MotionValue,
 } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface ThrusterButtonProps
@@ -542,6 +543,7 @@ const ThrusterButton = React.forwardRef<HTMLButtonElement, ThrusterButtonProps>(
       playgroundClassName,
       disabled,
       type = "button",
+      onClick,
       ...props
     },
     ref,
@@ -893,12 +895,23 @@ const ThrusterButton = React.forwardRef<HTMLButtonElement, ThrusterButtonProps>(
               }
             />
           ))}
-          <motion.button
+          <Button
             ref={ref}
             type={type}
             disabled={disabled}
-            whileTap={disabled ? undefined : { scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 400, damping: 22 }}
+            onClick={
+              onClick
+                ? (event) => {
+                    onClick(event as React.MouseEvent<HTMLButtonElement>);
+                  }
+                : undefined
+            }
+            render={
+              <motion.button
+                whileTap={disabled ? undefined : { scale: 0.95 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
+              />
+            }
             className={cn(
               "relative inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05),0_2px_6px_-3px_rgb(0_0_0/0.07),inset_0_-1px_0_rgb(0_0_0/0.03)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.05)] outline-none select-none",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
@@ -907,7 +920,7 @@ const ThrusterButton = React.forwardRef<HTMLButtonElement, ThrusterButtonProps>(
             {...props}
           >
             {children}
-          </motion.button>
+          </Button>
         </motion.span>
       </div>
     );

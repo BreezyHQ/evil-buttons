@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import confetti from "canvas-confetti";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface ConfettiButtonProps
@@ -75,8 +76,8 @@ export const ConfettiButton = React.forwardRef<HTMLButtonElement, ConfettiButton
 
     React.useEffect(() => () => window.clearTimeout(fireTimerRef.current), []);
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (disabled || event.defaultPrevented) return;
 
       burstFromElement(event.currentTarget, { particleCount, spread, startVelocity, colors });
@@ -87,7 +88,7 @@ export const ConfettiButton = React.forwardRef<HTMLButtonElement, ConfettiButton
     };
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         disabled={disabled}
@@ -122,7 +123,7 @@ export const ConfettiButton = React.forwardRef<HTMLButtonElement, ConfettiButton
           </svg>
         ) : null}
         <span>{children ?? label}</span>
-      </button>
+      </Button>
     );
   },
 );

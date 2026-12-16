@@ -9,6 +9,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 type CooldownState = "idle" | "cooldown";
@@ -82,9 +83,9 @@ export const CooldownButton = React.forwardRef<
 
     React.useEffect(() => () => clearTimers(), [clearTimers]);
 
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = (e: React.MouseEvent<HTMLElement>) => {
       if (state === "cooldown") return;
-      onClick?.(e);
+      onClick?.(e as React.MouseEvent<HTMLButtonElement>);
       if (e.defaultPrevented || cooldown <= 0) return;
 
       const pick =
@@ -116,7 +117,7 @@ export const CooldownButton = React.forwardRef<
       showCountdown && remaining > 0 ? `${taunt} ${remaining}s` : taunt;
 
     return (
-      <button
+      <Button
         ref={ref}
         type="button"
         onClick={handleClick}
@@ -159,7 +160,7 @@ export const CooldownButton = React.forwardRef<
             </motion.span>
           </AnimatePresence>
         </span>
-      </button>
+      </Button>
     );
   },
 );

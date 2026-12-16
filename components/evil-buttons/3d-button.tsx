@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 
 import { cn } from "@/lib/utils";
 
@@ -19,13 +20,30 @@ const pressTransition = {
 export function ThreeDButton({
   className,
   children = "Continue",
+  onClick,
+  disabled,
+  type,
   ...props
 }: ThreeDButtonProps) {
   return (
-    <motion.button
-      initial="rest"
-      whileHover="hover"
-      whileTap="tap"
+    <Button
+      type={type}
+      disabled={disabled}
+      onClick={
+        onClick
+          ? (event) => {
+              onClick(event as React.MouseEvent<HTMLButtonElement>);
+            }
+          : undefined
+      }
+      render={
+        <motion.button
+          initial="rest"
+          whileHover="hover"
+          whileTap="tap"
+          {...props}
+        />
+      }
       className={cn(
         "group relative isolate inline-flex min-w-38 cursor-pointer rounded-full pb-1.5 outline-none",
         "focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2",
@@ -33,7 +51,6 @@ export function ThreeDButton({
         "disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
-      {...props}
     >
       {/* Deck (bottom layer / shadow block) */}
       <motion.span
@@ -101,6 +118,6 @@ export function ThreeDButton({
           {children}
         </motion.span>
       </motion.span>
-    </motion.button>
+    </Button>
   );
 }

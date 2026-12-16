@@ -9,6 +9,7 @@ import {
   Engine,
   World,
 } from "matter-js";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 /** Mostly charcoal and ash grey, with a few embers. */
@@ -451,8 +452,8 @@ export const AshBurstButton = React.forwardRef<
       sim.raf = requestAnimationFrame(tick);
     };
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (disabled || event.defaultPrevented) return;
 
       const reduceMotion = window.matchMedia(
@@ -481,7 +482,7 @@ export const AshBurstButton = React.forwardRef<
     return (
       <>
         {overlay}
-        <button
+        <Button
           ref={setButtonRef}
           type={type}
           disabled={disabled}
@@ -517,7 +518,7 @@ export const AshBurstButton = React.forwardRef<
             </svg>
           ) : null}
           <span>{children ?? label}</span>
-        </button>
+        </Button>
       </>
     );
   },

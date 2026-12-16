@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface MinimalButtonProps
@@ -8,8 +9,11 @@ export interface MinimalButtonProps
 }
 
 const MinimalButton = React.forwardRef<HTMLButtonElement, MinimalButtonProps>(
-  ({ children, className, arrow = true, type = "button", ...props }, ref) => (
-    <button
+  (
+    { children, className, arrow = true, type = "button", onClick, ...props },
+    ref,
+  ) => (
+    <Button
       ref={ref}
       type={type}
       className={cn(
@@ -24,6 +28,11 @@ const MinimalButton = React.forwardRef<HTMLButtonElement, MinimalButtonProps>(
         className,
       )}
       {...props}
+      onClick={
+        onClick
+          ? (event) => onClick(event as React.MouseEvent<HTMLButtonElement>)
+          : undefined
+      }
     >
       <span>{children}</span>
       {arrow ? (
@@ -40,7 +49,7 @@ const MinimalButton = React.forwardRef<HTMLButtonElement, MinimalButtonProps>(
           <path d="m6 4 4 4-4 4" />
         </svg>
       ) : null}
-    </button>
+    </Button>
   ),
 );
 

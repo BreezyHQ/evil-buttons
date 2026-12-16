@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface BrutalButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -26,6 +27,7 @@ export const BrutalButton = React.forwardRef<HTMLButtonElement, BrutalButtonProp
       radius = 0,
       children,
       style,
+      onClick,
       ...props
     },
     ref
@@ -40,8 +42,11 @@ export const BrutalButton = React.forwardRef<HTMLButtonElement, BrutalButtonProp
     } as React.CSSProperties;
 
     return (
-      <button
+      <Button
         ref={ref}
+        onClick={(event) => {
+          onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+        }}
         className={cn(
           "inline-flex items-center justify-center px-6 py-3 font-bold transition-all duration-200 ease-in-out",
           hasBorder ? "border-2" : "border-0",
@@ -60,7 +65,7 @@ export const BrutalButton = React.forwardRef<HTMLButtonElement, BrutalButtonProp
         {...props}
       >
         {children}
-      </button>
+      </Button>
     );
   }
 );

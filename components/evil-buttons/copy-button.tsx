@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface CopyButtonProps extends Omit<
@@ -91,8 +92,8 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
 
     React.useEffect(() => () => window.clearTimeout(timeoutRef.current), []);
 
-    const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = async (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (event.defaultPrevented) return;
 
       try {
@@ -114,7 +115,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
     };
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         onClick={handleClick}
@@ -198,7 +199,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
               ? "Copy failed"
               : ""}
         </span>
-      </button>
+      </Button>
     );
   },
 );

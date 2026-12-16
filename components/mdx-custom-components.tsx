@@ -6,6 +6,7 @@ import ThrusterButton from "@/components/evil-buttons/thruster-button";
 import { PreviewCard } from "@/components/preview-card";
 import type { MDXComponents } from "mdx/types";
 import { isValidElement, type ReactNode } from "react";
+import registry from "@/registry.components.json";
 import MoviePassButton from "./evil-buttons/movie-pass";
 import ShinyButton from "./evil-buttons/shiny-button";
 import DitherButton from "./evil-buttons/dither-button";
@@ -69,7 +70,38 @@ function Cmd({ children }: CmdProps) {
     .map((line) => line.trim())
     .filter(Boolean);
 
-  return <CliBlock commands={commands} />;
+  // Only components built on UI SDK get the note; SlideToDetonate isn't.
+  const usesUiSdk = commands.some((command) =>
+    registry.some(
+      (item) =>
+        command.includes(`@evilbuttons/${item.name}`) &&
+        item.dependencies.includes("@ui-sdk/react"),
+    ),
+  );
+
+  return (
+    <>
+      <CliBlock commands={commands} />
+      {usesUiSdk ? (
+      <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
+        Built on UI SDK&apos;s Button primitive, so this also installs{" "}
+        <InlineCode>@ui-sdk/react</InlineCode> and{" "}
+        <InlineCode>@ui-sdk/core</InlineCode>. If your app uses UI SDK, keep{" "}
+        <InlineCode>@import &quot;@ui-sdk/core/layer.css&quot;;</InlineCode>{" "}
+        above <InlineCode>@import &quot;tailwindcss&quot;;</InlineCode> in your
+        global CSS.
+      </p>
+      ) : null}
+    </>
+  );
+}
+
+function InlineCode({ children }: { children: ReactNode }) {
+  return (
+    <code className="rounded-md border border-border bg-muted/60 px-1.5 py-px font-mono text-[0.85em] text-foreground">
+      {children}
+    </code>
+  );
 }
 
 function Link({ children, href, _blank }: LinkProps) {

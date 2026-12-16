@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 /** One texture pixel, in CSS pixels. Everything snaps to this grid. */
@@ -458,8 +459,8 @@ export const MinecraftButton = React.forwardRef<
       };
     }, [broken, respawnAfter, respawn]);
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (disabled || broken || event.defaultPrevented) return;
 
       // Strike from wherever the pointer-down wind-up left the pickaxe.
@@ -546,7 +547,7 @@ export const MinecraftButton = React.forwardRef<
           if (aiming) swing([{ transform: WIND_UP }], 90);
         }}
       >
-        <button
+        <Button
           ref={setButtonRef}
           type={type}
           disabled={disabled || broken}
@@ -593,7 +594,7 @@ export const MinecraftButton = React.forwardRef<
             </svg>
           ) : null}
           <span className="relative">{content}</span>
-        </button>
+        </Button>
 
         <span
           ref={layerRef}
@@ -620,7 +621,7 @@ export const MinecraftButton = React.forwardRef<
           : null}
 
         {broken ? (
-          <button
+          <Button
             ref={itemRef}
             type="button"
             onClick={pickUp}
@@ -639,7 +640,7 @@ export const MinecraftButton = React.forwardRef<
               className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 border-2 border-[#100010]/95 bg-[#100010]/95 px-1.5 py-1 text-sm leading-none whitespace-nowrap text-white opacity-0 shadow-[inset_0_0_0_1px_#5000ff80] [text-shadow:2px_2px_0_#3f3f3f] group-hover/item:opacity-100 group-focus-visible/item:opacity-100">
               {content}
             </span>
-          </button>
+          </Button>
         ) : null}
       </span>
     );

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export type RevealButtonVariant = "dark" | "light";
@@ -66,6 +67,7 @@ export const RevealButton = React.forwardRef<
       variant = "dark",
       maskedValue = "•••• •••• ••••",
       onRevealChange,
+      onClick,
       className,
       type = "button",
       ...props
@@ -104,8 +106,19 @@ export const RevealButton = React.forwardRef<
             onClick: () => updateRevealed(!revealed),
           };
 
+    // A caller's onClick replaces the toggle handler, as it did when it was
+    // spread after pressHandlers. Block body so an async handler's Promise
+    // never reaches Button and turns it pending.
+    const clickOverride = onClick
+      ? {
+          onClick: (e: React.MouseEvent<HTMLElement>) => {
+            onClick(e as React.MouseEvent<HTMLButtonElement>);
+          },
+        }
+      : null;
+
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         aria-pressed={revealed}
@@ -122,6 +135,7 @@ export const RevealButton = React.forwardRef<
         )}
         {...pressHandlers}
         {...props}
+        {...clickOverride}
       >
         <span className="flex min-w-0 flex-col items-start">
           <span
@@ -189,7 +203,7 @@ export const RevealButton = React.forwardRef<
             </svg>
           )}
         </span>
-      </button>
+      </Button>
     );
   },
 );

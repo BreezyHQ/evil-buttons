@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export type MorphStatus = "idle" | "loading" | "success" | "error";
@@ -138,9 +139,9 @@ export const MorphStatusButton = React.forwardRef<
       }, resetAfter);
     };
 
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = (e: React.MouseEvent<HTMLElement>): void => {
       if (status === "loading") return;
-      const result = onClick?.(e);
+      const result = onClick?.(e as React.MouseEvent<HTMLButtonElement>);
 
       if (isControlled || !(result instanceof Promise)) return;
 
@@ -191,7 +192,7 @@ export const MorphStatusButton = React.forwardRef<
     );
 
     return (
-      <button
+      <Button
         ref={ref}
         type="button"
         onClick={handleClick}
@@ -254,7 +255,7 @@ export const MorphStatusButton = React.forwardRef<
             </AnimatePresence>
           </span>
         </span>
-      </button>
+      </Button>
     );
   },
 );
