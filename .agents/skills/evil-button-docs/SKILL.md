@@ -63,6 +63,16 @@ export function ButtonDemo() {
 }
 ```
 
+## Variants
+
+Optional. Always after Install and Usage, never above them.
+
+### Variant name
+
+<PreviewCard title="Variant name" note="What changes">
+  <ComponentName variant="...">Launch</ComponentName>
+</PreviewCard>
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -12,24 +12,6 @@ TamperSealButton puts a dangerous action behind a silver security label, like th
   <TamperSealButton>Delete project</TamperSealButton>
 </PreviewCard>
 
-## Variants
-
-### Stays open
-
-Set `resealAfter` to `0` to leave the button live once the seal is broken.
-
-<PreviewCard title="Stays open" note="No reseal">
-  <TamperSealButton resealAfter={0} sealLabel="Break seal to deploy">Deploy to production</TamperSealButton>
-</PreviewCard>
-
-### Stubborn adhesive
-
-A higher `tearThreshold` means the label has to come most of the way off before it lets go.
-
-<PreviewCard title="Stubborn adhesive" note="Tear at 65%">
-  <TamperSealButton tearThreshold={0.65} sealLabel="Authorized personnel only">Wipe database</TamperSealButton>
-</PreviewCard>
-
 ## Install
 
 <Cmd>@evilbuttons/tamper-seal-button</Cmd>
@@ -51,6 +33,24 @@ export function ButtonDemo() {
   );
 }
 ```
+
+## Variants
+
+### Stays open
+
+Set `resealAfter` to `0` to leave the button live once the seal is broken.
+
+<PreviewCard title="Stays open" note="No reseal">
+  <TamperSealButton resealAfter={0} sealLabel="Break seal to deploy">Deploy to production</TamperSealButton>
+</PreviewCard>
+
+### Stubborn adhesive
+
+A higher `tearThreshold` means the label has to come most of the way off before it lets go.
+
+<PreviewCard title="Stubborn adhesive" note="Tear at 65%">
+  <TamperSealButton tearThreshold={0.65} sealLabel="Authorized personnel only">Wipe database</TamperSealButton>
+</PreviewCard>
 
 ## Props
 

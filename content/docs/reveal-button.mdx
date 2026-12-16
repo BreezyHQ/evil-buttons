@@ -10,24 +10,6 @@ category: Interactive
   <RevealButton secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" />
 </PreviewCard>
 
-## Variants
-
-### Toggle mode
-
-Click once to reveal, click again to hide.
-
-<PreviewCard title="Toggle" note="Click to toggle">
-  <RevealButton revealMode="toggle" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" label="API Key" hiddenLabel="API Key" />
-</PreviewCard>
-
-### Light
-
-`variant="light"` swaps the dark face for a white one with a soft gray rim.
-
-<PreviewCard title="Light" note="Hold to reveal">
-  <RevealButton variant="light" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" />
-</PreviewCard>
-
 ## Install
 
 <Cmd>@evilbuttons/reveal-button</Cmd>
@@ -48,6 +30,24 @@ export function ButtonDemo() {
   );
 }
 ```
+
+## Variants
+
+### Toggle mode
+
+Click once to reveal, click again to hide.
+
+<PreviewCard title="Toggle" note="Click to toggle">
+  <RevealButton revealMode="toggle" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" label="API Key" hiddenLabel="API Key" />
+</PreviewCard>
+
+### Light
+
+`variant="light"` swaps the dark face for a white one with a soft gray rim.
+
+<PreviewCard title="Light" note="Hold to reveal">
+  <RevealButton variant="light" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" />
+</PreviewCard>
 
 ## Props
 
