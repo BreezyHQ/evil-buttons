@@ -5,10 +5,10 @@ import { useAppTheme } from "@/hooks/use-app-theme";
 
 /**
  * Hero background: blue flame smoke rising from the bottom of the screen,
- * on 4px square pixels. A domain-warped fbm flows upward like heat and ridged
- * noise draws bright filaments through it. Dark mode shades each pixel from a
- * smooth blue ramp; light mode ordered-dithers it (4x4 Bayer) into a few
- * blues. Either way it stays boxy like the type and the pixel-flame logo. Its top edge curves high, low, high: tall at the screen
+ * ordered-dithered onto 4px square pixels. A domain-warped fbm flows upward
+ * like heat, ridged noise draws bright filaments through it, and a 4x4 Bayer
+ * matrix quantises it to a few blues (navy to ice in dark mode, sky to cobalt
+ * in light), so it stays boxy like the type and the pixel-flame logo. Its top edge curves high, low, high: tall at the screen
  * edges, thinning out below the hero buttons in the middle.
  *
  * The canvas renders at a quarter of the CSS resolution and is upscaled with
@@ -102,21 +102,22 @@ void main() {
   float body = clamp(n * 0.62 * density * 1.2 - 0.1, 0.0, 0.62);
   float v = clamp(body + ridge * density * 0.85, 0.0, 1.0);
 
+  // Ordered dither into five tones: none, then four steps up the ramp.
+  float level = floor(v * 4.0 + bayer(px)) / 4.0;
+
   vec3 color;
   float alpha;
   if (u_dark > 0.5) {
-    // Dark: a smooth ramp, one flat colour per pixel, navy body up to an
-    // ice-white core where the filaments run.
+    // Dark: navy body up to an ice-white core where the filaments run.
     vec3 deep = vec3(0.05, 0.13, 0.45);
     vec3 mid = vec3(0.11, 0.33, 0.9);
     vec3 core = vec3(0.6, 0.82, 1.0);
-    color = mix(deep, mid, smoothstep(0.1, 0.55, v));
-    color = mix(color, core, smoothstep(0.6, 0.95, v));
-    alpha = smoothstep(0.04, 0.5, v) * 0.9;
+    color = mix(deep, mid, smoothstep(0.1, 0.55, level));
+    color = mix(color, core, smoothstep(0.6, 0.95, level));
+    alpha = smoothstep(0.04, 0.5, level) * 0.9;
   } else {
-    // Light: ordered dither into five tones, pale sky up to saturated cobalt,
-    // in pure blues (darker blues at low alpha read lavender over white).
-    float level = floor(v * 4.0 + bayer(px)) / 4.0;
+    // Light: pale sky up to saturated cobalt, in pure blues (darker blues at
+    // low alpha read lavender over white).
     color = vec3(0.62, 0.78, 1.0);
     alpha = 0.4;
     if (level > 0.3) { color = vec3(0.36, 0.6, 1.0); alpha = 0.6; }
