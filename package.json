@@ -10,6 +10,8 @@
     "lint": "eslint",
     "registry:build": "node scripts/build-registry.mjs",
     "registry:test": "node scripts/test-registry.mjs",
+    "demo:build": "bash gpui/scripts/build-demo.sh",
+    "vercel-build": "bash scripts/vercel-build.sh",
     "typecheck": "tsc --noEmit",
     "tracwell:tools": "node --env-file=.env.local scripts/tracwell-tools.mts"
   },

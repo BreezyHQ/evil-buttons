@@ -155,6 +155,29 @@ for (const name of indexNames) {
   }
 }
 
+// Every docs page, React and GPUI, reads Preview → Install → Usage before
+// any Variants: people come to copy the button first, explore it second.
+const DOC_ORDER = ["Preview", "Install", "Usage", "Variants"];
+const gpuiDir = resolve(docsDir, "gpui");
+const gpuiDocs = await Promise.all(
+  (await readdir(gpuiDir))
+    .filter((file) => file.endsWith(".mdx"))
+    .map(async (file) => ({
+      file: `gpui/${file}`,
+      content: await readFile(resolve(gpuiDir, file), "utf8"),
+    })),
+);
+for (const { file, content } of [...docContents, ...gpuiDocs]) {
+  const headings = [...content.matchAll(/^## (.+?)\s*$/gm)].map((m) => m[1]);
+  const order = headings.filter((heading) => DOC_ORDER.includes(heading));
+  const expected = DOC_ORDER.filter((heading) => order.includes(heading));
+  if (order.join() !== expected.join()) {
+    fail(
+      `${file}: sections must go ${DOC_ORDER.join(" → ")} (found ${order.join(" → ")})`,
+    );
+  }
+}
+
 if (errors.length > 0) {
   console.error("Registry test failed:\n");
   for (const error of errors) {

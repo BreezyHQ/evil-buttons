@@ -1,12 +1,23 @@
 [workspace]
 resolver = "3"
-members = ["crates/evilbuttons"]
+members = ["crates/evilbuttons", "crates/gallery"]
+# The gallery is the docs site's demo app; plain `cargo build` / `cargo test`
+# stay on the crate people actually depend on.
+default-members = ["crates/evilbuttons"]
 
 [workspace.package]
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/radiumcoders/Evil-Buttons"
-homepage = "https://gpui.evilbuttons.com"
+homepage = "https://www.evilbuttons.com/docs/gpui"
 
 [workspace.dependencies]
 gpui = { package = "gpui-pre", version = "0.3.9" }
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.9" }
+evilbuttons = { path = "crates/evilbuttons" }
+
+# Only the wasm demo bundle builds in release; keep it small.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

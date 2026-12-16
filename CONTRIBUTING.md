@@ -29,6 +29,8 @@ Before opening a PR or merging a button, verify:
 
 ## Documentation Checklist
 
+Sections always go in this order: **Preview, Install, Usage, then Variants**, followed by Props and Good to know. That applies to React pages and GPUI pages (`content/docs/gpui/`) alike, and `pnpm registry:test` fails if a page breaks it.
+
 Each docs page should include:
 
 - Frontmatter `title` and `description`.

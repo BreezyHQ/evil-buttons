@@ -150,9 +150,9 @@ export function LandingFooter() {
               <span aria-hidden>·</span>
               <span>
                 Also for{" "}
-                <a href={siteConfig.gpui} target="_blank" rel="noopener" className={smallText}>
+                <Link href={siteConfig.gpui} className={smallText}>
                   GPUI
-                </a>
+                </Link>
               </span>
             </p>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-2">

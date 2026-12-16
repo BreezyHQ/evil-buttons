@@ -1,7 +1,7 @@
 "use client";
 
 import { FileIcon } from "@phosphor-icons/react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Command,
@@ -12,10 +12,12 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { frameworkOf, type Framework } from "@/lib/framework";
 
 type DocsNavPage = {
   title: string;
   url: string;
+  framework: Framework;
 };
 
 const EDITABLE_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
@@ -30,6 +32,8 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export function DocsCommandMenu({ pages }: { pages: DocsNavPage[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // Search the buttons of the framework you're reading.
+  const framework = frameworkOf(usePathname());
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -60,7 +64,9 @@ export function DocsCommandMenu({ pages }: { pages: DocsNavPage[] }) {
         <CommandList>
           <CommandEmpty>No pages found.</CommandEmpty>
           <CommandGroup heading="Buttons">
-            {pages.map((page) => (
+            {pages
+              .filter((page) => page.framework === framework)
+              .map((page) => (
               <CommandItem
                 key={page.url}
                 value={`${page.title} ${page.url}`}

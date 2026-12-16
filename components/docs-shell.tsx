@@ -2,29 +2,27 @@ import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { DocsCommandMenu } from "@/components/docs-command-menu";
-import { DocsSidebar } from "@/components/docs-sidebar";
-import { DEFAULT_DOCS_SLUG } from "@/lib/docs-categories";
+import { DocsSidebar, type DocsNavSection } from "@/components/docs-sidebar";
+import type { Framework } from "@/lib/framework";
 
 type DocsNavPage = {
   title: string;
   url: string;
-};
-
-type DocsNavSection = {
-  title: string;
-  pages: DocsNavPage[];
+  framework: Framework;
 };
 
 type DocsShellProps = {
   children: ReactNode;
   componentPages: DocsNavPage[];
-  sections: DocsNavSection[];
+  sections: Record<Framework, DocsNavSection[]>;
+  counterparts: Record<string, string>;
 };
 
 export function DocsShell({
   children,
   componentPages,
   sections,
+  counterparts,
 }: DocsShellProps) {
   return (
     <div
@@ -34,7 +32,7 @@ export function DocsShell({
       <div className="mx-auto flex w-full max-w-[1440px] md:gap-4 md:px-3 lg:gap-6">
         <DocsSidebar
           sections={sections}
-          defaultPageUrl={`/docs/${DEFAULT_DOCS_SLUG}`}
+          counterparts={counterparts}
           brand={
             <Link
               href="/"

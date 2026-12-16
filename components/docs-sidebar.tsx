@@ -23,6 +23,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { FrameworkSwitch } from "@/components/framework-switch";
+import { DEFAULT_DOCS_SLUG } from "@/lib/docs-categories";
+import { DOCS_ROOT, frameworkOf, type Framework } from "@/lib/framework";
 import { cn } from "@/lib/utils";
 
 type DocsNavPage = {
@@ -30,14 +32,16 @@ type DocsNavPage = {
   url: string;
 };
 
-type DocsNavSection = {
+export type DocsNavSection = {
   title: string;
   pages: DocsNavPage[];
 };
 
 type DocsSidebarProps = {
-  sections: DocsNavSection[];
-  defaultPageUrl?: string;
+  /** One sidebar per framework; the current path picks which one shows. */
+  sections: Record<Framework, DocsNavSection[]>;
+  /** Where the React | GPUI switch goes from each docs url. */
+  counterparts: Record<string, string>;
   brand: ReactNode;
 };
 
@@ -55,7 +59,9 @@ function DocsNav({
   const lastY = useRef<number | null>(null);
 
   const activeUrl =
-    pathname === "/docs" ? (defaultPageUrl ?? pathname) : pathname;
+    pathname === DOCS_ROOT[frameworkOf(pathname)]
+      ? (defaultPageUrl ?? pathname)
+      : pathname;
 
   // Pins the dot beside the active link. The first placement (and any
   // re-measure after fonts or layout settle) is instant; route changes glide
@@ -146,15 +152,17 @@ const iconLinkClass =
 
 function DocsSidebarChrome({
   brand,
+  counterparts,
   children,
 }: {
   brand: ReactNode;
+  counterparts: Record<string, string>;
   children: ReactNode;
 }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-14 shrink-0 items-center px-4">{brand}</div>
-      <FrameworkSwitch />
+      <FrameworkSwitch counterparts={counterparts} />
       <div className="docs-scroll min-h-0 flex-1 overflow-y-auto px-2 py-2 [mask-image:linear-gradient(to_bottom,transparent,black_12px,black_calc(100%-16px),transparent)]">
         {children}
       </div>
@@ -193,7 +201,7 @@ function DocsSidebarChrome({
 
 export function DocsSidebar({
   sections,
-  defaultPageUrl,
+  counterparts,
   brand,
 }: DocsSidebarProps) {
   const pathname = usePathname();
@@ -207,12 +215,18 @@ export function DocsSidebar({
     return () => window.cancelAnimationFrame(rafId);
   }, [pathname]);
 
-  const nav = <DocsNav sections={sections} defaultPageUrl={defaultPageUrl} />;
+  const framework = frameworkOf(pathname);
+  const nav = (
+    <DocsNav
+      sections={sections[framework]}
+      defaultPageUrl={`${DOCS_ROOT[framework]}/${DEFAULT_DOCS_SLUG}`}
+    />
+  );
 
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 self-start text-foreground md:block">
-        <DocsSidebarChrome brand={brand}>{nav}</DocsSidebarChrome>
+        <DocsSidebarChrome brand={brand} counterparts={counterparts}>{nav}</DocsSidebarChrome>
       </aside>
 
       <Sheet open={open} onOpenChange={setOpen}>
@@ -233,7 +247,7 @@ export function DocsSidebar({
           showCloseButton
         >
           <SheetTitle className="sr-only">Docs</SheetTitle>
-          <DocsSidebarChrome brand={brand}>{nav}</DocsSidebarChrome>
+          <DocsSidebarChrome brand={brand} counterparts={counterparts}>{nav}</DocsSidebarChrome>
         </SheetContent>
       </Sheet>
     </>

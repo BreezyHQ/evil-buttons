@@ -12,7 +12,7 @@ export const siteConfig = {
   locale: "en_US",
   github: "https://github.com/shadcn-labs/evil-buttons",
   /** The same buttons for GPUI, Zed's Rust UI framework. */
-  gpui: "https://gpui.evilbuttons.com",
+  gpui: "/docs/gpui",
   author: {
     name: "Radium Coders",
     url: "https://radiumcoders.com",
@@ -144,6 +144,7 @@ export function createDocsPageMetadata({
 }
 
 export function formatSegmentLabel(segment: string): string {
+  if (segment === "gpui") return "GPUI";
   return segment
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))

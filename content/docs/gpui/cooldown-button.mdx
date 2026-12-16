@@ -1,0 +1,61 @@
+---
+title: CooldownButton
+description: A button that locks itself behind a draining radial timer after each click to stop spam and double-submits, taunting you while you wait.
+category: Interactive
+---
+
+## Preview
+
+<PreviewCard live title="CooldownButton" note="Click, then try to click again">
+  <GpuiPreview demo="cooldown-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::CooldownButton;
+use std::time::Duration;
+
+CooldownButton::new("send")
+    .cooldown(Duration::from_millis(3000))
+    .on_click(|_, _, _| send_request())
+```
+
+## Variants
+
+### Longer leash
+
+Tune `cooldown` and supply your own taunts.
+
+<PreviewCard title="Five second penalty" note="No spamming the API">
+  <GpuiPreview demo="cooldown-button" variant="longer-leash" />
+</PreviewCard>
+
+```rust
+CooldownButton::new("refresh")
+    .label("Refresh")
+    .cooldown(Duration::from_millis(5000))
+    .taunts(["Nope.", "Still waiting.", "Touch grass."])
+```
+
+## Props
+
+`CooldownButton` is a GPUI `RenderOnce` builder; its cooldown state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the cooldown state. |
+| `label(s)` | `impl Into<SharedString>` | `"Send it"` | Idle label. |
+| `cooldown(d)` | `Duration` | `3000ms` | Lockout after each click. `Duration::ZERO` disables the cooldown. |
+| `taunts(list)` | `IntoIterator<Item = impl Into<SharedString>>` | _5 defaults_ | Pool of messages; one is picked at random per cooldown. |
+| `show_countdown(bool)` | `bool` | `true` | Append the remaining whole seconds to the taunt while locked. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fires immediately on a valid click, before the cooldown begins. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Ignores clicks for the whole cooldown, so no double submits.

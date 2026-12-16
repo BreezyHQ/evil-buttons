@@ -14,6 +14,7 @@ import { TracwellCard } from "@/components/tracwell-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getPageMarkdown } from "@/lib/markdown";
 import { DEFAULT_DOCS_SLUG } from "@/lib/docs-categories";
+import { frameworkOf, GPUI_SEGMENT } from "@/lib/framework";
 import { source } from "@/lib/source";
 import {
   absoluteUrl,
@@ -125,7 +126,8 @@ export default async function DocsPage({ params }: DocsPageProps) {
 }
 
 export async function generateStaticParams() {
-  return source.generateParams();
+  // /docs/gpui has no page of its own; it shows the default GPUI button.
+  return [...source.generateParams(), { slug: [GPUI_SEGMENT] }];
 }
 
 export async function generateMetadata({
@@ -139,7 +141,10 @@ export async function generateMetadata({
   }
 
   return createDocsPageMetadata({
-    title: page.data.title,
+    title:
+      frameworkOf(page.url) === "GPUI"
+        ? `${page.data.title} for GPUI`
+        : page.data.title,
     description: page.data.description,
     path: page.url,
   });
@@ -187,6 +192,10 @@ function getUsageImport(mdxPath: string): string | null {
 }
 
 function getDocsPage(slug?: string[]) {
+  if (slug?.length === 1 && slug[0] === GPUI_SEGMENT) {
+    return source.getPage([GPUI_SEGMENT, DEFAULT_DOCS_SLUG]) ?? null;
+  }
+
   if (slug && slug.length > 0) {
     return source.getPage(slug);
   }

@@ -1,4 +1,5 @@
-import { CliBlock } from "@/components/cli-block";
+import { CargoBlock, CliBlock } from "@/components/cli-block";
+import { GpuiPreview } from "@/components/gpui-preview";
 import { ClickPowerUp } from "@/components/evil-buttons/click-powerup";
 import MinimalButton from "@/components/evil-buttons/minimal";
 import StickyButton from "@/components/evil-buttons/sticky";
@@ -131,6 +132,8 @@ export function getCustomMDXComponents(): MDXComponents {
   return {
     PreviewCard,
     Cmd,
+    GpuiPreview,
+    Cargo: CargoBlock,
     ClickPowerUp,
     StickyButton,
     ThrusterButton,

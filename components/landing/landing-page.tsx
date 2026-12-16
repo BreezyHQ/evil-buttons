@@ -77,16 +77,14 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <a
+          <Link
             href={siteConfig.gpui}
-            target="_blank"
-            rel="noopener"
             title="Evil Buttons for GPUI (Rust)"
             // No room beside the theme toggle on phones; the footer links it there.
             className="chamfer hidden h-8 items-center px-2.5 text-sm font-medium [--cut:5px] text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
           >
             GPUI
-          </a>
+          </Link>
           <a
             href={siteConfig.github}
             target="_blank"
