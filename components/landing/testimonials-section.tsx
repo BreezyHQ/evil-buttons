@@ -44,8 +44,21 @@ function Avatar({ item }: { item: Testimonial }) {
   );
 }
 
+/** A one-liner pinned beside a long post reads as a pull quote. */
+const isPullQuote = (item: Testimonial, pinned?: boolean) => pinned && item.text.length < 80;
+
+/**
+ * A pull quote breaks at its natural pause, after an ellipsis or dash, instead
+ * of wherever the width runs out. Only the line break moves; the words stay
+ * exactly as posted.
+ */
+function pullQuoteLines(text: string) {
+  return text.replace(/(…|\.\.\.|—)\s+/, "$1\n");
+}
+
 function Card({ item, pinned }: { item: Testimonial; pinned?: boolean }) {
   const PlatformIcon = platformIcon[item.platform];
+  const pull = isPullQuote(item, pinned);
   return (
     <figure className={pinned ? "h-full" : "mb-3 break-inside-avoid"}>
       <a
@@ -70,15 +83,14 @@ function Card({ item, pinned }: { item: Testimonial; pinned?: boolean }) {
         </figcaption>
         <blockquote
           className={`mt-4 whitespace-pre-line text-foreground/90 ${
-            pinned
-              ? item.text.length < 80
-                ? // A one-liner pinned beside a long post reads as a pull quote.
-                  "flex flex-1 items-center text-3xl leading-tight font-medium tracking-[-0.02em] text-balance sm:text-4xl"
-                : "flex-1 text-lg leading-relaxed sm:text-xl"
-              : "text-[15px] leading-relaxed"
+            pull
+              ? "flex flex-1 items-end pb-2 text-3xl leading-[1.15] font-medium tracking-[-0.025em] sm:text-[2.6rem]"
+              : pinned
+                ? "flex-1 text-lg leading-relaxed sm:text-xl"
+                : "text-[15px] leading-relaxed"
           }`}
         >
-          {item.text}
+          {pull ? <span>{pullQuoteLines(item.text)}</span> : item.text}
         </blockquote>
         <span className="mt-4 inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors group-hover:text-foreground">
           View post
