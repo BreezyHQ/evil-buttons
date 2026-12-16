@@ -1,11 +1,11 @@
 "use client";
 
 import { BunIcon, NpmIcon, PnpmIcon, YarnIcon } from "@/assets/icons";
-import { useConfig, type PackageManager } from "@/hooks/use-config";
+import { useConfig, type PackageManager, type Primitive } from "@/hooks/use-config";
 import CopyButton from "@/components/copy-button";
 import { DocsFrame } from "@/components/docs-frame";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 export const packageCommands: Record<PackageManager, string> = {
   npm: "npx shadcn@latest add",
@@ -71,38 +71,116 @@ export function PackageManagerTabs({
   );
 }
 
-export function CliBlock({ commands }: { commands: string[] }) {
-  const { packageManager, setConfig } = useConfig();
-  const value = `${packageCommands[packageManager]} ${commands.join(" ")}`.trim();
+const primitives: { value: Primitive; label: string }[] = [
+  { value: "ui-sdk", label: "UI SDK" },
+  { value: "plain", label: "Plain" },
+];
+
+/** `@evilbuttons/hold-button` → `@evilbuttons/hold-button-plain`. */
+function toPlain(command: string) {
+  return command.replace(/(@evilbuttons\/[a-z0-9-]+)/gi, "$1-plain");
+}
+
+function Code({ children }: { children: ReactNode }) {
+  return (
+    <code className="rounded-md border border-border bg-muted/60 px-1.5 py-px font-mono text-[0.85em] text-foreground">
+      {children}
+    </code>
+  );
+}
+
+/**
+ * The shadcn install command. Buttons built on UI SDK (`uiSdk`) also offer a
+ * plain build, a native element with no UI SDK dependency.
+ */
+export function CliBlock({
+  commands,
+  uiSdk = false,
+}: {
+  commands: string[];
+  uiSdk?: boolean;
+}) {
+  const { packageManager, primitive, setConfig } = useConfig();
+  const plain = uiSdk && primitive === "plain";
+  const items = plain ? commands.map(toPlain) : commands;
+  const value = `${packageCommands[packageManager]} ${items.join(" ")}`.trim();
 
   return (
-    <DocsFrame
-      header={
-        <>
-          <PackageManagerTabs
-            value={packageManager}
-            onChange={(manager) => setConfig({ packageManager: manager })}
-            className="-ml-1.5"
-          />
-          <CopyButton
-            className="shrink-0"
-            code={value}
-            outcome={{
-              name: "install_command_copied",
-              properties: {
-                source: "docs_cli",
-                package_manager: packageManager,
-                registry_items: commands,
-              },
-            }}
-          />
-        </>
-      }
-    >
-      <pre className="docs-scroll overflow-x-auto px-4 py-3.5 text-[13px] leading-6">
-        <code className="font-mono text-foreground/85">{value}</code>
-      </pre>
-    </DocsFrame>
+    <>
+      <DocsFrame
+        header={
+          <>
+            <PackageManagerTabs
+              value={packageManager}
+              onChange={(manager) => setConfig({ packageManager: manager })}
+              className="-ml-1.5"
+            />
+            <div className="flex shrink-0 items-center gap-1">
+              {uiSdk ? (
+                <div
+                  role="radiogroup"
+                  aria-label="Build"
+                  className="flex items-center rounded-md border border-border p-0.5"
+                >
+                  {primitives.map(({ value: option, label }) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={primitive === option}
+                      onClick={() => setConfig({ primitive: option })}
+                      className={cn(
+                        "h-6 rounded-[5px] px-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        primitive === option
+                          ? "bg-foreground/10 text-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <CopyButton
+                className="shrink-0"
+                code={value}
+                outcome={{
+                  name: "install_command_copied",
+                  properties: {
+                    source: "docs_cli",
+                    package_manager: packageManager,
+                    registry_items: items,
+                  },
+                }}
+              />
+            </div>
+          </>
+        }
+      >
+        <pre className="docs-scroll overflow-x-auto px-4 py-3.5 text-[13px] leading-6">
+          <code className="font-mono text-foreground/85">{value}</code>
+        </pre>
+      </DocsFrame>
+      {uiSdk ? (
+        <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
+          {plain ? (
+            <>
+              The plain build renders a native <Code>button</Code> with the same
+              props and visuals, and no UI SDK dependency.
+            </>
+          ) : (
+            <>
+              Built on UI SDK&apos;s Button primitive, so this also installs{" "}
+              <Code>@ui-sdk/react</Code> and <Code>@ui-sdk/core</Code>. If your
+              app uses UI SDK, keep{" "}
+              <Code>@import &quot;@ui-sdk/core/layer.css&quot;;</Code> above{" "}
+              <Code>@import &quot;tailwindcss&quot;;</Code> in your global CSS.
+              Rather skip it? Switch to Plain.
+            </>
+          )}
+        </p>
+      ) : null}
+    </>
   );
 }
 

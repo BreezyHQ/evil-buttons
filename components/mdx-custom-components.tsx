@@ -71,7 +71,8 @@ function Cmd({ children }: CmdProps) {
     .map((line) => line.trim())
     .filter(Boolean);
 
-  // Only components built on UI SDK get the note; SlideToDetonate isn't.
+  // Only components built on UI SDK get the UI SDK | Plain choice;
+  // SlideToDetonate isn't one.
   const usesUiSdk = commands.some((command) =>
     registry.some(
       (item) =>
@@ -80,29 +81,7 @@ function Cmd({ children }: CmdProps) {
     ),
   );
 
-  return (
-    <>
-      <CliBlock commands={commands} />
-      {usesUiSdk ? (
-      <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
-        Built on UI SDK&apos;s Button primitive, so this also installs{" "}
-        <InlineCode>@ui-sdk/react</InlineCode> and{" "}
-        <InlineCode>@ui-sdk/core</InlineCode>. If your app uses UI SDK, keep{" "}
-        <InlineCode>@import &quot;@ui-sdk/core/layer.css&quot;;</InlineCode>{" "}
-        above <InlineCode>@import &quot;tailwindcss&quot;;</InlineCode> in your
-        global CSS.
-      </p>
-      ) : null}
-    </>
-  );
-}
-
-function InlineCode({ children }: { children: ReactNode }) {
-  return (
-    <code className="rounded-md border border-border bg-muted/60 px-1.5 py-px font-mono text-[0.85em] text-foreground">
-      {children}
-    </code>
-  );
+  return <CliBlock commands={commands} uiSdk={usesUiSdk} />;
 }
 
 function Link({ children, href, _blank }: LinkProps) {

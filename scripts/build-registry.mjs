@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PLAIN_SUFFIX, plainItem } from "./plain-item.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -55,6 +56,17 @@ for (const component of components) {
     `${JSON.stringify(item, null, 2)}\n`,
     "utf8",
   );
+
+  // Buttons on UI SDK also ship a plain build: same file, native element,
+  // no @ui-sdk deps. `<name>-plain` installs to the same path.
+  const plain = plainItem(component, content, buildItem);
+  if (plain) {
+    await writeFile(
+      resolve(registryDir, `${component.name}${PLAIN_SUFFIX}.json`),
+      `${JSON.stringify(plain, null, 2)}\n`,
+      "utf8",
+    );
+  }
 }
 
 const index = {
@@ -78,6 +90,9 @@ await writeFile(
 
 console.log("Registry built:");
 console.log("- public/r/index.json");
-for (const { name } of components) {
-  console.log(`- public/r/${name}.json`);
+for (const component of components) {
+  console.log(`- public/r/${component.name}.json`);
+  if (component.dependencies?.includes("@ui-sdk/react")) {
+    console.log(`- public/r/${component.name}${PLAIN_SUFFIX}.json`);
+  }
 }
