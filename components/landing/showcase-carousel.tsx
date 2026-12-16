@@ -77,7 +77,7 @@ function sleep(ms: number, signal: AbortSignal) {
   });
 }
 
-/** A design-tool style cursor with a name tag, for the pretend visitor. */
+/** A design-tool style cursor for the pretend visitor. */
 function GhostCursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
   return (
     <div
@@ -100,9 +100,6 @@ function GhostCursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
           strokeLinejoin="round"
         />
       </svg>
-      <span className="absolute top-[16px] left-[14px] bg-(--select) px-1.5 py-0.5 font-mono text-[10px] leading-none font-medium whitespace-nowrap text-white">
-        guest
-      </span>
     </div>
   );
 }
