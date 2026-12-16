@@ -45,6 +45,11 @@ type DocsSidebarProps = {
   brand: ReactNode;
 };
 
+// The rail's corner radius, width (to just short of the link text) and glide.
+const RAIL_RADIUS = 9;
+const RAIL_WIDTH = 11;
+const RAIL_GLIDE_MS = 450;
+
 function DocsNav({
   sections,
   defaultPageUrl,
@@ -54,72 +59,96 @@ function DocsNav({
 }) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
-  const railRef = useRef<HTMLSpanElement>(null);
-  const placed = useRef(false);
+  const railRef = useRef<SVGSVGElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const shown = useRef<{ top: number; height: number } | null>(null);
 
   const activeUrl =
     pathname === DOCS_ROOT[frameworkOf(pathname)]
       ? (defaultPageUrl ?? pathname)
       : pathname;
 
-  // A dotted rail runs down the active section from its first link and curls
-  // into the current page. The first placement (and any re-measure after
-  // fonts or layout settle) is instant; route changes glide.
+  // One dotted path runs down the active section from its first link and
+  // curls into the current page. First placement and re-measures are
+  // instant; route changes glide, redrawing the path each frame so the dots
+  // stay evenly spaced the whole way.
   useLayoutEffect(() => {
     const nav = navRef.current;
     const rail = railRef.current;
-    if (!nav || !rail) return;
+    const path = pathRef.current;
+    if (!nav || !rail || !path) return;
+    let frame = 0;
+
+    const draw = (top: number, height: number) => {
+      const r = Math.min(RAIL_RADIUS, height);
+      rail.style.transform = `translateY(${top}px)`;
+      rail.setAttribute("height", `${height + 2}`);
+      path.setAttribute(
+        "d",
+        `M1 1 V${height + 1 - r} Q1 ${height + 1} ${1 + r} ${height + 1} H${RAIL_WIDTH - 1}`,
+      );
+      shown.current = { top, height };
+    };
 
     const place = (animate: boolean) => {
+      cancelAnimationFrame(frame);
       const link = nav.querySelector<HTMLElement>('[aria-current="page"]');
       const list = link?.closest("ul");
       if (!link || !list) {
         rail.style.opacity = "0";
-        placed.current = false;
+        shown.current = null;
         return;
       }
 
-      const top = list.offsetTop + 6;
-      const bottom = link.offsetTop + link.offsetHeight / 2;
-      rail.dataset.animate = animate && placed.current ? "true" : "false";
-      rail.style.transform = `translateY(${top}px)`;
-      rail.style.height = `${Math.max(bottom - top, 8)}px`;
+      const top = list.offsetTop + 4;
+      const height = Math.max(link.offsetTop + link.offsetHeight / 2 - top, 4);
+      const from = shown.current;
       rail.style.opacity = "1";
-      placed.current = true;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!animate || !from || reduce) {
+        draw(top, height);
+        return;
+      }
+
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min((now - start) / RAIL_GLIDE_MS, 1);
+        const e = 1 - Math.pow(1 - t, 4);
+        draw(from.top + (top - from.top) * e, from.height + (height - from.height) * e);
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
     };
 
     place(true);
 
     const observer = new ResizeObserver(() => place(false));
     observer.observe(nav);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [activeUrl]);
 
   return (
     <nav ref={navRef} aria-label="Docs" className="relative flex flex-col gap-6">
-      <span
+      <svg
         ref={railRef}
         aria-hidden
-        data-animate="false"
-        className="pointer-events-none absolute top-0 left-[15px] w-3 text-brand opacity-0 data-[animate=true]:transition-[transform,height] data-[animate=true]:duration-500 data-[animate=true]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none!"
+        width={RAIL_WIDTH}
+        height="0"
+        fill="none"
+        className="pointer-events-none absolute top-0 left-[14px] overflow-visible text-brand opacity-0"
       >
-        <span className="absolute top-0 bottom-[6px] left-0 w-[2px] bg-[radial-gradient(circle,currentColor_0.75px,transparent_1.1px)] bg-size-[2px_4px] bg-repeat-y" />
-        <svg
-          viewBox="0 0 12 6"
-          width="12"
-          height="6"
-          fill="none"
-          className="absolute -bottom-[0.75px] left-0 overflow-visible"
-        >
-          <path
-            d="M1 0 Q1 5.25 6 5.25 H11"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeDasharray="0 4"
-          />
-        </svg>
-      </span>
+        <path
+          ref={pathRef}
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="0 3.5"
+        />
+      </svg>
       {sections.map((section) => (
         <div key={section.title} className="flex flex-col gap-1.5">
           <p className="px-3 font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground/70 uppercase">
