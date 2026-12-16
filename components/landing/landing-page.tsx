@@ -8,7 +8,15 @@ import {
 } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { HeroShader } from "@/components/landing/hero-shader";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { ShowcaseCarousel } from "@/components/landing/showcase-carousel";
@@ -127,26 +135,108 @@ const handleCorners = [
   "-right-[4px] -bottom-[4px]",
 ];
 
+type Box = { x: number; y: number; width: number; height: number };
+
 /**
- * Wraps a phrase in a design-tool selection: a 1px blue box with a faint
- * diagonal hatch and square handles on the corners. Decorative only.
+ * A word in the headline the selection can land on. `data-select` marks it;
+ * the default one is where the selection rests.
  */
-function Selected({ children }: { children: ReactNode }) {
+function Word({ children, rest }: { children: ReactNode; rest?: boolean }) {
   return (
-    <span className="relative inline-block pr-[0.13em] pl-[0.05em]">
-      <span
-        aria-hidden
-        className="select-box pointer-events-none absolute inset-x-0 top-0 bottom-[0.05em] border border-(--select) bg-[repeating-linear-gradient(135deg,color-mix(in_oklch,var(--select)_28%,transparent)_0_1px,transparent_1px_7px)]"
-      >
-        {handleCorners.map((position) => (
-          <span
-            key={position}
-            className={`absolute size-[7px] border border-(--select) bg-background ${position}`}
-          />
-        ))}
-      </span>
-      <span className="relative">{children}</span>
+    <span data-select={rest ? "rest" : ""} className="inline-block">
+      {children}
     </span>
+  );
+}
+
+/**
+ * A design-tool selection over the headline: a 1px blue box with a faint
+ * diagonal hatch and square handles on the corners. It rests on "buttons",
+ * springs to whichever word the mouse is over, and returns when the mouse
+ * leaves the headline. Decorative only.
+ */
+function SelectableHeadline({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  // Measures the target word (or the resting one) against the headline. The
+  // box runs a little wider on the right than the left and stops just above
+  // the descender line, which centers it on the glyphs optically.
+  const measure = () => {
+    const root = ref.current;
+    const word = target ?? root?.querySelector<HTMLElement>('[data-select="rest"]');
+    if (!root || !word) return;
+    const outer = root.getBoundingClientRect();
+    const rect = word.getBoundingClientRect();
+    const em = parseFloat(getComputedStyle(root).fontSize);
+    const next = {
+      x: Math.round(rect.left - outer.left - 0.05 * em),
+      y: Math.round(rect.top - outer.top),
+      width: Math.round(rect.width + 0.18 * em),
+      height: Math.round(rect.height - 0.05 * em),
+    };
+    setBox((prev) =>
+      prev &&
+      prev.x === next.x &&
+      prev.y === next.y &&
+      prev.width === next.width &&
+      prev.height === next.height
+        ? prev
+        : next,
+    );
+  };
+  const measureRef = useRef(measure);
+  useLayoutEffect(() => {
+    measureRef.current = measure;
+  });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measure reads target
+  useLayoutEffect(() => measure(), [target]);
+
+  // Re-measure when the headline reflows: resizes and the webfont arriving.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const observer = new ResizeObserver(() => measureRef.current());
+    observer.observe(root);
+    document.fonts?.ready.then(() => measureRef.current());
+    return () => observer.disconnect();
+  }, []);
+
+  const onPointerOver = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    const word = (event.target as Element).closest<HTMLElement>("[data-select]");
+    if (word) setTarget(word);
+  };
+
+  return (
+    <h1
+      ref={ref}
+      onPointerOver={onPointerOver}
+      onPointerLeave={() => setTarget(null)}
+      className={`relative ${className ?? ""}`}
+    >
+      {box ? (
+        <motion.span
+          aria-hidden
+          initial={false}
+          animate={box}
+          transition={
+            reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40, mass: 0.7 }
+          }
+          className="select-box pointer-events-none absolute top-0 left-0 border border-(--select) bg-[repeating-linear-gradient(135deg,color-mix(in_oklch,var(--select)_28%,transparent)_0_1px,transparent_1px_7px)]"
+        >
+          {handleCorners.map((position) => (
+            <span
+              key={position}
+              className={`absolute size-[7px] border border-(--select) bg-background ${position}`}
+            />
+          ))}
+        </motion.span>
+      ) : null}
+      <span className="relative">{children}</span>
+    </h1>
   );
 }
 
@@ -195,16 +285,16 @@ export function LandingPage({ categories, children }: LandingPageProps) {
         <Navbar />
 
         <section className="mx-auto flex max-w-4xl shrink-0 flex-col items-center px-4 pt-[clamp(0.75rem,5dvh,4rem)] text-center">
-          <h1 className="text-[2.6rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-6xl lg:text-7xl short:text-4xl short:sm:text-5xl short:lg:text-6xl">
+          <SelectableHeadline className="text-[2.6rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-6xl lg:text-7xl short:text-4xl short:sm:text-5xl short:lg:text-6xl">
             {/* Always exactly two lines; the chip and "shadcn/ui" never wrap apart. */}
             <span className="block">
-              Animated <Selected>buttons</Selected>
+              <Word>Animated</Word> <Word rest>buttons</Word>
             </span>
             <span className="block whitespace-nowrap">
-              for <ShadcnChip />
-              shadcn/ui
+              <Word>for</Word> <ShadcnChip />
+              <Word>shadcn/ui</Word>
             </span>
-          </h1>
+          </SelectableHeadline>
           <p className="mt-5 max-w-xl text-base text-balance text-muted-foreground sm:text-lg short:mt-3 short:text-sm short:sm:text-base">
             {showcase.length} interactive buttons with live previews and one-command installs.
           </p>
