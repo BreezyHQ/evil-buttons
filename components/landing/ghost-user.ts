@@ -41,12 +41,22 @@ export type GhostDemo =
   | { kind: "tap" }
   | { kind: "hold"; ms: number }
   /** Hover and wander over the button without pressing it. */
-  | { kind: "hover"; ms: number };
+  | { kind: "hover"; ms: number }
+  /**
+   * Grab the element matching `grab`, pull it by `by(element)` px over `ms`,
+   * and let go. With `thenPress`, press the card's button afterwards.
+   */
+  | {
+      kind: "drag";
+      grab: string;
+      by: (element: Element) => { dx: number; dy: number };
+      ms: number;
+      thenPress?: boolean;
+    };
 
 /**
- * How the ghost uses each button. Anything not listed gets a tap. Buttons whose
- * click would misfire without a real gesture (clipboard writes) or set off the
- * page (detonation, peeling the seal) are only hovered.
+ * How the ghost uses each button. Anything not listed gets a tap. CopyButton
+ * is only hovered: a clipboard write needs a real click.
  */
 const demos: Record<string, GhostDemo> = {
   "hold-button": { kind: "hold", ms: 1800 },
@@ -54,8 +64,27 @@ const demos: Record<string, GhostDemo> = {
   "reveal-button": { kind: "hold", ms: 1400 },
   "thruster-button": { kind: "hold", ms: 1200 },
   "copy-button": { kind: "hover", ms: 1200 },
-  "slide-to-detonate": { kind: "hover", ms: 1200 },
-  "tamper-seal-button": { kind: "hover", ms: 1200 },
+  // Pinch the dog-ear and peel it off down and to the left, then press the
+  // unlocked button.
+  "tamper-seal-button": {
+    kind: "drag",
+    grab: "[data-seal-tab]",
+    by: () => ({ dx: -170, dy: 64 }),
+    ms: 1100,
+    thenPress: true,
+  },
+  // Drag the handle 60% of the way and let go: short of the 90% threshold, so
+  // it snaps back instead of detonating the page.
+  "slide-to-detonate": {
+    kind: "drag",
+    grab: '[role="slider"]',
+    by: (handle) => {
+      const track = handle.parentElement?.getBoundingClientRect();
+      const own = handle.getBoundingClientRect();
+      return { dx: track ? (track.width - own.width) * 0.6 : 120, dy: 0 };
+    },
+    ms: 1000,
+  },
   "troll-button": { kind: "hover", ms: 1800 },
   "evil-eye-button": { kind: "hover", ms: 1600 },
   sticky: { kind: "hover", ms: 1400 },
@@ -138,7 +167,10 @@ export class GhostUser {
   /** Plays one demo on the button inside `stage`. Rejects when aborted. */
   async run(stage: HTMLElement, demo: GhostDemo, signal: AbortSignal) {
     try {
-      const target = stage.querySelector(TARGET) ?? stage.firstElementChild;
+      const target =
+        (demo.kind === "drag" ? stage.querySelector(demo.grab) : null) ??
+        stage.querySelector(TARGET) ??
+        stage.firstElementChild;
       if (!target) return;
 
       if (!this.point) {
@@ -167,9 +199,27 @@ export class GhostUser {
           this.place(stage);
           await nextFrame(signal);
         }
+      } else if (demo.kind === "drag") {
+        await sleep(280, signal);
+        this.down(stage, target);
+        await sleep(160, signal);
+        const start = this.point ?? center(target);
+        const { dx, dy } = demo.by(target);
+        await this.moveTo(() => ({ x: start.x + dx, y: start.y + dy }), demo.ms, stage, signal);
+        await sleep(220, signal);
+        this.up(stage, false);
+        if (demo.thenPress) {
+          await sleep(900, signal);
+          const button = stage.querySelector('[data-slot="button"]');
+          if (button) {
+            await this.moveTo(() => center(button), 620, stage, signal);
+            await sleep(260, signal);
+            await this.press(button, stage, signal);
+          }
+        }
       } else if (demo.kind === "hold") {
         await sleep(320, signal);
-        this.down(stage);
+        this.down(stage, target);
         await sleep(demo.ms, signal);
         this.up(stage, true);
       } else {
@@ -208,7 +258,7 @@ export class GhostUser {
    * Returns a button the press brought onto the card, if any.
    */
   private async press(target: Element, stage: HTMLElement, signal: AbortSignal) {
-    this.down(stage);
+    this.down(stage, target);
     await sleep(120, signal);
     this.up(stage, false);
 
@@ -287,10 +337,12 @@ export class GhostUser {
 
     const hit = document.elementFromPoint(x, y);
     this.hover(hit && stage.contains(hit) && hit !== stage ? hit : null, stage);
-    if (this.hovered) {
-      this.send(this.hovered, "pointermove", { buttons: this.pressed ? 1 : 0 });
-    } else if (this.pressed) {
-      this.send(stage, "pointermove", { buttons: 1 });
+    if (this.pressed?.isConnected) {
+      // Pointer capture, emulated: moves go to what was pressed, even when the
+      // cursor outruns it, as a drag does.
+      this.send(this.pressed, "pointermove", { buttons: 1 });
+    } else if (this.hovered) {
+      this.send(this.hovered, "pointermove", { buttons: 0 });
     }
   }
 
@@ -321,8 +373,9 @@ export class GhostUser {
     }
   }
 
-  private down(stage: HTMLElement) {
-    const target = this.hovered;
+  /** Presses whatever is under the cursor, or `fallback` when hit-testing finds nothing. */
+  private down(stage: HTMLElement, fallback?: Element) {
+    const target = this.hovered ?? fallback;
     if (!target) return;
     // The synthetic pointer isn't one the browser knows, so capturing it would
     // throw. Capture is a no-op for the ghost; it never leaves mid-press.
@@ -344,7 +397,8 @@ export class GhostUser {
     if (!pressed) return;
     this.pressed = null;
     delete this.cursor.dataset.pressed;
-    const target = this.hovered ?? stage;
+    // Captured, so the release goes where the press went.
+    const target = pressed.isConnected ? pressed : (this.hovered ?? stage);
     this.send(target, "pointerup", { buttons: 0 });
     if (click && pressed.isConnected && (target === pressed || pressed.contains(target) || target.contains(pressed))) {
       target.dispatchEvent(
