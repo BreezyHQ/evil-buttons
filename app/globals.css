@@ -548,10 +548,31 @@ html.dark .docs-content .shiki span {
     .dialkit-color-control,
     .dialkit-button
   ) {
+  /* Chamfered like the rest of the site: clip the corners, then redraw the
+     border along each diagonal so the outline stays unbroken. */
+  --row-cut: 6px;
   border-radius: 0 !important;
-  background: transparent;
+  background-color: transparent;
+  background-image:
+    linear-gradient(to bottom right, transparent calc(50% - 0.6px), var(--dial-control-border) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom left, transparent calc(50% - 0.6px), var(--dial-control-border) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom left, transparent calc(50% - 0.6px), var(--dial-control-border) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.6px), var(--dial-control-border) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px));
+  background-size: var(--row-cut) var(--row-cut);
+  background-position: top left, top right, bottom left, bottom right;
+  background-repeat: no-repeat;
   box-shadow: inset 0 0 0 1px var(--dial-control-border);
-  transition: background 0.15s;
+  clip-path: polygon(
+    var(--row-cut) 0,
+    calc(100% - var(--row-cut)) 0,
+    100% var(--row-cut),
+    100% calc(100% - var(--row-cut)),
+    calc(100% - var(--row-cut)) 100%,
+    var(--row-cut) 100%,
+    0 calc(100% - var(--row-cut)),
+    0 var(--row-cut)
+  );
+  transition: background-color 0.15s;
 }
 
 .dialkit-root[data-mode="inline"] :is(
@@ -561,7 +582,7 @@ html.dark .docs-content .shiki span {
     .dialkit-text-control,
     .dialkit-button
   ):hover {
-  background: var(--dial-surface-hover);
+  background-color: var(--dial-surface-hover);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-slider-fill {

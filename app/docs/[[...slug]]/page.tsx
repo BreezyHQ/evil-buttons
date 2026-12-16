@@ -68,7 +68,6 @@ export default async function DocsPage({ params }: DocsPageProps) {
         }
       : undefined;
 
-  const framework = frameworkOf(page.url);
   const { prev, next } = getPager(page.url);
 
   return (
@@ -84,33 +83,30 @@ export default async function DocsPage({ params }: DocsPageProps) {
             createBreadcrumbJsonLd(breadcrumbs),
           ]}
         />
-        <header className="relative -mx-6 mb-14 overflow-hidden border-b border-border px-6 pt-28 pb-10 md:-mx-12 md:px-12 md:pt-32">
+        <header className="relative -mx-6 mb-10 overflow-hidden border-b border-border px-6 pt-16 pb-8 md:-mx-12 md:px-12 md:pt-14">
           {/* The landing's pixel smoke, flipped to hang down from the top edge. */}
           <HeroShader className="pointer-events-none absolute inset-x-0 top-0 h-full w-full -scale-y-100 opacity-70 [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.4)_35%,transparent_75%)]" />
-          <div className="relative mx-auto flex max-w-3xl flex-col gap-4">
-            <p className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
-              <span>{framework}</span>
-              <span aria-hidden className="size-1.5 rotate-45 bg-brand" />
-              <span>{page.data.category ?? "Docs"}</span>
-            </p>
-            <h1 className="font-heading text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.035em] text-foreground md:text-[3.5rem]">
-              {page.data.title}
-            </h1>
+          <div className="relative mx-auto flex max-w-3xl flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <h1 className="font-heading text-[2.5rem] leading-[1.1] font-semibold tracking-[-0.035em] text-foreground">
+                {page.data.title}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <CounterpartChip pathname={page.url} />
+                <DocsPageActions
+                  markdown={markdown}
+                  githubUrl={`${siteConfig.github}/blob/main/content/docs/${page.path}`}
+                  markdownUrl={rawPath}
+                  markdownAbsoluteUrl={absoluteUrl(rawPath)}
+                  v0Url={v0Url}
+                />
+              </div>
+            </div>
             {page.data.description ? (
-              <p className="max-w-2xl text-[16px] leading-7 text-muted-foreground">
+              <p className="max-w-2xl text-[15px] leading-7 text-muted-foreground">
                 {page.data.description}
               </p>
             ) : null}
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <CounterpartChip pathname={page.url} />
-              <DocsPageActions
-                markdown={markdown}
-                githubUrl={`${siteConfig.github}/blob/main/content/docs/${page.path}`}
-                markdownUrl={rawPath}
-                markdownAbsoluteUrl={absoluteUrl(rawPath)}
-                v0Url={v0Url}
-              />
-            </div>
           </div>
         </header>
         <article className="docs-content relative mx-auto max-w-3xl min-w-0">

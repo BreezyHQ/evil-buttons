@@ -100,8 +100,10 @@ function DocsNav({
         return;
       }
 
-      const start = performance.now();
+      // The clock starts on the first frame, after the new page has painted.
+      let start = -1;
       const step = (now: number) => {
+        if (start < 0) start = now;
         const t = Math.min((now - start) / RAIL_GLIDE_MS, 1);
         const e = 1 - Math.pow(1 - t, 4);
         draw(from.top + (top - from.top) * e, from.height + (height - from.height) * e);
@@ -112,7 +114,16 @@ function DocsNav({
 
     place(true);
 
-    const observer = new ResizeObserver(() => place(false));
+    // ResizeObserver reports once as soon as it starts observing; skip that
+    // one, or it would snap the rail and cancel the glide just started.
+    let initial = true;
+    const observer = new ResizeObserver(() => {
+      if (initial) {
+        initial = false;
+        return;
+      }
+      place(false);
+    });
     observer.observe(nav);
     return () => {
       observer.disconnect();
