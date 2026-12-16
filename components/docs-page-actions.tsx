@@ -158,7 +158,7 @@ export function DocsPageActions({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-8 rounded-md bg-background/70 px-3 text-[13px] text-foreground/80 backdrop-blur-md hover:bg-background/90 hover:text-foreground aria-expanded:bg-background/90"
+        className="chamfer-frame h-8 px-3 text-[13px] text-foreground/80 transition-colors [--cut:6px] [--fill:color-mix(in_oklch,var(--background)_85%,transparent)] [--frame:color-mix(in_oklch,var(--foreground)_14%,transparent)] hover:text-foreground hover:[--frame:color-mix(in_oklch,var(--brand)_60%,transparent)] rounded-none hover:bg-transparent aria-expanded:[--frame:color-mix(in_oklch,var(--brand)_60%,transparent)]"
         onClick={onCopy}
         aria-label="Copy page as Markdown"
       >
@@ -176,7 +176,7 @@ export function DocsPageActions({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 rounded-md bg-background/70 px-3 text-[13px] text-foreground/80 backdrop-blur-md hover:bg-background/90 hover:text-foreground aria-expanded:bg-background/90"
+            className="chamfer-frame h-8 px-3 text-[13px] text-foreground/80 transition-colors [--cut:6px] [--fill:color-mix(in_oklch,var(--background)_85%,transparent)] [--frame:color-mix(in_oklch,var(--foreground)_14%,transparent)] hover:text-foreground hover:[--frame:color-mix(in_oklch,var(--brand)_60%,transparent)] rounded-none hover:bg-transparent aria-expanded:[--frame:color-mix(in_oklch,var(--brand)_60%,transparent)]"
             aria-label="Open this page in…"
           >
             Open
@@ -192,7 +192,7 @@ export function DocsPageActions({
             align="end"
             sideOffset={6}
             className={cn(
-              "z-50 min-w-56 overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_-12px_rgb(0_0_0/0.18)]",
+              "z-50 min-w-56 overflow-hidden border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_-12px_rgb(0_0_0/0.18)]",
               "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95",
             )}
           >

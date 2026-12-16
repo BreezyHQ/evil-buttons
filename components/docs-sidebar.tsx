@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  GithubLogoIcon,
-  HeartIcon,
-  ListIcon,
-  XLogoIcon,
-} from "@phosphor-icons/react";
+import { HeartIcon, ListIcon, XLogoIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,7 +8,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,14 +29,6 @@ type DocsNavPage = {
 export type DocsNavSection = {
   title: string;
   pages: DocsNavPage[];
-};
-
-type DocsSidebarProps = {
-  /** One sidebar per framework; the current path picks which one shows. */
-  sections: Record<Framework, DocsNavSection[]>;
-  /** Where the React | GPUI switch goes from each docs url. */
-  counterparts: Record<string, string>;
-  brand: ReactNode;
 };
 
 // The rail's corner radius, width (to just short of the link text) and glide.
@@ -151,7 +137,7 @@ function DocsNav({
       </svg>
       {sections.map((section) => (
         <div key={section.title} className="flex flex-col gap-1.5">
-          <p className="px-3 font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground/70 uppercase">
+          <p className="px-3 font-mono text-[10.5px] font-medium tracking-[0.18em] text-muted-foreground/70 uppercase">
             {section.title}
           </p>
           <ul className="flex flex-col">
@@ -166,7 +152,7 @@ function DocsNav({
                     className={cn(
                       "block truncate rounded-md py-1.5 pr-3 text-sm transition-[padding,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
                       active
-                        ? "pl-7 font-medium text-foreground"
+                        ? "pl-7 font-medium text-brand"
                         : "pl-7 text-muted-foreground hover:pl-8 hover:text-foreground",
                     )}
                   >
@@ -182,109 +168,106 @@ function DocsNav({
   );
 }
 
-const iconLinkClass =
-  "inline-flex size-8 items-center justify-center rounded-md text-sidebar-foreground/50 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring";
+const footerLink =
+  "inline-flex h-8 items-center gap-1.5 px-2 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-function DocsSidebarChrome({
-  brand,
-  counterparts,
-  children,
-}: {
-  brand: ReactNode;
-  counterparts: Record<string, string>;
-  children: ReactNode;
-}) {
+function SidebarFooter() {
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-14 shrink-0 items-center px-4">{brand}</div>
-      <FrameworkSwitch counterparts={counterparts} />
-      <div className="docs-scroll min-h-0 flex-1 overflow-y-auto px-2 py-2 [mask-image:linear-gradient(to_bottom,transparent,black_12px,black_calc(100%-16px),transparent)]">
-        {children}
-      </div>
-      <div className="flex items-center gap-0.5 border-t border-border p-2">
-        <a
-          href="https://github.com/radiumcoders/evil-buttons"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={iconLinkClass}
-          aria-label="GitHub"
-        >
-          <GithubLogoIcon size={15} />
-        </a>
-        <a
-          href="https://x.com/radiumcoders"
-          target="_blank"
-          rel="noopener noreferrer"
-          className={iconLinkClass}
-          aria-label="X (Twitter)"
-        >
-          <XLogoIcon size={15} />
-        </a>
-        <a
-          href="https://github.com/sponsors/radiumcoders"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium text-sidebar-foreground/55 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-        >
-          <HeartIcon size={12} weight="fill" />
-          Sponsor
-        </a>
-      </div>
+    <div className="flex items-center gap-1 border-t border-border px-3 py-2">
+      <a
+        href="https://x.com/radiumcoders"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={footerLink}
+        aria-label="X (Twitter)"
+      >
+        <XLogoIcon size={14} />
+      </a>
+      <a
+        href="https://github.com/sponsors/radiumcoders"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(footerLink, "ml-auto hover:text-brand")}
+      >
+        <HeartIcon size={12} weight="fill" />
+        Sponsor
+      </a>
     </div>
   );
 }
 
-export function DocsSidebar({
-  sections,
-  counterparts,
-  brand,
-}: DocsSidebarProps) {
-  const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const rafId = window.requestAnimationFrame(() => {
-      setOpen(false);
-    });
-
-    return () => window.cancelAnimationFrame(rafId);
-  }, [pathname]);
-
-  const framework = frameworkOf(pathname);
-  const nav = (
+function useNav(sections: Record<Framework, DocsNavSection[]>) {
+  const framework = frameworkOf(usePathname());
+  return (
     <DocsNav
       sections={sections[framework]}
       defaultPageUrl={`${DOCS_ROOT[framework]}/${DEFAULT_DOCS_SLUG}`}
     />
   );
+}
+
+const navScroll =
+  "docs-scroll min-h-0 flex-1 overflow-y-auto px-2 pt-6 pb-4 [mask-image:linear-gradient(to_bottom,transparent,black_16px,black_calc(100%-16px),transparent)]";
+
+/** The desktop sidebar: sticky under the top bar, ruled off from the page. */
+export function DocsSidebar({
+  sections,
+}: {
+  /** One sidebar per framework; the current path picks which one shows. */
+  sections: Record<Framework, DocsNavSection[]>;
+}) {
+  const nav = useNav(sections);
 
   return (
-    <>
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 self-start text-foreground md:block">
-        <DocsSidebarChrome brand={brand} counterparts={counterparts}>{nav}</DocsSidebarChrome>
-      </aside>
+    <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 flex-col self-start border-r border-border md:flex">
+      <div className={navScroll}>{nav}</div>
+      <SidebarFooter />
+    </aside>
+  );
+}
 
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="fixed top-4 left-4 z-50 rounded-md bg-background/90 text-foreground/70 shadow-sm backdrop-blur md:hidden"
-            aria-label="Open menu"
-          >
-            <ListIcon size={16} />
-          </Button>
-        </SheetTrigger>
-        <SheetContent
-          side="left"
-          className="w-72 border-border bg-background p-0 text-foreground"
-          showCloseButton
+/** Phones: the same nav in a sheet, opened from the top bar. */
+export function DocsMobileNav({
+  sections,
+  counterparts,
+}: {
+  sections: Record<Framework, DocsNavSection[]>;
+  counterparts: Record<string, string>;
+}) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const nav = useNav(sections);
+
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => setOpen(false));
+    return () => window.cancelAnimationFrame(rafId);
+  }, [pathname]);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-8 rounded-none text-foreground/70 md:hidden"
+          aria-label="Open menu"
         >
-          <SheetTitle className="sr-only">Docs</SheetTitle>
-          <DocsSidebarChrome brand={brand} counterparts={counterparts}>{nav}</DocsSidebarChrome>
-        </SheetContent>
-      </Sheet>
-    </>
+          <ListIcon size={16} />
+        </Button>
+      </SheetTrigger>
+      <SheetContent
+        side="left"
+        className="flex w-72 flex-col gap-0 border-border bg-background p-0 text-foreground"
+        showCloseButton
+      >
+        <SheetTitle className="sr-only">Docs</SheetTitle>
+        <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
+          <FrameworkSwitch counterparts={counterparts} />
+        </div>
+        <div className={navScroll}>{nav}</div>
+        <SidebarFooter />
+      </SheetContent>
+    </Sheet>
   );
 }

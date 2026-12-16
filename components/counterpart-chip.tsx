@@ -16,14 +16,14 @@ export function CounterpartChip({ pathname }: { pathname: string }) {
   return (
     <Link
       href={href}
-      className="group inline-flex h-8 items-center gap-1.5 rounded-md bg-background/70 px-3 text-[13px] font-medium text-foreground/80 backdrop-blur-md transition-colors hover:bg-background/90 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group chamfer-frame inline-flex h-8 items-center gap-1.5 font-medium px-3 text-[13px] text-foreground/80 transition-colors [--cut:6px] [--fill:color-mix(in_oklch,var(--background)_85%,transparent)] [--frame:color-mix(in_oklch,var(--foreground)_14%,transparent)] hover:text-foreground hover:[--frame:color-mix(in_oklch,var(--brand)_60%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       Get this button for {other}
       <ArrowRightIcon
         aria-hidden
         size={12}
         weight="bold"
-        className="text-muted-foreground transition-colors group-hover:text-foreground"
+        className="text-brand transition-transform group-hover:translate-x-0.5"
       />
     </Link>
   );

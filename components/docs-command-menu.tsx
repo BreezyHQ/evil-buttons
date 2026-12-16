@@ -1,6 +1,6 @@
 "use client";
 
-import { FileIcon } from "@phosphor-icons/react";
+import { FileIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -52,6 +52,19 @@ export function DocsCommandMenu({ pages }: { pages: DocsNavPage[] }) {
   }, []);
 
   return (
+    <>
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      aria-label="Search buttons"
+      className="group chamfer-frame flex h-8 items-center gap-2 px-2.5 text-[13px] text-muted-foreground transition-colors [--cut:6px] [--frame:color-mix(in_oklch,var(--foreground)_12%,transparent)] hover:text-foreground hover:[--frame:color-mix(in_oklch,var(--brand)_55%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-56"
+    >
+      <MagnifyingGlassIcon size={14} weight="bold" />
+      <span className="hidden sm:inline">Search buttons…</span>
+      <kbd className="ml-auto hidden font-mono text-[10px] tracking-wider text-muted-foreground/70 sm:inline">
+        ⌘K
+      </kbd>
+    </button>
     <CommandDialog
       open={open}
       onOpenChange={setOpen}
@@ -83,5 +96,6 @@ export function DocsCommandMenu({ pages }: { pages: DocsNavPage[] }) {
         </CommandList>
       </Command>
     </CommandDialog>
+    </>
   );
 }

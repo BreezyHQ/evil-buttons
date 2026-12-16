@@ -6,13 +6,15 @@ import { FRAMEWORKS, frameworkOf } from "@/lib/framework";
 import { cn } from "@/lib/utils";
 
 const segment =
-  "flex h-7 items-center justify-center rounded-md text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring";
+  "chamfer flex h-7 items-center justify-center px-3 text-[12px] font-medium transition-colors [--cut:4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** React | GPUI switch at the top of the docs sidebar; the other side keeps the current button. */
+/** React | GPUI switch in the docs top bar; the other side keeps the current button. */
 export function FrameworkSwitch({
   counterparts,
+  className,
 }: {
   counterparts: Record<string, string>;
+  className?: string;
 }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const current = frameworkOf(pathname);
@@ -21,17 +23,17 @@ export function FrameworkSwitch({
     <div
       role="group"
       aria-label="Framework"
-      className="mx-4 mb-2 grid shrink-0 grid-cols-2 gap-0.5 rounded-lg border border-border p-0.5"
+      className={cn(
+        "chamfer-frame grid shrink-0 grid-cols-2 gap-0.5 p-0.5 [--cut:6px] [--frame:color-mix(in_oklch,var(--foreground)_12%,transparent)]",
+        className,
+      )}
     >
       {FRAMEWORKS.map((framework) =>
         framework === current ? (
           <span
             key={framework}
             aria-current="page"
-            className={cn(
-              segment,
-              "bg-sidebar-accent text-sidebar-accent-foreground shadow-xs",
-            )}
+            className={cn(segment, "bg-brand text-background")}
           >
             {framework}
           </span>
@@ -41,7 +43,7 @@ export function FrameworkSwitch({
             href={counterparts[pathname] ?? "/docs"}
             className={cn(
               segment,
-              "text-sidebar-foreground/55 hover:text-sidebar-accent-foreground",
+              "text-muted-foreground hover:bg-foreground/5 hover:text-foreground",
             )}
           >
             {framework}

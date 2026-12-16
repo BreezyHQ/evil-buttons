@@ -5,6 +5,8 @@ import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { CounterpartChip } from "@/components/counterpart-chip";
 import { DocsPageActions } from "@/components/docs-page-actions";
+import { DocsPager } from "@/components/docs-pager";
+import { HeroShader } from "@/components/landing/hero-shader";
 import { getMDXComponents } from "@/components/mdx";
 import { PreviewCard } from "@/components/preview-card";
 import { PageToc } from "@/components/page-toc";
@@ -14,6 +16,7 @@ import { TracwellCard } from "@/components/tracwell-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getPageMarkdown } from "@/lib/markdown";
 import { DEFAULT_DOCS_SLUG } from "@/lib/docs-categories";
+import { getPager } from "@/lib/docs-nav";
 import { frameworkOf, GPUI_SEGMENT } from "@/lib/framework";
 import { source } from "@/lib/source";
 import {
@@ -65,9 +68,12 @@ export default async function DocsPage({ params }: DocsPageProps) {
         }
       : undefined;
 
+  const framework = frameworkOf(page.url);
+  const { prev, next } = getPager(page.url);
+
   return (
-    <div className="flex w-full justify-center gap-10">
-      <div className="relative min-h-dvh w-full max-w-4xl min-w-0 bg-background px-6 pt-16 pb-24 md:my-1.5 md:min-h-[calc(100dvh-0.75rem)] md:rounded-2xl md:border md:border-border md:px-10 md:pt-12">
+    <div className="flex w-full">
+      <div className="min-w-0 flex-1 px-6 pb-24 md:px-12">
         <JsonLd
           data={[
             createTechArticleJsonLd({
@@ -78,12 +84,24 @@ export default async function DocsPage({ params }: DocsPageProps) {
             createBreadcrumbJsonLd(breadcrumbs),
           ]}
         />
-        <header className="relative mb-10 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-            <h1 className="font-heading text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.03em] text-foreground">
+        <header className="relative -mx-6 mb-14 overflow-hidden border-b border-border px-6 pt-14 pb-10 md:-mx-12 md:px-12 md:pt-20">
+          {/* The landing's pixel smoke, rising from the header's bottom rule. */}
+          <HeroShader className="pointer-events-none absolute inset-x-0 bottom-0 h-full w-full opacity-60 [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.35)_35%,transparent_70%)]" />
+          <div className="relative mx-auto flex max-w-3xl flex-col gap-4">
+            <p className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
+              <span>{framework}</span>
+              <span aria-hidden className="size-1.5 rotate-45 bg-brand" />
+              <span>{page.data.category ?? "Docs"}</span>
+            </p>
+            <h1 className="font-heading text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.035em] text-foreground md:text-[3.5rem]">
               {page.data.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-2">
+            {page.data.description ? (
+              <p className="max-w-2xl text-[16px] leading-7 text-muted-foreground">
+                {page.data.description}
+              </p>
+            ) : null}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <CounterpartChip pathname={page.url} />
               <DocsPageActions
                 markdown={markdown}
@@ -94,13 +112,8 @@ export default async function DocsPage({ params }: DocsPageProps) {
               />
             </div>
           </div>
-          {page.data.description ? (
-            <p className="max-w-2xl text-[15px] leading-7 font-medium text-foreground">
-              {page.data.description}
-            </p>
-          ) : null}
         </header>
-        <article className="docs-content relative min-w-0">
+        <article className="docs-content relative mx-auto max-w-3xl min-w-0">
           <MDX
             components={getMDXComponents({
               PreviewCard: (props: ComponentProps<typeof PreviewCard>) => (
@@ -109,12 +122,15 @@ export default async function DocsPage({ params }: DocsPageProps) {
             })}
           />
         </article>
+        <DocsPager prev={prev} next={next} />
       </div>
-      <aside className="sticky top-3 hidden h-fit w-52 shrink-0 self-start pt-12 xl:block">
-        <div className="docs-scroll flex max-h-[calc(100dvh-6rem)] flex-col gap-3 overflow-y-auto pr-2">
-          <p className="text-xs font-medium text-muted-foreground">On this page</p>
+      <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 self-start border-l border-border xl:block">
+        <div className="docs-scroll flex h-full flex-col gap-3 overflow-y-auto px-5 pt-14 pb-6">
+          <p className="font-mono text-[10.5px] tracking-[0.18em] text-muted-foreground/70 uppercase">
+            On this page
+          </p>
           <PageToc />
-          <div className="mt-6 flex flex-col gap-2">
+          <div className="mt-auto flex flex-col gap-2 pt-8">
             <BreezeUiCard />
             <ShadcnLabsCard />
             <TracwellCard />
