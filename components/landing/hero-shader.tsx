@@ -8,7 +8,8 @@ import { useAppTheme } from "@/hooks/use-app-theme";
  * drawn on 4px square pixels. A domain-warped fbm flows upward like heat,
  * ridged noise draws bright filaments through it, and each pixel takes one
  * flat colour from a blue ramp, so it stays boxy like the type and the
- * pixel-flame logo. It thins out just below the hero buttons.
+ * pixel-flame logo. Its top edge curves high, low, high: tall at the screen
+ * edges, thinning out below the hero buttons in the middle.
  *
  * The canvas renders at a quarter of the CSS resolution and is upscaled with
  * image-rendering: pixelated, so each pixel is a crisp 4x4 CSS block (and the
@@ -75,10 +76,14 @@ void main() {
   float ridge = 1.0 - abs(n * 2.0 - 1.0);
   ridge = pow(ridge, 7.0);
 
-  // Dense at the bottom, thinning to nothing just below the buttons, with a
-  // ragged edge from the warp.
-  float h = uv.y + (q.x - 0.5) * 0.28;
-  float density = smoothstep(0.6, 0.02, h);
+  // Dense at the bottom, with a ragged top edge from the warp that curves
+  // high, low, high: it climbs the screen edges and dips under the hero
+  // copy in the middle.
+  float side = pow(abs(uv.x * 2.0 - 1.0), 1.5);
+  float top = mix(0.2, 1.15, side);
+  float h = uv.y + (q.x - 0.5) * 0.16;
+  // Solid below the curve, fading over a short band so the U reads clearly.
+  float density = 1.0 - smoothstep(top - 0.3, top, h);
 
   // Muted body smoke; the brightest tones only where the filaments run.
   float body = clamp(n * 0.62 * density * 1.2 - 0.1, 0.0, 0.62);
