@@ -50,7 +50,9 @@ function TierLabel({ label, accent }: { label: string; accent: string }) {
     <h3 className="mt-12 mb-4 flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
       <span aria-hidden className="h-px flex-1 bg-foreground/10" />
       <span aria-hidden className="size-1.5 rotate-45" style={{ background: accent }} />
-      {label}
+      {/* Cancels the tracking after the last letter, so both diamonds sit equally far out. */}
+      <span className="-mr-[0.18em]">{label}</span>
+      <span aria-hidden className="size-1.5 rotate-45" style={{ background: accent }} />
       <span aria-hidden className="h-px flex-1 bg-foreground/10" />
     </h3>
   );
