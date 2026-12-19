@@ -45,6 +45,7 @@ npx shadcn@latest add @evilbuttons/<component-name>
 - [ConfettiButton](https://www.evilbuttons.com/docs/confetti-button): A ringed dark button with a sparkle icon that fires a restrained confetti burst on click.
 - [AshBurstButton](https://www.evilbuttons.com/docs/ash-burst-button): A ringed dark button that glows like an ember on click and erupts ash that collides with it via Matter.js physics, piling onto its surface.
 - [MinecraftButton](https://www.evilbuttons.com/docs/minecraft-button): A pixel stone menu button that cracks every few taps, shatters into chips, and drops itself as a bobbing item you pick up to respawn it.
+- [StarThiefButton](https://www.evilbuttons.com/docs/star-thief-button): A black Star on GitHub button with a star in its counter. Click, and the GitHub cat leaps over the label, steals the star, and wears it as the icon.
 
 ## Source
 

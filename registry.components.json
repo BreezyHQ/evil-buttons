@@ -259,5 +259,14 @@
     "description": "A pixel stone menu button that cracks every few taps, shatters into chips, and drops itself as a bobbing item you pick up to respawn it.",
     "file": "components/evil-buttons/minecraft-button.tsx",
     "dependencies": ["clsx", "tailwind-merge"]
+  },
+  {
+    "name": "star-thief-button",
+    "exportName": "StarThiefButton",
+    "docSlug": "star-thief-button",
+    "title": "StarThiefButton",
+    "description": "A black Star on GitHub button with a star in its counter. Click, and the GitHub cat leaps over the label, steals the star, and wears it as the icon.",
+    "file": "components/evil-buttons/star-thief-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge"]
   }
 ]

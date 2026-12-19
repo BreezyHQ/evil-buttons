@@ -8,6 +8,7 @@ import {
   DoubtButtonPreview,
   CooldownButtonPreview,
   MorphStatusButtonPreview,
+  StarThiefButtonPreview,
 } from "./interaction";
 import {
   BrutalButtonPreview,
@@ -68,6 +69,7 @@ import {
   StaticThreeDButtonPreview,
   StaticTrollButtonPreview,
   StaticMinecraftButtonPreview,
+  StaticStarThiefButtonPreview,
 } from "./static";
 
 const dialButtonPreviews: Record<string, ComponentType> = {
@@ -100,6 +102,7 @@ const dialButtonPreviews: Record<string, ComponentType> = {
   "confetti-button": ConfettiButtonPreview,
   "ash-burst-button": AshBurstButtonPreview,
   "minecraft-button": MinecraftButtonPreview,
+  "star-thief-button": StarThiefButtonPreview,
 };
 
 const staticButtonPreviews: Record<string, ComponentType> = {
@@ -132,6 +135,7 @@ const staticButtonPreviews: Record<string, ComponentType> = {
   "confetti-button": StaticConfettiButtonPreview,
   "ash-burst-button": StaticAshBurstButtonPreview,
   "minecraft-button": StaticMinecraftButtonPreview,
+  "star-thief-button": StaticStarThiefButtonPreview,
 };
 
 export function hasDialPreview(registryName: string) {
