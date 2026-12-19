@@ -164,7 +164,10 @@ export const StarThiefButton = React.forwardRef<
         const rect = glow.getBoundingClientRect();
         const dx = Math.max(rect.left - pointer.x, 0, pointer.x - rect.right);
         const dy = Math.max(rect.top - pointer.y, 0, pointer.y - rect.bottom);
-        return Math.max(0, 1 - Math.hypot(dx, dy) / chargeRadius);
+        const distance = Math.hypot(dx, dy);
+        // On the button is always in reach, even with a radius of 0.
+        if (distance === 0) return 1;
+        return chargeRadius > 0 ? Math.max(0, 1 - distance / chargeRadius) : 0;
       };
 
       const tick = (now: number) => {
