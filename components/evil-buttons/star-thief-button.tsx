@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   animate,
-  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -66,18 +65,6 @@ const GLOW =
 /** Plain light on the black face, under the cursor. */
 const SHEEN =
   "radial-gradient(110px 60px at var(--lamp-x, 50%) var(--lamp-y, 0%), rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04) 50%, transparent)";
-
-const DIGIT = {
-  enter: (direction: number) => ({ y: `${direction * 80}%`, opacity: 0 }),
-  center: { y: "0%", opacity: 1 },
-  exit: (direction: number) => ({ y: `${direction * -80}%`, opacity: 0 }),
-};
-// Sets the same properties as DIGIT, so the server markup matches either way.
-const DIGIT_REDUCED = {
-  enter: { y: "0%", opacity: 0 },
-  center: { y: "0%", opacity: 1 },
-  exit: { y: "0%", opacity: 0 },
-};
 
 export const StarThiefButton = React.forwardRef<
   HTMLButtonElement,
@@ -236,6 +223,10 @@ export const StarThiefButton = React.forwardRef<
       root.addEventListener("pointerleave", onLeave);
       return () => {
         cancelAnimationFrame(frame);
+        // Nothing is left to fade these out, so don't leave them stuck partway.
+        glow.style.removeProperty("--charge");
+        perch.style.removeProperty("--charge");
+        perch.style.translate = "";
         window.removeEventListener("pointermove", onMove);
         root.removeEventListener("pointerleave", onLeave);
       };
@@ -390,8 +381,12 @@ export const StarThiefButton = React.forwardRef<
 
     const format = (stolen: boolean) =>
       ((count ?? 0) + (stolen ? 1 : 0)).toLocaleString("en-US");
-    const shown = format(looted);
-    const direction = looted ? 1 : -1;
+    // Only two totals are ever shown, so both stay rendered and the digits roll
+    // between them. There is always room for the longer one.
+    const before = format(false);
+    const after = format(true);
+    const places = Math.max(before.length, after.length);
+    const slack = places - (looted ? after : before).length;
 
     return (
       <button
@@ -530,37 +525,51 @@ export const StarThiefButton = React.forwardRef<
                   looted ? "text-neutral-50" : "text-neutral-400",
                 )}
               >
-                {shown.split("").map((character, i) => {
-                  const place = shown.length - i;
-                  // One cell per place, so the old digit rolls out under the new one.
-                  return (
-                    <span key={place} className="inline-grid">
-                      <AnimatePresence initial={false} custom={direction}>
-                        <motion.span
-                          key={character}
-                          custom={direction}
-                          variants={reduceMotion ? DIGIT_REDUCED : DIGIT}
-                          initial="enter"
-                          animate="center"
-                          exit="exit"
-                          transition={{
-                            type: "spring",
-                            stiffness: 380,
-                            damping: 26,
-                            delay: reduceMotion ? 0 : (place - 1) * 0.03,
-                            opacity: {
-                              duration: 0.18,
-                              delay: reduceMotion ? 0 : (place - 1) * 0.03,
-                            },
-                          }}
-                          className="[grid-area:1/1]"
-                        >
-                          {character}
-                        </motion.span>
-                      </AnimatePresence>
-                    </span>
-                  );
-                })}
+                <span
+                  className="inline-flex transition-[translate] duration-300 ease-out motion-reduce:transition-none"
+                  style={{ translate: `${-slack}ch` }}
+                >
+                  {Array.from({ length: places }, (_, i) => {
+                    const place = places - i;
+                    const from = before.at(-place) ?? "";
+                    const to = after.at(-place) ?? "";
+                    const transition = reduceMotion
+                      ? { duration: 0 }
+                      : {
+                          type: "spring" as const,
+                          stiffness: 380,
+                          damping: 26,
+                          delay: (place - 1) * 0.03,
+                          opacity: { duration: 0.18, delay: (place - 1) * 0.03 },
+                        };
+                    return (
+                      <span key={place} className="inline-grid w-[1ch]">
+                        {from === to ? (
+                          from
+                        ) : (
+                          <>
+                            <motion.span
+                              initial={false}
+                              animate={{ y: looted ? "-80%" : "0%", opacity: looted ? 0 : 1 }}
+                              transition={transition}
+                              className="[grid-area:1/1]"
+                            >
+                              {from}
+                            </motion.span>
+                            <motion.span
+                              initial={false}
+                              animate={{ y: looted ? "0%" : "80%", opacity: looted ? 1 : 0 }}
+                              transition={transition}
+                              className="[grid-area:1/1]"
+                            >
+                              {to}
+                            </motion.span>
+                          </>
+                        )}
+                      </span>
+                    );
+                  })}
+                </span>
               </motion.span>
             </>
           ) : null}

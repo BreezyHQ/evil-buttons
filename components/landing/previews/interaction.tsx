@@ -222,9 +222,7 @@ export function StarThiefButtonPreview() {
 
   return (
     <LiveProps>
-      <StarThiefButton count={Math.round(p.count)}>
-        {p.label}
-      </StarThiefButton>
+      <StarThiefButton label={p.label} count={Math.round(p.count)} />
     </LiveProps>
   );
 }
