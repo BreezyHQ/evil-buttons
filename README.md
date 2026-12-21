@@ -19,10 +19,10 @@ tear like movie tickets, burn to ash and detonate on a slide. Installed with the
 </p>
 
 <p>
-<img alt="Apache-2.0 License" src="https://img.shields.io/github/license/breezyhq/evil-buttons?style=flat-square&color=red">
-<img alt="Stars" src="https://img.shields.io/github/stars/breezyhq/evil-buttons?style=flat-square&color=red">
-<img alt="shadcn registry" src="https://img.shields.io/badge/shadcn-%40evilbuttons-red?style=flat-square">
-<img alt="crates.io" src="https://img.shields.io/crates/v/evilbuttons?style=flat-square&color=red&label=crates.io">
+<a href="./LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/breezyhq/evil-buttons.svg?mode=dark" /><img alt="Apache-2.0 License" src="https://shieldcn.dev/github/license/breezyhq/evil-buttons.svg?mode=light" /></picture></a>
+<a href="https://github.com/breezyhq/evil-buttons/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/stars/breezyhq/evil-buttons.svg?mode=dark" /><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/breezyhq/evil-buttons.svg?mode=light" /></picture></a>
+<a href="https://www.evilbuttons.com/docs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/shadcn-%40evilbuttons.svg?logo=shadcnui&mode=dark" /><img alt="shadcn registry: @evilbuttons" src="https://shieldcn.dev/badge/shadcn-%40evilbuttons.svg?logo=shadcnui&mode=light" /></picture></a>
+<a href="https://crates.io/crates/evilbuttons"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/crates/v/evilbuttons.svg?logo=rust&mode=dark" /><img alt="crates.io version" src="https://shieldcn.dev/crates/v/evilbuttons.svg?logo=rust&mode=light" /></picture></a>
 </p>
 
 <img width="100%" alt="A grid of Evil Buttons on the evilbuttons.com landing page" src="https://github.com/user-attachments/assets/7eb92611-7ce1-46b2-8672-d43917305968" />
