@@ -401,9 +401,9 @@ export const StarThiefButton = React.forwardRef<
         onClick={handleClick}
         className={cn(
           "group/thief relative isolate inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[10px] pr-1 pl-3 text-sm font-medium whitespace-nowrap text-neutral-50 outline-none select-none",
-          // Black, graded top to bottom: dark outer hairline, even inner ring, top highlight, soft drop.
-          "bg-linear-to-b from-[#2c2c2e] via-[#18181a] to-[#0d0d0e] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.09),inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
-          "transition-[scale,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]",
+          // Black, graded top to bottom, with one dark hairline.
+          "bg-linear-to-b from-[#2c2c2e] via-[#18181a] to-[#0d0d0e] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
+          "transition-[scale] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]",
           "active:scale-[0.97] active:duration-100 active:ease-out motion-reduce:active:scale-100",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
           className,

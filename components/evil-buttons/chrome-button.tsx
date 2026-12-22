@@ -159,24 +159,24 @@ function createChromeGL(canvas: HTMLCanvasElement): ChromeGL | null {
 
 const DARK = {
   shell:
-    "shadow-[0_0_0_1px_rgb(0_0_0/0.7),0_2px_4px_rgb(0_0_0/0.5),0_8px_20px_-8px_rgb(0_0_0/0.7)]",
+    "shadow-[0_0_0_1px_rgb(0_0_0/0.7)]",
   face:
-    "bg-[linear-gradient(180deg,#1d1d1d_0%,#111111_60%,#0d0d0d_100%)] text-neutral-50 shadow-[inset_0_1px_3px_rgb(0_0_0/0.9),inset_0_-1px_0_rgb(255_255_255/0.05),0_0_0_1px_rgb(0_0_0/0.55)]",
+    "bg-[linear-gradient(180deg,#1d1d1d_0%,#111111_60%,#0d0d0d_100%)] text-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.55)]",
 };
 
 const LIGHT = {
   shell:
-    "shadow-[0_0_0_1px_rgb(0_0_0/0.18),0_2px_4px_rgb(0_0_0/0.12),0_10px_24px_-8px_rgb(0_0_0/0.3)]",
+    "shadow-[0_0_0_1px_rgb(0_0_0/0.18)]",
   face:
-    "bg-[linear-gradient(180deg,#ffffff_0%,#fafafa_60%,#f0f0f0_100%)] text-neutral-900 shadow-[inset_0_1px_3px_rgb(0_0_0/0.28),inset_0_-1px_0_rgb(255_255_255/0.9),0_0_0_1px_rgb(0_0_0/0.25)]",
+    "bg-[linear-gradient(180deg,#ffffff_0%,#fafafa_60%,#f0f0f0_100%)] text-neutral-900 shadow-[0_0_0_1px_rgb(0_0_0/0.25)]",
 };
 
 const TONES: Record<ChromeTone, { shell: string; face: string }> = {
   // Light by default, dark inside a `.dark` ancestor, like shadcn's theming.
   // Written out in full so Tailwind can see every dark: class.
   auto: {
-    shell: `${LIGHT.shell} dark:shadow-[0_0_0_1px_rgb(0_0_0/0.7),0_2px_4px_rgb(0_0_0/0.5),0_8px_20px_-8px_rgb(0_0_0/0.7)]`,
-    face: `${LIGHT.face} dark:bg-[linear-gradient(180deg,#1d1d1d_0%,#111111_60%,#0d0d0d_100%)] dark:text-neutral-50 dark:shadow-[inset_0_1px_3px_rgb(0_0_0/0.9),inset_0_-1px_0_rgb(255_255_255/0.05),0_0_0_1px_rgb(0_0_0/0.55)]`,
+    shell: `${LIGHT.shell} dark:shadow-[0_0_0_1px_rgb(0_0_0/0.7)]`,
+    face: `${LIGHT.face} dark:bg-[linear-gradient(180deg,#1d1d1d_0%,#111111_60%,#0d0d0d_100%)] dark:text-neutral-50 dark:shadow-[0_0_0_1px_rgb(0_0_0/0.55)]`,
   },
   dark: DARK,
   light: LIGHT,
@@ -420,11 +420,6 @@ export const ChromeButton = React.forwardRef<
             "absolute inset-0 -z-10 transition-opacity duration-500",
             painted ? "opacity-100" : "opacity-0",
           )}
-        />
-        {/* Tube shading on the ring: a lit top lip and a shadowed underside. */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.55),inset_0_-1px_1px_rgb(0_0_0/0.45)]"
         />
         <span
           className={cn(

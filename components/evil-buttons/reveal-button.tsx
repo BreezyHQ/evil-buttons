@@ -21,24 +21,24 @@ const surfaces: Record<
   }
 > = {
   dark: {
-    base: "text-neutral-50 bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
+    base: "text-neutral-50 bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
     revealed:
-      "shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(52_211_153/0.35),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(16_185_129/0.35)]",
+      "shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(52_211_153/0.35)]",
     label: "text-neutral-400",
     value: "text-neutral-50",
-    chip: "bg-black/25 text-neutral-400 shadow-[inset_0_1px_2px_rgb(0_0_0/0.45),0_0_0_1px_rgb(255_255_255/0.07)]",
+    chip: "bg-black/25 text-neutral-400 shadow-[0_0_0_1px_rgb(255_255_255/0.07)]",
     chipRevealed:
-      "text-emerald-400 shadow-[inset_0_1px_2px_rgb(0_0_0/0.45),0_0_0_1px_rgb(52_211_153/0.3)]",
+      "text-emerald-400 shadow-[0_0_0_1px_rgb(52_211_153/0.3)]",
   },
   light: {
-    base: "text-neutral-900 bg-linear-to-b from-white to-neutral-100 shadow-[0_0_0_1px_rgb(0_0_0/0.1),inset_0_1px_0_rgb(255_255_255/0.9),0_1px_2px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(0_0_0/0.14)]",
+    base: "text-neutral-900 bg-linear-to-b from-white to-neutral-100 shadow-[0_0_0_1px_rgb(0_0_0/0.1)]",
     revealed:
-      "shadow-[0_0_0_1px_rgb(16_185_129/0.45),inset_0_1px_0_rgb(255_255_255/0.9),0_1px_2px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(16_185_129/0.3)]",
+      "shadow-[0_0_0_1px_rgb(16_185_129/0.45)]",
     label: "text-neutral-500",
     value: "text-neutral-900",
-    chip: "bg-neutral-200/60 text-neutral-500 shadow-[inset_0_1px_2px_rgb(0_0_0/0.12),0_0_0_1px_rgb(0_0_0/0.06)]",
+    chip: "bg-neutral-200/60 text-neutral-500 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]",
     chipRevealed:
-      "text-emerald-600 shadow-[inset_0_1px_2px_rgb(0_0_0/0.12),0_0_0_1px_rgb(16_185_129/0.35)]",
+      "text-emerald-600 shadow-[0_0_0_1px_rgb(16_185_129/0.35)]",
   },
 };
 
@@ -165,7 +165,7 @@ export const RevealButton = React.forwardRef<
         <span
           aria-hidden
           className={cn(
-            // Recessed chip: a sunken well with an inner shadow and a faint rim.
+            // Chip with a faint rim.
             "inline-flex size-7 shrink-0 items-center justify-center rounded-full transition-colors sm:size-9",
             surface.chip,
             revealed && surface.chipRevealed,

@@ -523,7 +523,7 @@ function Nozzle({
       style={{ left, top, rotate: `${rotate}deg` }}
     >
       {/* Valve body */}
-      <span className="absolute top-0 left-0 h-[5px] w-2 -translate-x-1/2 rounded-b-[2px] border border-t-0 border-border bg-muted shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] dark:shadow-[inset_0_-1px_0_rgb(0_0_0/0.5)]" />
+      <span className="absolute top-0 left-0 h-[5px] w-2 -translate-x-1/2 rounded-b-[2px] border border-t-0 border-border bg-muted" />
       {/* Jet core: the narrow, fast stream right at the mouth */}
       <motion.span
         className="absolute top-[5px] left-0 h-4 w-[3px] -translate-x-1/2 origin-top rounded-full bg-[linear-gradient(to_bottom,rgb(148_163_184/0.6),rgb(148_163_184/0))] blur-[0.5px] dark:bg-[linear-gradient(to_bottom,rgb(226_232_240/0.65),rgb(226_232_240/0))]"
@@ -913,7 +913,7 @@ const ThrusterButton = React.forwardRef<HTMLButtonElement, ThrusterButtonProps>(
               />
             }
             className={cn(
-              "relative inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05),0_2px_6px_-3px_rgb(0_0_0/0.07),inset_0_-1px_0_rgb(0_0_0/0.03)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.05)] outline-none select-none",
+              "relative inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-4 text-sm font-medium text-foreground outline-none select-none",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
               className,
             )}

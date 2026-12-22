@@ -64,34 +64,34 @@ const VARIANTS: Record<
   { track: string; trail: string; handle: string; shimmer: string }
 > = {
   dark: {
-    // Recessed track: dark hairline, faint inner ring, soft inner shadow from the top.
+    // Track: a dark hairline.
     track:
-      "bg-[#1c1c1c] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_2px_6px_rgb(0_0_0/0.5),0_1px_0_rgb(255_255_255/0.04)]",
+      "bg-[#1c1c1c] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
     trail:
       "from-white/0 to-white/12 group-data-armed/slide:to-white/20 group-data-[state=success]/slide:to-white/20",
     handle: cn(
       "text-neutral-50/70",
-      // Raised handle: graded dark surface, hairline ring, top highlight, soft drop.
-      "bg-linear-to-b from-[#3a3a3a] to-[#2a2a2a] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(0_0_0/0.3),0_4px_10px_-2px_rgb(0_0_0/0.5)]",
-      // Armed: the handle lights up with a soft white glow.
-      "data-armed:text-neutral-50 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.18),inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(0_0_0/0.3),0_0_16px_-2px_rgb(255_255_255/0.35)]",
+      // Handle: graded dark surface, one dark hairline.
+      "bg-linear-to-b from-[#3a3a3a] to-[#2a2a2a] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
+      // Armed: the handle lights up with a white rim.
+      "data-armed:text-neutral-50 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.18)]",
       "data-[state=success]:text-neutral-50",
       "focus-visible:ring-white/40 focus-visible:ring-offset-[#1c1c1c]",
     ),
     shimmer: "250 250 250",
   },
   light: {
-    // Recessed track: light hairline, soft inner shadow from the top, white lip below.
+    // Track: a light hairline.
     track:
-      "bg-neutral-100 shadow-[0_0_0_1px_rgb(0_0_0/0.08),inset_0_1px_3px_rgb(0_0_0/0.08),inset_0_0_0_1px_rgb(0_0_0/0.02),0_1px_0_rgb(255_255_255/0.9)]",
+      "bg-neutral-100 shadow-[0_0_0_1px_rgb(0_0_0/0.08)]",
     trail:
       "from-black/0 to-black/8 group-data-armed/slide:to-black/14 group-data-[state=success]/slide:to-black/14",
     handle: cn(
       "text-neutral-500",
-      // Raised handle: white face, hairline ring, top highlight, soft drop.
-      "bg-linear-to-b from-white to-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.1),inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.1),0_4px_10px_-2px_rgb(0_0_0/0.12)]",
-      // Armed: the ring darkens and a soft shadow halo gathers around it.
-      "data-armed:text-neutral-900 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.12),0_0_14px_-2px_rgb(0_0_0/0.22)]",
+      // Handle: white face, one hairline.
+      "bg-linear-to-b from-white to-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.1)]",
+      // Armed: the ring darkens.
+      "data-armed:text-neutral-900 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.22)]",
       "data-[state=success]:text-neutral-900",
       "focus-visible:ring-black/25 focus-visible:ring-offset-neutral-100",
     ),

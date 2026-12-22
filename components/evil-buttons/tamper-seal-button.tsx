@@ -945,7 +945,7 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
       );
 
       // Its shadow: soft and far off while it is high, tightening and darkening as it
-      // comes down, then gone once the seal lies flat (the seal's own contact shadow takes over).
+      // comes down, then gone once the seal lies flat.
       const shadow = landShadowRef.current;
       if (shadow) {
         shadow.style.display = "";
@@ -1610,16 +1610,14 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
         onBlur={handleBlur}
         className={cn(
           "group/seal relative isolate inline-flex h-12 min-w-64 items-center justify-center rounded-[13.5px] px-5 text-[15px] font-medium tracking-[-0.01em] text-neutral-100 outline-none select-none",
-          // Graded black with a soft light from above, a crisp black edge and a layered lift.
+          // Graded black with a soft light from above and a crisp black edge.
           "bg-[radial-gradient(120%_100%_at_50%_0%,rgb(255_255_255/0.07),transparent_60%),linear-gradient(to_bottom,#222224,#111113)]",
-          // On a light page the lift is softer; the dark page needs the deeper shadow to read.
-          "shadow-[0_0_0_1px_rgb(0_0_0/0.85),inset_0_1px_0_rgb(255_255_255/0.1),0_1px_1px_rgb(0_0_0/0.16),0_2px_4px_-1px_rgb(0_0_0/0.12),0_8px_16px_-6px_rgb(0_0_0/0.2)]",
-          "dark:shadow-[0_0_0_1px_rgb(0_0_0/0.85),inset_0_1px_0_rgb(255_255_255/0.1),0_1px_1px_rgb(0_0_0/0.3),0_2px_4px_-1px_rgb(0_0_0/0.25),0_8px_16px_-6px_rgb(0_0_0/0.35)]",
+          "shadow-[0_0_0_1px_rgb(0_0_0/0.85)]",
           // Squash and stretch happen low down, as if the button were pressed into the page.
           "origin-[50%_80%]",
           // Release overshoots into a stretch (taller, narrower) before settling: a jelly
           // follow-through. Presses override this with a quick ease-out squash.
-          "transition-[scale,box-shadow] duration-500 ease-[cubic-bezier(0.3,1.9,0.45,1)] motion-reduce:transition-none",
+          "transition-[scale] duration-500 ease-[cubic-bezier(0.3,1.9,0.45,1)] motion-reduce:transition-none",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:cursor-not-allowed disabled:opacity-50",
           // Thumbing the seal itself (not the tab) squashes it a little.
@@ -1629,12 +1627,8 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
           live
             ? [
                 "cursor-pointer",
-                // Hover lifts: a deeper shadow and a brighter top edge.
-                "hover:shadow-[0_0_0_1px_rgb(0_0_0/0.85),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_1px_rgb(0_0_0/0.16),0_3px_6px_-1px_rgb(0_0_0/0.16),0_12px_22px_-8px_rgb(0_0_0/0.28)]",
-                "dark:hover:shadow-[0_0_0_1px_rgb(0_0_0/0.85),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_1px_rgb(0_0_0/0.3),0_3px_6px_-1px_rgb(0_0_0/0.3),0_12px_22px_-8px_rgb(0_0_0/0.5)]",
-                // Press squashes: wider and flatter, and the lift collapses to a contact shadow.
+                // Press squashes: wider and flatter.
                 "active:scale-x-[1.03] active:scale-y-[0.9] active:duration-100 active:ease-out motion-reduce:active:scale-100",
-                "active:shadow-[0_0_0_1px_rgb(0_0_0/0.85),inset_0_1px_0_rgb(255_255_255/0.05),inset_0_1px_3px_rgb(0_0_0/0.35),0_0_1px_rgb(0_0_0/0.3)]",
               ]
             : "cursor-default",
           className,
@@ -1673,7 +1667,7 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
         {/* Dormant under the seal, awake once it is torn off, spent after it fires. */}
         <span
           className={cn(
-            "inline-flex items-center gap-2.5 transition-opacity duration-300 [text-shadow:0_1px_0_rgb(0_0_0/0.45)]",
+            "inline-flex items-center gap-2.5 transition-opacity duration-300",
             state === "armed" ? "opacity-100" : "opacity-35",
           )}
           style={{ transitionTimingFunction: EASE_OUT }}
@@ -1705,7 +1699,7 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
         {!size && sealVisible ? (
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-[3px] rounded-[10.5px] bg-linear-to-b from-[#fdfdfd] via-[#eef0f2] to-[#d4d8dd] shadow-[0_0.5px_0_rgb(0_0_0/0.6),0_1px_1.5px_rgb(0_0_0/0.35)]"
+            className="pointer-events-none absolute inset-[3px] rounded-[10.5px] bg-linear-to-b from-[#fdfdfd] via-[#eef0f2] to-[#d4d8dd]"
           />
         ) : null}
 
@@ -1894,12 +1888,8 @@ export const TamperSealButton = React.forwardRef<HTMLButtonElement, TamperSealBu
               </linearGradient>
             </defs>
 
-            {/* Front face: what is still stuck down, sitting on the button with a contact shadow. */}
-            <g
-              style={{
-                filter: "drop-shadow(0 0.5px 0 rgb(0 0 0 / 0.6)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.35))",
-              }}
-            >
+            {/* Front face: what is still stuck down. */}
+            <g>
               <g clipPath={`url(#${id}-stuck)`}>
                 <rect width={size.w} height={size.h} rx={rx} fill={`url(#${id}-front)`} />
                 <rect width={size.w} height={size.h} rx={rx} filter={`url(#${id}-grain)`} opacity="0.06" />

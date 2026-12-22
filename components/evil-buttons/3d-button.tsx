@@ -61,7 +61,7 @@ export function ThreeDButton({
           tap: { y: -1 },
         }}
         transition={pressTransition}
-        className="absolute inset-x-0 bottom-0 top-1.5 -z-10 rounded-full bg-zinc-950 shadow-[0_10px_18px_rgba(24,24,27,0.2)] dark:bg-white dark:shadow-[0_10px_18px_rgba(255,255,255,0.15)]"
+        className="absolute inset-x-0 bottom-0 top-1.5 -z-10 rounded-full bg-zinc-950 dark:bg-white"
       />
       {/* Face (top layer / button surface) */}
       <motion.span
@@ -77,8 +77,8 @@ export function ThreeDButton({
           "relative z-10 inline-flex w-full items-center justify-center overflow-hidden rounded-full px-7 py-3",
           "bg-zinc-50 text-sm font-semibold text-zinc-950 dark:bg-zinc-900 dark:text-white",
           // The rim is an inset ring rather than a border so it stays smooth while the face moves.
-          "shadow-[inset_0_0_0_1px_rgb(212_212_216),inset_0_2px_0_rgba(255,255,255,0.9),inset_0_-2px_0_rgba(24,24,27,0.06)]",
-          "dark:shadow-[inset_0_0_0_1px_rgb(255_255_255),inset_0_2px_0_rgba(255,255,255,0.15),inset_0_-2px_0_rgba(0,0,0,0.3)]",
+          "shadow-[inset_0_0_0_1px_rgb(212_212_216)]",
+          "dark:shadow-[inset_0_0_0_1px_rgb(255_255_255)]",
           "backface-hidden will-change-transform",
         )}
       >

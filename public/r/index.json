@@ -52,7 +52,7 @@
       "name": "minimal",
       "type": "registry:ui",
       "title": "MinimalButton",
-      "description": "A quiet dark button with a hairline ring, inner highlight, soft drop shadow, and a chevron that nudges on hover.",
+      "description": "A quiet dark button with a hairline border and a chevron that nudges on hover.",
       "files": [
         "components/evil-buttons/minimal.tsx"
       ]
