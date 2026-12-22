@@ -3,7 +3,7 @@
 import { useIsDarkMode } from "@/hooks/use-app-theme";
 import { RevealButton } from "@/components/evil-buttons/reveal-button";
 import { HoldButton } from "@/components/evil-buttons/hold-button";
-import { SlideToDetonate } from "@/components/detonation/slide-to-detonate";
+import { SlideToDetonate } from "@/components/evil-buttons/slide-to-detonate";
 import { BrutalButton } from "@/components/evil-buttons/brutal-button";
 import { ConfettiButton } from "@/components/evil-buttons/confetti-button";
 import { DemonicButton } from "@/components/evil-buttons/demonic-button";

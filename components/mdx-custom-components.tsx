@@ -20,7 +20,7 @@ import { CommandButton } from "./evil-buttons/command-button";
 import { CopyButton } from "./evil-buttons/copy-button";
 import { RevealButton } from "./evil-buttons/reveal-button";
 import { HoldButton } from "./evil-buttons/hold-button";
-import { SlideToDetonate } from "./detonation/slide-to-detonate";
+import { SlideToDetonate } from "./evil-buttons/slide-to-detonate";
 import { BrutalButton } from "./evil-buttons/brutal-button";
 import { ConfettiButton } from "./evil-buttons/confetti-button";
 import { DemonicButton } from "./evil-buttons/demonic-button";

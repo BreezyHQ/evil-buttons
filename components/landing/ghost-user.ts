@@ -74,7 +74,7 @@ const demos: Record<string, GhostDemo> = {
     thenPress: true,
   },
   // Drag the handle 60% of the way and let go: short of the 90% threshold, so
-  // it snaps back instead of detonating the page.
+  // it snaps back.
   "slide-to-detonate": {
     kind: "drag",
     grab: '[role="slider"]',
