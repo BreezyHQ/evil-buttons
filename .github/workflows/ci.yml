@@ -1,9 +1,12 @@
 name: CI
 
+# Markdown-only changes (README and friends) have nothing to check.
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md"]
   pull_request:
+    paths-ignore: ["**.md"]
 
 jobs:
   # Fails when a button in registry.components.json has no GPUI (Rust) version.

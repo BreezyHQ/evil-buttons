@@ -1,12 +1,12 @@
 name: GPUI
 
-# The Rust/GPUI port lives in gpui/. Only run when it changes.
+# The Rust/GPUI port lives in gpui/. Only run when its code changes.
 on:
   push:
     branches: [main]
-    paths: ["gpui/**", ".github/workflows/gpui.yml"]
+    paths: ["gpui/**", "!gpui/**/*.md", ".github/workflows/gpui.yml"]
   pull_request:
-    paths: ["gpui/**", ".github/workflows/gpui.yml"]
+    paths: ["gpui/**", "!gpui/**/*.md", ".github/workflows/gpui.yml"]
 
 jobs:
   rust:
