@@ -20,6 +20,7 @@ import {
 } from "react";
 import { HeroShader } from "@/components/landing/hero-shader";
 import { LandingFooter } from "@/components/landing/landing-footer";
+import { BreezyLabsMark } from "@/components/breezy-labs";
 import { ShowcaseCarousel } from "@/components/landing/showcase-carousel";
 import { showcase } from "@/components/landing/showcase";
 import { SponsorRibbon } from "@/components/landing/sponsor-ribbon";
@@ -27,9 +28,10 @@ import { BackedByShadcnLabs } from "@/components/shadcn-labs";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { siteConfig } from "@/lib/seo";
 import { toggleTheme } from "@/lib/theme-preference";
+// Imported so its URL changes with the file; a cached old logo can't linger.
+import logo from "@/public/logo.png";
 
 type LandingPageProps = {
-  /** Docs category per showcase href, read from the MDX frontmatter. */
   /** Sections below the first screen, rendered on the server. */
   children?: ReactNode;
   /** GitHub stars, refreshed with the page; null when GitHub didn't answer. */
@@ -52,32 +54,28 @@ export function Navbar() {
   return (
     <header className="shrink-0 font-display">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <Link href="/" aria-hidden tabIndex={-1} className="transition-opacity hover:opacity-80">
-            <Image
-              src="/logo.png"
-              alt=""
-              width={512}
-              height={512}
-              className="size-8"
-            />
+        {/* Lab / project, like a breadcrumb: the mark leads to the lab. */}
+        <div className="flex items-center gap-2 whitespace-nowrap sm:gap-2.5">
+          <a
+            href={siteConfig.org.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={siteConfig.org.name}
+            title={siteConfig.org.name}
+            className="transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <BreezyLabsMark className="size-5" />
+          </a>
+          <span aria-hidden className="text-lg font-light text-muted-foreground/50">
+            /
+          </span>
+          <Link
+            href="/"
+            className="flex items-center gap-2 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Image src={logo} alt="" className="size-7" />
+            <span className="text-base font-semibold tracking-tight">Evil Buttons</span>
           </Link>
-          <div className="flex flex-col items-start gap-1 leading-none whitespace-nowrap">
-            <Link
-              href="/"
-              className="text-base leading-none font-semibold tracking-tight transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Evil Buttons
-            </Link>
-            <a
-              href={siteConfig.org.url}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[11px] leading-none text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              by {siteConfig.org.name}
-            </a>
-          </div>
         </div>
         <div className="flex items-center gap-1">
           {navLinks.map((link) => (

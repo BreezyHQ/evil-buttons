@@ -24,6 +24,8 @@ import { DEFAULT_DOCS_SLUG } from "@/lib/docs-categories";
 import { DOCS_ROOT, frameworkOf, type Framework } from "@/lib/framework";
 import { siteConfig } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+// Imported so its URL changes with the file; a cached old logo can't linger.
+import logo from "@/public/logo.png";
 
 type DocsNavPage = {
   title: string;
@@ -194,7 +196,7 @@ function SidebarHead({ counterparts }: { counterparts: Record<string, string> })
         href="/"
         className="flex h-8 items-center gap-2 text-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Image src="/logo.png" alt="" width={512} height={512} className="h-auto w-7" />
+        <Image src={logo} alt="" className="h-auto w-7" />
         <span className="text-[15px] font-semibold tracking-tight">EvilButtons</span>
       </Link>
       <FrameworkSwitch counterparts={counterparts} />
