@@ -13,7 +13,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Timeline, Transition};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scale_bounds, scaled_content,
+    PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scale_bounds, scaled_content,
 };
 
 const DEFAULT_TAUNTS: [&str; 5] = [
@@ -41,6 +42,7 @@ pub struct CooldownButton {
     cooldown: Duration,
     taunts: Rc<[SharedString]>,
     show_countdown: bool,
+    tone: Tone,
     disabled: bool,
     on_click: Option<ClickHandler>,
 }
@@ -56,6 +58,7 @@ impl CooldownButton {
                 .map(|t| SharedString::from(*t))
                 .collect(),
             show_countdown: true,
+            tone: Tone::Auto,
             disabled: false,
             on_click: None,
         }
@@ -86,6 +89,12 @@ impl CooldownButton {
     /// Append the remaining whole seconds to the taunt. Defaults to `true`.
     pub fn show_countdown(mut self, show: bool) -> Self {
         self.show_countdown = show;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -226,6 +235,9 @@ impl RenderOnce for CooldownButton {
         let cooldown = self.cooldown;
         state.update(cx, |s, _| s.cooldown = cooldown);
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let show_countdown = self.show_countdown;
         let idle_label = self.label.clone();
@@ -261,10 +273,8 @@ impl RenderOnce for CooldownButton {
         }
 
         let radius = px(10.0);
-        // `text-neutral-50` → `text-neutral-50/55`, brightness applied like `filter`.
-        // `filter: brightness()` dims the label too while pressed.
-        let text = crate::surface::brighten(gpui::rgb(0xfafafa), frame.brightness)
-            .opacity(1.0 - 0.45 * dim);
+        // The label fades to 55% while cooling.
+        let text = frame.text().opacity(1.0 - 0.45 * dim);
 
         // AnimatePresence mode="wait": exit (y 0 → -8, fade) then enter (y 8 → 0).
         let (shown, y, opacity) = match swap {
@@ -299,13 +309,7 @@ impl RenderOnce for CooldownButton {
                     |_, _, _| {},
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                         if let Some(sweep) = sweep {

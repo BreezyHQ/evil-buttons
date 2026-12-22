@@ -73,7 +73,7 @@ StickyButton::new("subtle", "Barely Sticky")
 | `strength(f)` | `f32` | `0.45` | How far the body follows the cursor, as a fraction of the cursor offset. |
 | `parallax(f)` | `f32` | `0.35` | How far the label drifts inside the body, from `0` (fixed to the body) to `1` (the edge of its padding). |
 | `tilt(deg)` | `f32` | `8.0` | Maximum tilt in degrees while the body is pulled. |
-| `background(c)` | `impl Into<Hsla>` | theme background | Face color. Defaults to shadcn's `--background` for the window's appearance. |
+| `background(c)` | `impl Into<Hsla>` | theme background | Face color. Defaults to shadcn's `--background` for a light or dark page. |
 | `foreground(c)` | `impl Into<Hsla>` | theme foreground | Label and spotlight color. |
 | `border_color(c)` | `impl Into<Hsla>` | theme border | Dashed border color. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click, and on Space/Enter while focused. |
@@ -81,5 +81,4 @@ StickyButton::new("subtle", "Barely Sticky")
 
 ## Good to know
 
-- The pull fades smoothly to zero at the field's edge, and releases when the pointer leaves the window.
-- GPUI has no 3D transforms, so the body's outline is tilted and projected in perspective by hand; the label moves with it but stays flat.
+- The pull releases when the pointer leaves the window.

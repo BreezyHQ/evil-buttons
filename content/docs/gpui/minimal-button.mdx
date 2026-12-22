@@ -1,6 +1,6 @@
 ---
 title: MinimalButton
-description: A quiet dark button with a hairline ring, inner highlight, soft drop shadow, and a chevron that nudges on hover.
+description: A quiet button with a hairline border and a chevron that nudges on hover.
 category: Styles
 ---
 
@@ -50,9 +50,9 @@ MinimalButton::new("save", "Save draft").arrow(false)
 | `new(id, label)` | `impl Into<ElementId>, impl Into<SharedString>` | - | Unique id and the button label. |
 | `arrow(bool)` | `bool` | `true` | Show a trailing chevron that nudges forward on hover. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click, and on Space/Enter while focused. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
-- GPUI has no CSS transforms, so the 97% press is painted: the surface and its shadows shrink around their centre.
-- Stays dark in both themes.
+- Dark on light pages, light on dark ones, so it always stands out.

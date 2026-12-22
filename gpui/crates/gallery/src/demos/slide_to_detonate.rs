@@ -13,7 +13,10 @@ fn render(variant: &str, _theme: Theme) -> Option<AnyElement> {
     let id = id("slide-to-detonate", variant);
     let slider = SlideToDetonate::new(id).label("Slide to detonate");
     Some(match variant {
-        "default" | "dark" => slider.into_any_element(),
+        "default" => slider.into_any_element(),
+        "dark" => slider
+            .variant(SlideToDetonateVariant::Dark)
+            .into_any_element(),
         "light" => slider
             .variant(SlideToDetonateVariant::Light)
             .into_any_element(),
@@ -28,10 +31,10 @@ fn render(variant: &str, _theme: Theme) -> Option<AnyElement> {
             .threshold(prop_f32("threshold", 0.9))
             .resistance(prop_f32("resistance", 0.35))
             .smoothness(prop_f32("smoothness", 0.4))
-            .variant(if prop_str("variant", "dark") == "light" {
-                SlideToDetonateVariant::Light
-            } else {
-                SlideToDetonateVariant::Dark
+            .variant(match prop_str("variant", "auto").as_ref() {
+                "dark" => SlideToDetonateVariant::Dark,
+                "light" => SlideToDetonateVariant::Light,
+                _ => SlideToDetonateVariant::Auto,
             })
             .reset_after(prop_ms("resetAfter", 1600))
             .into_any_element(),

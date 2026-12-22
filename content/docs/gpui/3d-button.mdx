@@ -60,6 +60,4 @@ impl Render for ButtonDemo {
 
 ## Good to know
 
-- The React version switches palettes with Tailwind's `dark:` variant; GPUI has no page theme, so pass `dark(true)` on dark backgrounds.
-- Every layer (deck, face, press spot, sheen, label) rides the same spring (stiffness 620, damping 32, mass 0.5), so retargeting mid-press stays smooth.
-- The press spot's `blur-sm` is drawn as a Gaussian shadow, and the sheen is clipped to the pill row by row, since GPUI has no CSS filters or clip paths.
+- The palette is only set by hand, so pass `dark(true)` on dark backgrounds.

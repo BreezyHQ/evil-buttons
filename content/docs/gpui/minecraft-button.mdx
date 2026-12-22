@@ -65,6 +65,5 @@ impl Render for ButtonDemo {
 
 ## Good to know
 
-- Everything snaps to a 3px texel grid, and the stone texture and crack pattern are seeded, so they match the React version pixel for pixel.
-- GPUI can't hide the system cursor, so the pickaxe is drawn next to a crosshair cursor whose centre sits on the pickaxe's tip.
-- There are no sounds: GPUI has no audio API, so the React version's `sound` prop has no equivalent here.
+- There are no sounds, so the React version's `sound` prop has no equivalent here.
+- The system cursor stays visible as a crosshair on the pickaxe's tip.

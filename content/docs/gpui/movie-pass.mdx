@@ -87,10 +87,10 @@ MoviePassButton::new("backstage", "Backstage")
 | `stub_font(name)` | `impl Into<SharedString>` | inherited | Stub font, e.g. your monospace font. |
 | `on_tear(f)` | `Fn(&mut Window, &mut App)` | - | Fired each time the ticket tears. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on every click (and Space/Enter), before the ticket tears or mends. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the ticket and ignores input. |
 
 ## Good to know
 
-- The notched halves are painted as paths, so it works on any background, and the drop shadows follow the notches.
-- GPUI can't rotate text, so when the halves tilt each glyph rides the rotated baseline but stays upright; at 6° and 10° it reads the same.
-- There is no `preventDefault` in GPUI: `on_click` can't cancel the tear.
+- The notches are cut out, so it works on any background.
+- `on_click` can't cancel the tear.

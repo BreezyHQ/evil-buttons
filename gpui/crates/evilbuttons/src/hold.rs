@@ -1,4 +1,4 @@
-//! HoldButton: press and hold to confirm. A light fill wipes across with a
+//! HoldButton: press and hold to confirm. An inverted fill wipes across with a
 //! knocked-out label; let go early and it shakes and drains.
 
 use gpui::{
@@ -13,7 +13,8 @@ use crate::icons::{Icon, paint_icon};
 use crate::interaction::is_activation_key;
 use crate::motion::{Duration, Easing, Instant, Timeline, Transition, keyframes};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scaled_content, surface_text,
+    PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scaled_content,
 };
 
 type ConfirmHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -35,6 +36,7 @@ pub struct HoldButton {
     holding_label: SharedString,
     success_label: SharedString,
     reset_after: Duration,
+    tone: Tone,
     disabled: bool,
     on_confirm: Option<ConfirmHandler>,
     on_abort: Option<AbortHandler>,
@@ -49,6 +51,7 @@ impl HoldButton {
             holding_label: "Keep holding…".into(),
             success_label: "Deleted".into(),
             reset_after: ms(1400),
+            tone: Tone::Auto,
             disabled: false,
             on_confirm: None,
             on_abort: None,
@@ -82,6 +85,12 @@ impl HoldButton {
     /// How long to stay in the success state before resetting. `Duration::ZERO` stays. Defaults to 1.4s.
     pub fn reset_after(mut self, reset_after: Duration) -> Self {
         self.reset_after = reset_after;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -234,6 +243,9 @@ impl RenderOnce for HoldButton {
             s.on_abort = self.on_abort.clone();
         });
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let s = state.read(cx);
         let phase = s.phase;
@@ -307,7 +319,7 @@ impl RenderOnce for HoldButton {
             .items_center()
             .justify_center()
             .font_weight(FontWeight::MEDIUM)
-            .text_color(surface_text(frame.brightness))
+            .text_color(frame.text())
             .when_some(shake, |el, dx| el.left(px(dx)))
             .when(self.disabled, |el| el.opacity(0.5).cursor_not_allowed())
             .child(
@@ -315,13 +327,7 @@ impl RenderOnce for HoldButton {
                     move |bounds, _, _| size_cell.set(Some(bounds)),
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                     },
@@ -333,7 +339,7 @@ impl RenderOnce for HoldButton {
             )
             .child(scaled_content(frame.scale, {
                 let content = content.clone();
-                let color = surface_text(frame.brightness);
+                let color = frame.text();
                 move |s| content(color, s).into_any_element()
             }));
 
@@ -346,6 +352,11 @@ impl RenderOnce for HoldButton {
             let (ix, iy) = ((w - sw) * 0.5, (h - sh) * 0.5);
             let fill_w = sw * progress;
             let r = radius * frame.scale;
+            let (fill_top, fill_bottom, fill_text) = if light {
+                (0x404040, 0x171717, 0xfafafa)
+            } else {
+                (0xfafafa, 0xe5e5e5, 0x171717)
+            };
             let right_r = (r - (sw - fill_w)).max(px(0.0));
             button = button.child(
                 div()
@@ -361,8 +372,8 @@ impl RenderOnce for HoldButton {
                     .rounded_br(right_r)
                     .bg(linear_gradient(
                         180.0,
-                        linear_color_stop(gpui::rgb(0xfafafa), 0.0),
-                        linear_color_stop(gpui::rgb(0xe5e5e5), 1.0),
+                        linear_color_stop(gpui::rgb(fill_top), 0.0),
+                        linear_color_stop(gpui::rgb(fill_bottom), 1.0),
                     ))
                     .child(
                         div()
@@ -374,7 +385,7 @@ impl RenderOnce for HoldButton {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .child(content(rgb_a(0x171717, 1.0), frame.scale)),
+                            .child(content(rgb_a(fill_text, 1.0), frame.scale)),
                     ),
             );
         }

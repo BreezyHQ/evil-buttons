@@ -1,6 +1,6 @@
 ---
 title: ConfettiButton
-description: A ringed dark button with a sparkle icon that fires a restrained confetti burst on click.
+description: A ringed button with a sparkle icon that fires a restrained confetti burst on click.
 category: Effects
 ---
 
@@ -49,9 +49,9 @@ impl Render for ButtonDemo {
 | `icon(bool)` | `bool` | `true` | Show the leading sparkle icon. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on every click, before the burst. |
 | `on_celebrate(f)` | `Fn(&mut Window, &mut App)` | - | Fired after each confetti burst. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
-- No `canvas-confetti`: its particle model (velocity decay, gravity, wobble, tilt and fade) is ported natively and stepped at its 60fps tick.
-- Confetti is painted on an unclipped overlay above everything else in the window.
+- Confetti is painted above everything else in the window, so it isn't clipped by parents.

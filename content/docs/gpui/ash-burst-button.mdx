@@ -1,6 +1,6 @@
 ---
 title: AshBurstButton
-description: A ringed dark button that glows like an ember on click and erupts ash that collides with it via a small physics simulation, piling onto its surface.
+description: A ringed button that glows like an ember on click and erupts ash that collides with it via a small physics simulation, piling onto its surface.
 category: Effects
 ---
 
@@ -50,10 +50,9 @@ impl Render for ButtonDemo {
 | `icon(bool)` | `bool` | `true` | Show the leading flame icon. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on every click, before the burst. |
 | `on_destroy(f)` | `Fn(&mut Window, &mut App)` | - | Fired after each ash burst. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
-- No Matter.js: the ash is a small built-in rigid-body simulation with Matter's gravity, air friction, restitution and friction per particle, colliding with the button, two lips on its top corners, and each other. Pieces collide as circles, so piles settle a little rounder than Matter's boxes.
-- Ash is painted on an unclipped overlay above everything else in the window, so it flies past the button's bounds.
-- The simulation runs in real time at a fixed 60Hz step, so it looks the same on high-refresh displays.
+- Ash is painted above everything else in the window, so it isn't clipped by parents.

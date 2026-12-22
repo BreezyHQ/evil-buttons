@@ -48,7 +48,7 @@ RevealButton::new("api-key")
 
 ### Light
 
-`RevealButtonVariant::Light` swaps the dark face for a white one with a soft gray rim.
+The button follows the page by default: dark on light pages, light on dark ones. `RevealButtonVariant::Light` or `Dark` keeps one face everywhere.
 
 <PreviewCard title="Light" note="Hold to reveal">
   <GpuiPreview demo="reveal-button" variant="light" />
@@ -73,7 +73,7 @@ RevealButton::new("api-key")
 | `label(s)` | `impl Into<SharedString>` | `"Reveal"` | Small label shown above the value when revealed. |
 | `hidden_label(s)` | `impl Into<SharedString>` | `"Hidden"` | Small label shown above the value when hidden. |
 | `mode(m)` | `RevealButtonMode` | `Hold` | `Hold` requires a sustained press; `Toggle` switches on each click. |
-| `variant(v)` | `RevealButtonVariant` | `Dark` | Graded surface style: `Dark` or `Light`. |
+| `variant(v)` | `RevealButtonVariant::{Auto, Dark, Light}` | `Auto` | Graded surface style. `Auto` is dark on light pages and light on dark ones. |
 | `value_font(family)` | `impl Into<SharedString>` | - | Font family for the value, e.g. your monospace font. |
 | `on_reveal_change(f)` | `Fn(bool, &mut Window, &mut App)` | - | Fired whenever the revealed state changes. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
@@ -82,4 +82,3 @@ RevealButton::new("api-key")
 
 - In hold mode, letting go, leaving the button or losing focus hides it again.
 - Hold <kbd>Space</kbd> or <kbd>Enter</kbd> to reveal from the keyboard.
-- GPUI has no blur filter, so the value swap is a lift and fade without the blur.

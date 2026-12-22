@@ -13,7 +13,8 @@ use crate::icons::{Icon, paint_icon};
 use crate::interaction::{Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Timeline, Transition, keyframes};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scale_bounds, scaled_content,
+    PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scale_bounds, scaled_content,
 };
 
 /// Tailwind's `ease-out`.
@@ -45,6 +46,7 @@ pub struct DoubtButton {
     confirmations: Vec<SharedString>,
     success_label: SharedString,
     reset_after: Duration,
+    tone: Tone,
     disabled: bool,
     on_confirm: Option<ConfirmHandler>,
 }
@@ -60,6 +62,7 @@ impl DoubtButton {
                 .collect(),
             success_label: "Too late.".into(),
             reset_after: ms(1600),
+            tone: Tone::Auto,
             disabled: false,
             on_confirm: None,
         }
@@ -91,6 +94,12 @@ impl DoubtButton {
     /// How long to stay in the success state. `Duration::ZERO` stays. Defaults to 1.6s.
     pub fn reset_after(mut self, reset_after: Duration) -> Self {
         self.reset_after = reset_after;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -175,6 +184,9 @@ impl RenderOnce for DoubtButton {
                 }
             });
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let steps = self.confirmations.len();
         let (frame, shown, enter, leaving, shake, progress, success, focus, focus_visible) = {
@@ -246,7 +258,7 @@ impl RenderOnce for DoubtButton {
             )
         });
 
-        let text = filtered_text(frame.brightness);
+        let text = frame.text();
         let enter_p = Easing::EASE_OUT.apply(enter);
         let shown_text = text_for(shown);
         let leaving = leaving.map(|(gone, t)| (text_for(gone), Easing::EASE_OUT.apply(t)));
@@ -314,7 +326,6 @@ impl RenderOnce for DoubtButton {
             .px(px(16.0))
             .items_center()
             .justify_center()
-            .overflow_hidden()
             .font_weight(FontWeight::MEDIUM)
             .text_color(text)
             .when(self.disabled, |el| el.opacity(0.5).cursor_not_allowed())
@@ -323,13 +334,7 @@ impl RenderOnce for DoubtButton {
                     |_, _, _| {},
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                         if steps > 0 && progress > 0.001 {
@@ -487,10 +492,4 @@ fn clip_convex(subject: &[(f32, f32)], clip: &[(f32, f32)]) -> Vec<(f32, f32)> {
         }
     }
     output
-}
-
-/// `text-neutral-50` under the button's CSS `filter: brightness()`, which dims
-/// the label too while pressed.
-fn filtered_text(brightness: f32) -> gpui::Hsla {
-    crate::surface::brighten(gpui::rgb(0xfafafa), brightness)
 }

@@ -92,13 +92,12 @@ CommandButton::new("new-file")
 | `prevent_default(bool)` | `bool` | `true` | Stops the keystroke from reaching your app's own key bindings, and in the browser the page's default handling, like the save dialog on ⌘S. |
 | `show_shortcut(bool)` | `bool` | `true` | Show the shortcut as keycaps inside the button. |
 | `label(s)` | `impl Into<SharedString>` | `"Save"` | The button label. |
-| `apple(bool)` | `bool` | macOS builds | Show ⌘ ⌥ ⇧ symbols and sink the `mod` cap for ⌘. |
+| `apple(bool)` | `bool` | macOS builds | Show ⌘ ⌥ ⇧ symbols and sink the `mod` cap for ⌘. A Mac can't be detected in the browser, so set it there. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Disables the button and its shortcut. |
 
 ## Good to know
 
 - `mod` means ⌘ on Mac and Ctrl everywhere else; either one triggers it.
-- The shortcut works anywhere in the window (it uses GPUI's keystroke interceptors), not just when the button has focus.
-- Holding the shortcut fires `on_command` once, not on repeat. GPUI doesn't report key repeats to interceptors, so a matching keystroke within 600ms of the last one, with the same modifiers still held, counts as a repeat.
-- Each modifier cap sinks as you hold it. GPUI has no window-wide modifier event, so the button samples the held modifiers every 30ms.
-- In the browser the build can't detect a Mac, so the caps read "Ctrl" unless you pass `apple(true)`.
+- The shortcut works anywhere in the window, not just when the button has focus.
+- Holding the shortcut fires `on_command` once, not on repeat.

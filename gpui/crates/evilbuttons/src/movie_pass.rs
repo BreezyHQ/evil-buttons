@@ -11,7 +11,7 @@ use std::{cell::Cell, rc::Rc};
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Instant};
-use crate::surface::{PressFrame, PressMotion, brighten, ms, paint_focus_ring, rgb_a};
+use crate::surface::{PressFrame, PressMotion, Tone, ms, page_background, paint_focus_ring, rgb_a};
 
 /// How the ticket tears on click.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -40,6 +40,7 @@ pub struct MoviePassButton {
     variant: MoviePassVariant,
     reset_delay: Option<Duration>,
     stub_font: Option<SharedString>,
+    tone: Tone,
     disabled: bool,
     on_tear: Option<TearHandler>,
     on_click: Option<ClickHandler>,
@@ -54,6 +55,7 @@ impl MoviePassButton {
             variant: MoviePassVariant::Tilt,
             reset_delay: Some(ms(1800)),
             stub_font: None,
+            tone: Tone::Auto,
             disabled: false,
             on_tear: None,
             on_click: None,
@@ -82,6 +84,12 @@ impl MoviePassButton {
     /// Font family for the stub, e.g. your monospace font. Inherits by default.
     pub fn stub_font(mut self, family: impl Into<SharedString>) -> Self {
         self.stub_font = Some(family.into());
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -235,6 +243,9 @@ impl RenderOnce for MoviePassButton {
         );
         let main_cell: Rc<Cell<Option<Bounds<Pixels>>>> = Rc::new(Cell::new(None));
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let (frame, tear, variant, focus, focus_visible) = state.update(cx, |s, _| {
             let tear = s.tear.advance(now);
@@ -302,13 +313,7 @@ impl RenderOnce for MoviePassButton {
                             return;
                         };
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                px(0.0),
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, px(0.0), rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         let ticket = Ticket {
                             bounds,
@@ -559,32 +564,15 @@ impl Ticket {
         cx: &mut App,
     ) {
         let halves = self.placements();
-        let s = self.frame.settle;
-        let lerp = |a: f32, b: f32| a + (b - a) * s;
+        // The hairline ring: two `drop-shadow(0 0 0.5px rgb(0 0 0/.9))`, which follow the
+        // notched outline (σ tuned to match Chrome's rendering of such a small blur).
+        // The light ticket has none.
+        if !self.frame.light {
+            soft_shadow(&halves, 0.3, 0.9, window);
+            soft_shadow(&halves, 0.3, 0.9, window);
+        }
 
-        // `filter: drop-shadow(...)` follows the notched outline, so each layer
-        // is painted as grown copies of both halves, under both halves.
-        // `drop-shadow()`'s blur length is the Gaussian's standard deviation.
-        // 0 4px 5px rgb(0 0 0/.25) → 0 1px 1.5px rgb(0 0 0/.2)
-        soft_shadow(
-            &halves,
-            lerp(4.0, 1.0),
-            lerp(5.0, 1.5),
-            lerp(0.25, 0.2),
-            window,
-        );
-        // 0 1px 1px rgb(0 0 0/.25) → 0 0 1px rgb(0 0 0/.2)
-        soft_shadow(&halves, lerp(1.0, 0.0), 1.0, lerp(0.25, 0.2), window);
-        // Hairline ring: two `0 0 0.5px rgb(0 0 0/.9)` drop-shadows (σ tuned to
-        // match Chrome's rendering of such a small blur).
-        soft_shadow(&halves, 0.0, 0.3, 0.9, window);
-        soft_shadow(&halves, 0.0, 0.3, 0.9, window);
-
-        let b = self.frame.brightness;
-        let (top, bottom) = (
-            brighten(gpui::rgb(0x353535), b),
-            brighten(gpui::rgb(0x272727), b),
-        );
+        let (top, bottom) = self.frame.face();
         for (index, (place, w, h)) in halves.into_iter().enumerate() {
             let angle = place.sin.atan2(place.cos).to_degrees();
             let outline: Vec<Point<Pixels>> = notched_outline(w, h, NOTCH, 0.0)
@@ -600,18 +588,6 @@ impl Ticket {
                 ),
                 window,
             );
-            // inset 0 1px 0 rgb(255 255 255/.14), cut by the notches.
-            let highlight: Vec<Point<Pixels>> = [
-                (NOTCH, 0.0),
-                (w - NOTCH, 0.0),
-                (w - NOTCH, 1.0),
-                (NOTCH, 1.0),
-            ]
-            .into_iter()
-            .map(|p| place.point(p))
-            .collect();
-            fill_polygon(&highlight, rgb_a(0xffffff, 0.14), window);
-
             if index == 1 {
                 // Perforation: a 1px dashed line (2.5px on / 2.5px off), inset-y-2.
                 let mut y = 8.0;
@@ -621,7 +597,7 @@ impl Ticket {
                         .into_iter()
                         .map(|p| place.point(p))
                         .collect();
-                    fill_polygon(&dash, rgb_a(0xfafafa, 0.7 * 0.4), window);
+                    fill_polygon(&dash, rgb_a(self.frame.ink(), 0.7 * 0.4), window);
                     y += 5.0;
                 }
             }
@@ -629,7 +605,7 @@ impl Ticket {
 
         // Glyphs follow their half's rotation along the baseline (each glyph stays upright).
         let base = window.text_style();
-        let text_color = surface_text_color(b);
+        let text_color = self.frame.text();
         let [(main, _, h), (stub_place, stub_w, _)] = halves;
         let mut sans = base.font();
         sans.weight = FontWeight::MEDIUM;
@@ -651,7 +627,7 @@ impl Ticket {
             window,
             cx,
         );
-        // `text-neutral-50/70`.
+        // The stub is set at 70%.
         let stub_color = text_color.opacity(0.7);
         match stub {
             Some(text) => paint_line(
@@ -703,11 +679,6 @@ impl Ticket {
     }
 }
 
-/// `text-neutral-50` under the halves' `brightness()` filter.
-fn surface_text_color(brightness: f32) -> Hsla {
-    brighten(gpui::rgb(0xfafafa), brightness)
-}
-
 /// Standard normal CDF (Abramowitz–Stegun erf approximation).
 fn normal_cdf(x: f32) -> f32 {
     let z = x.abs() / std::f32::consts::SQRT_2;
@@ -721,13 +692,7 @@ fn normal_cdf(x: f32) -> f32 {
 
 /// Paints grown copies of both halves so they read as one blurred
 /// drop shadow of the whole ticket outline.
-fn soft_shadow(
-    halves: &[(Placement, f32, f32); 2],
-    dy: f32,
-    sigma: f32,
-    alpha: f32,
-    window: &mut Window,
-) {
+fn soft_shadow(halves: &[(Placement, f32, f32); 2], sigma: f32, alpha: f32, window: &mut Window) {
     // Layers grown from +2.5σ down to −2.5σ; each pixel's darkness follows the
     // Gaussian edge profile A·Φ(−s/σ) at its distance s outside the outline.
     // About one layer per 1.7px of spread keeps the steps invisible.
@@ -742,7 +707,7 @@ fn soft_shadow(
         for (place, w, h) in halves.iter() {
             let points: Vec<Point<Pixels>> = notched_outline(*w, *h, NOTCH, grow * sigma)
                 .into_iter()
-                .map(|(x, y)| place.point((x, y + dy)))
+                .map(|p| place.point(p))
                 .collect();
             fill_polygon(&points, rgb_a(0x000000, layer), window);
         }

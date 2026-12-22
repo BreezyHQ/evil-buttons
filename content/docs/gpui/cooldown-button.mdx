@@ -54,6 +54,7 @@ CooldownButton::new("refresh")
 | `taunts(list)` | `IntoIterator<Item = impl Into<SharedString>>` | _5 defaults_ | Pool of messages; one is picked at random per cooldown. |
 | `show_countdown(bool)` | `bool` | `true` | Append the remaining whole seconds to the taunt while locked. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fires immediately on a valid click, before the cooldown begins. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know

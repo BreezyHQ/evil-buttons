@@ -7,17 +7,16 @@
 //! the projected spot but stays flat.
 
 use gpui::{
-    App, Bounds, BoxShadow, ClickEvent, Context, Corners, DispatchPhase, ElementId, FocusHandle,
-    FontWeight, Hsla, InteractiveElement, IntoElement, MouseExitEvent, MouseMoveEvent,
-    ParentElement, PathBuilder, Pixels, Point, RenderOnce, SharedString,
-    StatefulInteractiveElement, Styled, Window, WindowAppearance, canvas, div, point,
-    prelude::FluentBuilder, px,
+    App, Bounds, ClickEvent, Context, DispatchPhase, ElementId, FocusHandle, FontWeight, Hsla,
+    InteractiveElement, IntoElement, MouseExitEvent, MouseMoveEvent, ParentElement, PathBuilder,
+    Pixels, Point, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, canvas,
+    div, point, prelude::FluentBuilder, px,
 };
 use std::{cell::Cell, rc::Rc};
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::Instant;
-use crate::surface::{paint_focus_ring, rgb_a};
+use crate::surface::{page_is_dark, paint_focus_ring, rgb_a};
 
 /// Largest label drift at `parallax = 1`, kept inside the button's padding.
 const MAX_LABEL_SHIFT: (f32, f32) = (12.0, 5.0);
@@ -95,7 +94,7 @@ impl StickyButton {
     }
 
     /// Face colour (your theme's background). Defaults to shadcn's `--background`
-    /// for the window's light or dark appearance.
+    /// for a light or dark page.
     pub fn background(mut self, color: impl Into<Hsla>) -> Self {
         self.background = Some(color.into());
         self
@@ -321,18 +320,15 @@ impl Pose {
 
 impl RenderOnce for StickyButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let dark_window = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        let dark_page = page_is_dark(window, cx);
         let background = self
             .background
-            .unwrap_or_else(|| rgb_a(if dark_window { 0x0a0a0a } else { 0xffffff }, 1.0));
+            .unwrap_or_else(|| rgb_a(if dark_page { 0x0a0a0a } else { 0xffffff }, 1.0));
         let foreground = self
             .foreground
-            .unwrap_or_else(|| rgb_a(if dark_window { 0xfafafa } else { 0x0a0a0a }, 1.0));
+            .unwrap_or_else(|| rgb_a(if dark_page { 0xfafafa } else { 0x0a0a0a }, 1.0));
         let border = self.border_color.unwrap_or_else(|| {
-            if dark_window {
+            if dark_page {
                 rgb_a(0xffffff, 0.1)
             } else {
                 rgb_a(0xe5e5e5, 1.0)
@@ -538,17 +534,6 @@ struct Body {
     focus_visible: bool,
 }
 
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        // CSS blur radius is 2σ; GPUI takes σ.
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset,
-    }
-}
-
 fn paint_body(rest: Bounds<Pixels>, pose: Pose, body: Body, window: &mut Window) {
     let (w, h) = (rest.size.width.as_f32(), rest.size.height.as_f32());
     let center = rest.center();
@@ -564,7 +549,7 @@ fn paint_body(rest: Bounds<Pixels>, pose: Pose, body: Body, window: &mut Window)
         poly.iter().map(|&(x, y)| point(px(x), px(y))).collect()
     };
 
-    // Shadows and focus ring follow the projected box (the tilt is at most a few degrees).
+    // The focus ring follows the projected box (the tilt is at most a few degrees).
     let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, f32::MIN, f32::MIN);
     for &(x, y) in &outline {
         x0 = x0.min(x);
@@ -574,27 +559,9 @@ fn paint_body(rest: Bounds<Pixels>, pose: Pose, body: Body, window: &mut Window)
     }
     let bbox = Bounds::from_corners(point(px(x0), px(y0)), point(px(x1), px(y1)));
     let radius = px(RADIUS * pose.scale);
-    let radii = Corners::all(radius);
-    let black = |a: f32| rgb_a(0x000000, a);
     if body.focus_visible {
         let ring = rgb_a(if body.dark { 0x737373 } else { 0xa1a1a1 }, 1.0);
         paint_focus_ring(bbox, radius, ring, body.background, window);
-    }
-    if body.dark {
-        window.paint_drop_shadows(
-            bbox,
-            radii,
-            &[shadow(0.0, 1.0, 2.0, 0.0, black(0.4), false)],
-        );
-    } else {
-        window.paint_drop_shadows(
-            bbox,
-            radii,
-            &[
-                shadow(0.0, 2.0, 6.0, -3.0, black(0.07), false),
-                shadow(0.0, 1.0, 2.0, 0.0, black(0.05), false),
-            ],
-        );
     }
 
     let mut fill = PathBuilder::fill();
@@ -631,13 +598,6 @@ fn paint_body(rest: Bounds<Pixels>, pose: Pose, body: Body, window: &mut Window)
             }
         }
     }
-
-    let inset = if body.dark {
-        shadow(0.0, 1.0, 0.0, 0.0, rgb_a(0xffffff, 0.05), true)
-    } else {
-        shadow(0.0, -1.0, 0.0, 0.0, black(0.03), true)
-    };
-    window.paint_inset_shadows(bbox, radii, &[inset]);
 
     // 1px dashed border, inset half a pixel so it sits inside the edge like CSS.
     let border_line: Vec<(f32, f32)> = rounded_rect(w - 1.0, h - 1.0, RADIUS - 0.5, 6)

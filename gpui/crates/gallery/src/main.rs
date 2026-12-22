@@ -106,6 +106,8 @@ fn run(
 ) {
     app.run(move |cx: &mut App| {
         load_fonts(cx);
+        // The page follows `?theme=` (or `--theme`), not the system.
+        cx.set_global(theme.page());
         cx.bind_keys([
             KeyBinding::new("tab", FocusNext, None),
             KeyBinding::new("shift-tab", FocusPrev, None),

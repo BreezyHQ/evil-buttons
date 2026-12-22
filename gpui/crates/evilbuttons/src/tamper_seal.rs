@@ -25,7 +25,7 @@ use std::{cell::Cell, rc::Rc};
 
 use crate::interaction::{ClickHandler, is_activation_key};
 use crate::motion::{Duration, Easing, Instant, Spring, SpringConfig, Transition};
-use crate::surface::{ms, paint_focus_ring, rgb_a};
+use crate::surface::{ms, page_background, paint_focus_ring, rgb_a};
 
 type BreakHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 
@@ -2565,12 +2565,8 @@ fn paint_seal(button: Bounds<Pixels>, p: &SealPaint, window: &mut Window) {
     let clip = clip.as_ref();
     let stuck_ok = stuck.len() >= 3;
 
-    // Front face: what is still stuck down, sitting on the button with a contact shadow.
+    // Front face: what is still stuck down.
     if stuck_ok {
-        for (dy, a) in [(0.5, 0.45), (1.0, 0.16), (1.7, 0.08)] {
-            let shifted: Vec<V2> = stuck.iter().map(|&q| map((q.0, q.1 + dy))).collect();
-            fill_poly(window, &shifted, black(a));
-        }
         // Satin pearl-silver, lit from above.
         fill_poly(
             window,
@@ -3223,44 +3219,22 @@ struct SurfacePaint {
     press: f32,
     tilt: f32,
     focus_visible: bool,
+    page: Hsla,
 }
 
-/// The graded black button: a hairline border brightest along the top edge, a
-/// soft light from above, and a layered lift that deepens on hover.
+/// The graded black button: a hairline border brightest along the top edge and
+/// a soft light from above.
 fn paint_surface(bounds: Bounds<Pixels>, s: &SurfacePaint, window: &mut Window) {
     let b = squash_bounds(bounds, s.squash);
     let r = RADIUS * s.squash.0.min(s.squash.1);
     let radii = Corners::all(px(r));
     if s.focus_visible {
-        paint_focus_ring(b, px(r), rgb_a(0xa1a1a1, 1.0), rgb_a(0x0a0a0a, 1.0), window);
+        paint_focus_ring(b, px(r), rgb_a(0xa1a1a1, 1.0), s.page, window);
     }
     let hv = s.hover * (1.0 - s.press);
     let pr = s.press;
     let pick = |rest: f32, hover: f32, active: f32| lerp(lerp(rest, hover, hv), active, pr);
-    window.paint_drop_shadows(
-        b,
-        radii,
-        &[
-            shadow(0.0, 0.0, 0.0, 1.0, black(0.85), false),
-            shadow(0.0, pick(1.0, 1.0, 0.0), 1.0, 0.0, black(0.3), false),
-            shadow(
-                0.0,
-                pick(2.0, 3.0, 0.0),
-                pick(4.0, 6.0, 0.0),
-                pick(-1.0, -1.0, 0.0),
-                black(pick(0.25, 0.3, 0.0)),
-                false,
-            ),
-            shadow(
-                0.0,
-                pick(8.0, 12.0, 0.0),
-                pick(16.0, 22.0, 0.0),
-                pick(-6.0, -8.0, 0.0),
-                black(pick(0.35, 0.5, 0.0)),
-                false,
-            ),
-        ],
-    );
+    window.paint_drop_shadows(b, radii, &[shadow(0.0, 0.0, 0.0, 1.0, black(0.85), false)]);
     let body = || {
         linear_gradient(
             180.0,
@@ -3332,14 +3306,6 @@ fn paint_surface(bounds: Bounds<Pixels>, s: &SurfacePaint, window: &mut Window) 
             Default::default(),
         ));
     }
-    window.paint_inset_shadows(
-        b,
-        radii,
-        &[
-            shadow(0.0, 1.0, 0.0, 0.0, white(pick(0.1, 0.14, 0.05)), true),
-            shadow(0.0, 1.0, 3.0, 0.0, black(0.35 * pr), true),
-        ],
-    );
 }
 
 #[derive(Clone)]
@@ -3405,7 +3371,7 @@ fn paint_content(bounds: Bounds<Pixels>, c: &ContentPaint, window: &mut Window) 
         window.paint_path(path, c.icon_color);
     }
 
-    // The label, transformed about its left edge, with a dark letterpress shadow.
+    // The label, transformed about its left edge.
     let left = x0 + ICON + GAP;
     let [ltx, lty, lsx, lscale] = c.label_anim;
     let label_map = |p: V2| {
@@ -3414,17 +3380,6 @@ fn paint_content(bounds: Bounds<Pixels>, c: &ContentPaint, window: &mut Window) 
             cy + lty + (p.1 - cy) * lscale,
         ))
     };
-    let shadow_map = |p: V2| label_map((p.0, p.1 + 1.0));
-    paint_line(
-        window,
-        &line,
-        LABEL_SIZE,
-        0.0,
-        (left, cy),
-        black(0.45),
-        &shadow_map,
-        lscale * zoom,
-    );
     paint_line(
         window,
         &line,
@@ -3567,6 +3522,7 @@ impl RenderOnce for TamperSealButton {
             press: frame.press_live,
             tilt: frame.tilt,
             focus_visible,
+            page: page_background(window, cx),
         };
         let content = ContentPaint {
             label: self.label.clone(),

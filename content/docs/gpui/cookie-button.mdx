@@ -1,0 +1,67 @@
+---
+title: CookieButton
+description: "A cookie consent button that eats the cookie in three bites. Something behind it starts watching you."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="cookie-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::CookieButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            CookieButton::new("cookies").on_accept(|_, _| println!("accepted")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <GpuiPreview demo="cookie-button" variant="custom-labels" />
+</PreviewCard>
+
+```rust
+CookieButton::new("cookies")
+    .label("Eat the cookie")
+    .accepted_label("Yum")
+    .reset_after(Duration::from_millis(3000))
+```
+
+## Props
+
+`CookieButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Accept cookies"` | Button label. |
+| `accepted_label(s)` | `impl Into<SharedString>` | `"We see you now"` | Label once the cookie is gone. |
+| `reset_after(d)` | `Duration` | - | Time before a fresh cookie appears. Leave it out to stay accepted. |
+| `on_accept(f)` | `Fn(&mut Window, &mut App)` | - | Fired on click, at the first bite. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before `on_accept`. Call `window.prevent_default()` to stop the bites. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- It only looks like consent. Store the choice yourself in `on_accept`, and offer a way to decline.

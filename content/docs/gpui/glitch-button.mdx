@@ -111,9 +111,9 @@ GlitchButton::new("smooth", "SMOOTH").scanlines(false).radius(9999.0)
 | `radius(px)` | `f32` | `10.0` | Corner radius; a large value makes a pill. |
 | `font_family(name)` | `impl Into<SharedString>` | inherited | Label font, e.g. your monospace font. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click, and on Space/Enter while focused. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
-- Stays a dark screen in both themes.
-- The channels are drawn as plain colored copies of the label rather than `mix-blend-mode: screen`; on the dark surface they look the same.
+- Dark on light pages, light on dark ones, so it always stands out.

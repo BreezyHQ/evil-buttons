@@ -13,7 +13,8 @@ use crate::icons::{Icon, paint_icon};
 use crate::interaction::{Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Spring, SpringConfig, Transition};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scaled_content, surface_text,
+    PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scaled_content,
 };
 
 const SWAP: SpringConfig = SpringConfig::new(420.0, 30.0);
@@ -35,6 +36,7 @@ pub struct CopyButton {
     show_value: bool,
     value_font: Option<SharedString>,
     chip_colors: (Hsla, Hsla),
+    tone: Tone,
     disabled: bool,
     on_copy: Option<CopyHandler>,
 }
@@ -50,6 +52,7 @@ impl CopyButton {
             show_value: true,
             value_font: None,
             chip_colors: (rgb_a(0xfafafa, 1.0), rgb_a(0x0a0a0a, 1.0)),
+            tone: Tone::Auto,
             disabled: false,
             on_copy: None,
         }
@@ -86,6 +89,12 @@ impl CopyButton {
     /// Chip background and text colours. Defaults to near-white on near-black.
     pub fn chip_colors(mut self, background: impl Into<Hsla>, text: impl Into<Hsla>) -> Self {
         self.chip_colors = (background.into(), text.into());
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -164,6 +173,9 @@ impl RenderOnce for CopyButton {
                 }
             });
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let (
             frame,
@@ -208,7 +220,7 @@ impl RenderOnce for CopyButton {
         }
 
         let radius = px(10.0);
-        let text = surface_text(frame.brightness);
+        let text = frame.text();
         let (chip_bg, chip_fg) = self.chip_colors;
         let value = self.value.clone();
 
@@ -288,13 +300,7 @@ impl RenderOnce for CopyButton {
                     |_, _, _| {},
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                     },

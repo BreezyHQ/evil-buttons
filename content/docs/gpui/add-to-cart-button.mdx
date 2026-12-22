@@ -1,0 +1,66 @@
+---
+title: AddToCartButton
+description: "An add to cart button with a real trip to the shop: a cart rolls in on one bad wheel, catches the box, and leaves on two."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="add-to-cart-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::AddToCartButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            AddToCartButton::new("add").on_add(|_, _| println!("added")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <GpuiPreview demo="add-to-cart-button" variant="custom-labels" />
+</PreviewCard>
+
+```rust
+AddToCartButton::new("buy")
+    .label("Buy the thing")
+    .added_label("No refunds")
+```
+
+## Props
+
+`AddToCartButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Add to cart"` | Button label. |
+| `added_label(s)` | `impl Into<SharedString>` | `"Added"` | Label shown once the cart has left. |
+| `reset_after(d)` | `Duration` | `1600ms` | Time before the button is ready again. |
+| `on_add(f)` | `Fn(&mut Window, &mut App)` | - | Fired on click, before the cart rolls in. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before `on_add`. Call `window.prevent_default()` to stop the trip. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Clicks during the trip are ignored, so nothing is added twice by accident.

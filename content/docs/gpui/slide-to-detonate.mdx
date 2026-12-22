@@ -37,7 +37,7 @@ impl Render for ButtonDemo {
 
 ### Light
 
-`.variant(SlideToDetonateVariant::Light)` swaps the dark groove for a light one with a white handle.
+The groove follows the page by default: dark on light pages, light on dark ones. `SlideToDetonateVariant::Light` or `Dark` keeps one everywhere.
 
 <PreviewCard>
   <GpuiPreview demo="slide-to-detonate" variant="light" />
@@ -97,14 +97,12 @@ SlideToDetonate::new("launch").smoothness(0.9)
 | `threshold(t)` | `f32` | `0.9` | Fraction of the track (0-1) the handle must cross to arm the action. |
 | `resistance(r)` | `f32` | `0.35` | How hard the fuse pushes back (0-1). `0` tracks the pointer one to one; higher values make the handle lag further behind toward the end. |
 | `smoothness(s)` | `f32` | `0.4` | How softly the handle follows the pointer (0-1). `0` locks it to the pointer; higher values glide behind on a looser spring. |
-| `variant(v)` | `SlideToDetonateVariant` | `Dark` | Surface style: a recessed dark groove (`Dark`) or a light one (`Light`). |
+| `variant(v)` | `SlideToDetonateVariant::{Auto, Dark, Light}` | `Auto` | Surface style. `Auto` is a dark groove on light pages and a light one on dark pages. |
 | `reset_after(d)` | `Duration` | `1600ms` | How long to stay in the success state before resetting. `Duration::ZERO` stays. |
 | `disabled(bool)` | `bool` | `false` | Locks the handle and dims the track. |
 
 ## Good to know
 
-- A heavy `resistance` slows the handle but never blocks it.
-- `smoothness(0.0)` makes the handle track the pointer exactly.
-- Once grabbed, the handle follows the pointer anywhere in the window, like pointer capture.
-- With the handle focused, the arrow keys step it by 10%, <kbd>Home</kbd> and <kbd>End</kbd> jump; reaching the threshold detonates. Moving focus away snaps it back.
-- The label's shimmer is applied per letter rather than as a continuous gradient, since GPUI can't clip a gradient to text.
+- Once grabbed, the handle follows the pointer anywhere in the window.
+- Arrow keys step the handle by 10%; <kbd>Home</kbd> and <kbd>End</kbd> jump.
+- Reaching the threshold by keyboard detonates; moving focus away snaps it back.

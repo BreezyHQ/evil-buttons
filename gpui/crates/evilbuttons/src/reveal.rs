@@ -2,7 +2,7 @@
 //! swapping the value with a quick lift and lighting the rim emerald.
 
 use gpui::{
-    App, Bounds, BoxShadow, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
+    App, Bounds, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, KeyDownEvent, KeyUpEvent, MouseButton, ParentElement,
     PathBuilder, PathStyle, Pixels, Point, RenderOnce, Rgba, SharedString,
     StatefulInteractiveElement, StrokeOptions, Styled, Subscription, Window, canvas, div,
@@ -13,7 +13,10 @@ use std::rc::Rc;
 
 use crate::interaction::is_activation_key;
 use crate::motion::{Easing, Instant, Timeline, Transition};
-use crate::surface::{brighten, ms, paint_focus_ring, rgb_a, scale_bounds, scaled_content};
+use crate::surface::{
+    brighten, ms, page_background, page_is_dark, paint_focus_ring, rgb_a, scale_bounds,
+    scaled_content, shadow,
+};
 
 type RevealHandler = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
@@ -30,7 +33,9 @@ pub enum RevealButtonMode {
 /// The graded surface style.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RevealButtonVariant {
+    /// Dark on a light page, light on a dark one.
     #[default]
+    Auto,
     Dark,
     Light,
 }
@@ -66,7 +71,7 @@ impl RevealButton {
             label: "Reveal".into(),
             hidden_label: "Hidden".into(),
             mode: RevealButtonMode::Hold,
-            variant: RevealButtonVariant::Dark,
+            variant: RevealButtonVariant::Auto,
             value_font: None,
             disabled: false,
             on_reveal_change: None,
@@ -103,7 +108,7 @@ impl RevealButton {
         self
     }
 
-    /// Dark (default) or light graded surface.
+    /// Follow the page (default), or keep a dark or light graded surface.
     pub fn variant(mut self, variant: RevealButtonVariant) -> Self {
         self.variant = variant;
         self
@@ -130,40 +135,56 @@ impl RevealButton {
     }
 }
 
-/// Colours for one surface variant.
+/// Colours for one surface variant. Pairs are hidden, then revealed.
+#[derive(Clone, Copy)]
 struct Palette {
     top: u32,
     bottom: u32,
+    hairline: [Hsla; 2],
+    /// The emerald inner ring, once revealed.
+    glow: Hsla,
     label: u32,
     value: u32,
     chip_bg: Hsla,
-    chip_text: u32,
-    chip_text_revealed: u32,
-    focus_offset: u32,
+    chip_text: [u32; 2],
+    chip_rim: [Hsla; 2],
 }
 
 impl RevealButtonVariant {
-    fn palette(self) -> Palette {
+    fn palette(self, dark_page: bool) -> Palette {
         match self {
-            Self::Dark => Palette {
+            Self::Auto if dark_page => Palette {
+                top: 0xffffff,
+                bottom: 0xe5e5e5,
+                hairline: [rgb_a(0xffffff, 0.9); 2],
+                glow: rgb_a(0x10b981, 0.45),
+                label: 0x737373,
+                value: 0x171717,
+                chip_bg: rgb_a(0x000000, 0.06),
+                chip_text: [0x737373, 0x059669],
+                chip_rim: [rgb_a(0x000000, 0.06), rgb_a(0x10b981, 0.35)],
+            },
+            Self::Auto | Self::Dark => Palette {
                 top: 0x353535,
                 bottom: 0x272727,
+                hairline: [rgb_a(0x000000, 0.9); 2],
+                glow: rgb_a(0x34d399, 0.35),
                 label: 0xa3a3a3,
                 value: 0xfafafa,
                 chip_bg: rgb_a(0x000000, 0.25),
-                chip_text: 0xa3a3a3,
-                chip_text_revealed: 0x34d399,
-                focus_offset: 0x0a0a0a,
+                chip_text: [0xa3a3a3, 0x34d399],
+                chip_rim: [rgb_a(0xffffff, 0.07), rgb_a(0x34d399, 0.3)],
             },
             Self::Light => Palette {
                 top: 0xffffff,
                 bottom: 0xf5f5f5,
+                hairline: [rgb_a(0x000000, 0.1), rgb_a(0x10b981, 0.45)],
+                glow: transparent_black(),
                 label: 0x737373,
                 value: 0x171717,
                 chip_bg: rgb_a(0xe5e5e5, 0.6),
-                chip_text: 0x737373,
-                chip_text_revealed: 0x059669,
-                focus_offset: 0xffffff,
+                chip_text: [0x737373, 0x059669],
+                chip_rim: [rgb_a(0x000000, 0.06), rgb_a(0x10b981, 0.35)],
             },
         }
     }
@@ -175,10 +196,12 @@ struct RevealState {
     pointer_down: bool,
     key_down: bool,
     hovered: bool,
+    /// On a dark page, hover and press darken the button instead of lighting it up.
+    dark_page: bool,
     focus_visible: bool,
     scale: Transition,
     brightness: Transition,
-    /// Rim and glow tint, 0 hidden → 1 revealed (300ms springy).
+    /// Rim tint, 0 hidden → 1 revealed (300ms springy).
     tint: Transition,
     /// Chip text colour, 0 hidden → 1 revealed (`transition-colors`, 150ms).
     chip: Transition,
@@ -211,13 +234,19 @@ impl RevealState {
     }
 
     fn rest_brightness(&self) -> f32 {
-        if self.hovered { 1.1 } else { 1.0 }
+        match (self.hovered, self.dark_page) {
+            (false, _) => 1.0,
+            (true, false) => 1.1,
+            (true, true) => 0.95,
+        }
     }
 
     fn press_visual(&mut self, pressed: bool) {
         if pressed {
             self.scale.animate_to(0.98, ms(100), Easing::EASE_OUT);
-            self.brightness.animate_to(0.95, ms(100), Easing::EASE_OUT);
+            let dimmed = if self.dark_page { 0.9 } else { 0.95 };
+            self.brightness
+                .animate_to(dimmed, ms(100), Easing::EASE_OUT);
         } else {
             self.scale.animate_to(1.0, ms(300), Easing::SPRINGY);
             self.brightness
@@ -278,6 +307,7 @@ impl RenderOnce for RevealButton {
                     pointer_down: false,
                     key_down: false,
                     hovered: false,
+                    dark_page: false,
                     focus_visible: false,
                     scale: Transition::new(1.0),
                     brightness: Transition::new(1.0),
@@ -291,7 +321,13 @@ impl RenderOnce for RevealButton {
                 }
             },
         );
+        let dark_page = page_is_dark(window, cx);
+        let page = page_background(window, cx);
         state.update(cx, |s, _| {
+            if s.dark_page != dark_page {
+                s.dark_page = dark_page;
+                s.brightness.snap(s.rest_brightness());
+            }
             s.mode = self.mode;
             s.on_reveal_change = self.on_reveal_change.clone();
         });
@@ -341,18 +377,16 @@ impl RenderOnce for RevealButton {
             self.hidden_label.clone()
         };
 
-        let variant = self.variant;
-        let palette = variant.palette();
+        let palette = self.variant.palette(dark_page);
         let chip_text = brighten(
             mix(
-                gpui::rgb(palette.chip_text).into(),
-                gpui::rgb(palette.chip_text_revealed).into(),
+                gpui::rgb(palette.chip_text[0]).into(),
+                gpui::rgb(palette.chip_text[1]).into(),
                 chip,
             ),
             brightness,
         );
         let radius = px(12.0);
-        let focus_offset = palette.focus_offset;
 
         let value_font = self.value_font.clone();
         let label_text = SharedString::from(label.to_uppercase());
@@ -398,7 +432,7 @@ impl RenderOnce for RevealButton {
                     canvas(
                         |_, _, _| {},
                         move |bounds, _, window, _| {
-                            paint_chip(bounds, variant, revealed, chip_text, brightness, window);
+                            paint_chip(bounds, &palette, revealed, chip_text, brightness, window);
                         },
                     )
                     .size(px(36.0 * s))
@@ -425,11 +459,11 @@ impl RenderOnce for RevealButton {
                                 surface,
                                 radius * scale,
                                 rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(focus_offset, 1.0),
+                                page,
                                 window,
                             );
                         }
-                        paint_surface(surface, radius * scale, variant, tint, brightness, window);
+                        paint_surface(surface, radius * scale, &palette, tint, brightness, window);
                     },
                 )
                 .absolute()
@@ -550,77 +584,29 @@ fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     .into()
 }
 
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        blur_radius: px(blur),
-        spread_radius: px(spread),
-        inset,
-    }
-}
-
-/// The graded surface; `tint` (0–1) swaps the neutral rim and glow for emerald.
+/// The graded surface; `tint` (0–1) turns the rim emerald.
 fn paint_surface(
     bounds: Bounds<Pixels>,
     radius: Pixels,
-    variant: RevealButtonVariant,
+    palette: &Palette,
     tint: f32,
     brightness: f32,
     window: &mut Window,
 ) {
     let radii = Corners::all(radius);
-    let palette = variant.palette();
-    let (drops, insets) = match variant {
-        RevealButtonVariant::Dark => (
-            [
-                shadow(
-                    0.0,
-                    4.0,
-                    12.0,
-                    -4.0,
-                    mix(rgb_a(0x000000, 0.4), rgb_a(0x10b981, 0.35), tint),
-                    false,
-                ),
-                shadow(0.0, 1.0, 2.0, 0.0, rgb_a(0x000000, 0.25), false),
-                shadow(0.0, 0.0, 0.0, 1.0, rgb_a(0x000000, 0.9), false),
-            ],
-            vec![
-                shadow(
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0,
-                    mix(rgb_a(0xffffff, 0.06), rgb_a(0x34d399, 0.35), tint),
-                    true,
-                ),
-                shadow(0.0, 1.0, 0.0, 0.0, rgb_a(0xffffff, 0.14), true),
-            ],
-        ),
-        RevealButtonVariant::Light => (
-            [
-                shadow(
-                    0.0,
-                    4.0,
-                    12.0,
-                    -4.0,
-                    mix(rgb_a(0x000000, 0.14), rgb_a(0x10b981, 0.3), tint),
-                    false,
-                ),
-                shadow(0.0, 1.0, 2.0, 0.0, rgb_a(0x000000, 0.06), false),
-                shadow(
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0,
-                    mix(rgb_a(0x000000, 0.1), rgb_a(0x10b981, 0.45), tint),
-                    false,
-                ),
-            ],
-            vec![shadow(0.0, 1.0, 0.0, 0.0, rgb_a(0xffffff, 0.9), true)],
-        ),
-    };
-    window.paint_drop_shadows(bounds, radii, &drops);
+    let [hidden, revealed] = palette.hairline;
+    window.paint_drop_shadows(
+        bounds,
+        radii,
+        &[shadow(
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            brighten(mix(hidden, revealed, tint), brightness),
+            false,
+        )],
+    );
     window.paint_quad(quad(
         bounds,
         radii,
@@ -633,28 +619,26 @@ fn paint_surface(
         transparent_black(),
         Default::default(),
     ));
-    window.paint_inset_shadows(bounds, radii, &insets);
+    window.paint_inset_shadows(
+        bounds,
+        radii,
+        &[shadow(0.0, 0.0, 0.0, 1.0, palette.glow.opacity(tint), true)],
+    );
 }
 
-/// The recessed eye chip: a sunken well with an inner shadow and a faint rim.
+/// The eye chip, with a faint rim.
 fn paint_chip(
     bounds: Bounds<Pixels>,
-    variant: RevealButtonVariant,
+    palette: &Palette,
     revealed: bool,
     icon: Hsla,
     brightness: f32,
     window: &mut Window,
 ) {
     let radii = Corners::all(bounds.size.width * 0.5);
-    let palette = variant.palette();
-    let (inset, rim) = match (variant, revealed) {
-        (RevealButtonVariant::Dark, false) => (rgb_a(0x000000, 0.45), rgb_a(0xffffff, 0.07)),
-        (RevealButtonVariant::Dark, true) => (rgb_a(0x000000, 0.45), rgb_a(0x34d399, 0.3)),
-        (RevealButtonVariant::Light, false) => (rgb_a(0x000000, 0.12), rgb_a(0x000000, 0.06)),
-        (RevealButtonVariant::Light, true) => (rgb_a(0x000000, 0.12), rgb_a(0x10b981, 0.35)),
-    };
+    let rim = palette.chip_rim[usize::from(revealed)];
     // `0 0 0 1px` rim: a ring outside the chip (a drop shadow would show
-    // through the translucent well, where CSS clips it away).
+    // through the translucent chip, where CSS clips it away).
     let ring = bounds.dilate(px(1.0));
     window.paint_quad(quad(
         ring,
@@ -667,13 +651,12 @@ fn paint_chip(
     window.paint_quad(quad(
         bounds,
         radii,
-        // The button's `filter: brightness()` lifts the well too.
+        // The button's `filter: brightness()` lifts the chip too.
         brighten(palette.chip_bg, brightness),
         px(0.0),
         transparent_black(),
         Default::default(),
     ));
-    window.paint_inset_shadows(bounds, radii, &[shadow(0.0, 1.0, 2.0, 0.0, inset, true)]);
     let icon_bounds = Bounds::centered_at(bounds.center(), gpui::size(px(16.0), px(16.0)));
     paint_eye(icon_bounds, revealed, icon, window);
 }

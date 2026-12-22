@@ -84,10 +84,11 @@ MorphStatusButton::new("deploy")
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Plain click handler; doesn't change the status. |
 | `status(s)` | `MorphStatusButtonStatus` | - | Controlled status (`Idle`, `Loading`, `Success`, `Error`); disables the async auto-transitions when set. |
 | `reset_after(d)` | `Duration` | `1800ms` | How long to stay in success/error before resetting. `Duration::ZERO` stays. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
 - Return a future from `on_click_async` and it shows loading, then success or error.
-- Clicks are ignored while loading, and the button stops reacting to hover and press.
+- Clicks are ignored while loading.
 - The widest label reserves the width, so swapping labels never reflows the layout.

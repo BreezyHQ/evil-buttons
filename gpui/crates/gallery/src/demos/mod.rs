@@ -1,16 +1,20 @@
 //! One file per button. Each exposes a `DEMO` describing its variants; the
 //! variant names are the `?variant=` values the docs site embeds.
 
+use evilbuttons::PageTheme;
 use gpui::{Hsla, Rgba, SharedString, rgb};
 use std::{cell::RefCell, collections::HashMap, time::Duration};
 
+mod add_to_cart_button;
 mod aqua_button;
 mod ash_burst_button;
 mod brutal_button;
 mod chrome_button;
+mod clap_button;
 mod click_power_up;
 mod command_button;
 mod confetti_button;
+mod cookie_button;
 mod cooldown_button;
 mod copy_button;
 mod demonic_button;
@@ -18,23 +22,30 @@ mod dither_button;
 mod doubt_button;
 mod evil_eye_button;
 mod frame_button;
+mod get_button;
 mod glitch_button;
+mod heart_button;
 mod highlight_button;
 mod hold_button;
+mod like_button;
 mod minecraft_button;
 mod minimal_button;
 mod morph_status_button;
 mod movie_pass;
 mod realistic_switch;
 mod reveal_button;
+mod send_button;
 mod shiny_button;
+mod skip_ad_button;
 mod slide_to_detonate;
 mod star_thief_button;
 mod sticky_button;
+mod subscribe_button;
 mod tamper_seal_button;
 mod three_d_button;
 mod thruster_button;
 mod troll_button;
+mod upvote_button;
 
 /// Sans and mono families bundled with the gallery (see `assets/fonts`).
 pub const SANS: &str = "Geist";
@@ -56,6 +67,13 @@ impl Theme {
     }
     pub fn is_dark(self) -> bool {
         self == Self::Dark
+    }
+    /// What the buttons are told about the page.
+    pub fn page(self) -> PageTheme {
+        match self {
+            Self::Dark => PageTheme::Dark,
+            Self::Light => PageTheme::Light,
+        }
     }
     /// The docs page background (`--background`).
     pub fn background(self) -> Hsla {
@@ -118,6 +136,16 @@ pub const ALL: &[Demo] = &[
     tamper_seal_button::DEMO,
     thruster_button::DEMO,
     troll_button::DEMO,
+    like_button::DEMO,
+    heart_button::DEMO,
+    subscribe_button::DEMO,
+    upvote_button::DEMO,
+    add_to_cart_button::DEMO,
+    get_button::DEMO,
+    skip_ad_button::DEMO,
+    send_button::DEMO,
+    cookie_button::DEMO,
+    clap_button::DEMO,
 ];
 
 pub fn find(slug: &str) -> Option<&'static Demo> {

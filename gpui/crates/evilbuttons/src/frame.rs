@@ -4,14 +4,16 @@
 use gpui::{
     App, Bounds, BoxShadow, ClickEvent, ContentMask, Context, Corners, Div, ElementId, FocusHandle,
     FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, PathBuilder, Pixels, Point,
-    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, WindowAppearance, canvas,
-    div, point, prelude::FluentBuilder, px, quad, size, transparent_black,
+    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, canvas, div, point,
+    prelude::FluentBuilder, px, quad, size, transparent_black,
 };
 use std::rc::Rc;
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Spring, SpringConfig, Timeline, Transition};
-use crate::surface::{PressMotion, ms, paint_graded_surface, rgb_a, scale_bounds, scaled_content};
+use crate::surface::{
+    PressMotion, ms, page_is_dark, paint_graded_surface, rgb_a, scale_bounds, scaled_content,
+};
 
 /// `{ type: "spring", stiffness: 380, damping: 24 }`.
 const SPRING: SpringConfig = SpringConfig::new(380.0, 24.0);
@@ -97,8 +99,9 @@ impl FrameButton {
         self
     }
 
-    /// Use the dark theme colours (markers, secondary and outline variants).
-    /// Defaults to the window's appearance.
+    /// Use the colours for a dark page: a light face on the default variant, and
+    /// dark theme colours for the markers and the other variants. Defaults to
+    /// the [`PageTheme`](crate::PageTheme) or the window's appearance.
     pub fn dark(mut self, dark: bool) -> Self {
         self.dark = Some(dark);
         self
@@ -132,7 +135,6 @@ struct Tokens {
     secondary_foreground: Hsla,
     border: Hsla,
     ring: Hsla,
-    dark: bool,
 }
 
 fn tokens(dark: bool) -> Tokens {
@@ -144,7 +146,6 @@ fn tokens(dark: bool) -> Tokens {
             secondary_foreground: rgb_a(0xfafafa, 1.0),
             border: rgb_a(0xffffff, 0.1),
             ring: rgb_a(0x737373, 1.0),
-            dark,
         }
     } else {
         Tokens {
@@ -154,13 +155,12 @@ fn tokens(dark: bool) -> Tokens {
             secondary_foreground: rgb_a(0x171717, 1.0),
             border: rgb_a(0xe5e5e5, 1.0),
             ring: rgb_a(0xa1a1a1, 1.0),
-            dark,
         }
     }
 }
 
 struct FrameState {
-    /// Scale, brightness and settled shadows of the default surface.
+    /// Scale, and brightness of the default surface.
     motion: PressMotion,
     /// CSS `:hover` / `:focus-visible` colour transitions (0–1).
     hover_colors: Transition,
@@ -285,10 +285,12 @@ impl RenderOnce for FrameButton {
                     offset: 6.0,
                 }
             });
+        let dark = self.dark.unwrap_or_else(|| page_is_dark(window, cx));
         let focused = state.read(cx).focus.is_focused(window);
         let now = Instant::now();
         let (hover_offset, offset) = (self.hover_offset, self.offset);
         let snapshot = state.update(cx, |s, _| {
+            s.motion.set_light(dark);
             s.hover_offset = hover_offset;
             s.offset = offset;
             if s.focused != focused {
@@ -324,19 +326,12 @@ impl RenderOnce for FrameButton {
             window.request_animation_frame();
         }
 
-        let dark = self.dark.unwrap_or(matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        ));
         let t = tokens(dark);
         let variant = self.variant;
         let h = snapshot.hover_colors;
         let frame = snapshot.frame;
         let text = match variant {
-            // `filter: brightness()` dims the label too while pressed.
-            FrameButtonVariant::Default => {
-                crate::surface::brighten(gpui::rgb(0xfafafa), frame.brightness)
-            }
+            FrameButtonVariant::Default => frame.text(),
             FrameButtonVariant::Secondary => mix(t.secondary_foreground, t.background, h),
             FrameButtonVariant::Outline => t.foreground,
         };
@@ -454,14 +449,14 @@ fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     .into()
 }
 
-fn shadow(y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
+fn shadow(blur: f32, spread: f32, color: Hsla) -> BoxShadow {
     BoxShadow {
         color,
-        offset: point(px(0.0), px(y)),
+        offset: point(px(0.0), px(0.0)),
         // GPUI's blur radius is the Gaussian sigma; CSS box-shadow blur is 2 sigma.
         blur_radius: px(blur / 2.0),
         spread_radius: px(spread),
-        inset,
+        inset: false,
     }
 }
 
@@ -474,7 +469,6 @@ fn paint_face(
     window: &mut Window,
 ) {
     let square = Corners::all(px(0.0));
-    let black = |a| rgb_a(0x000000, a);
     match variant {
         FrameButtonVariant::Default => {
             // Same graded surface as MinimalButton, with square corners.
@@ -483,21 +477,6 @@ fn paint_face(
             paint_graded_surface(b, unscaled, px(0.0), window);
         }
         FrameButtonVariant::Secondary | FrameButtonVariant::Outline => {
-            let (drop, inset) = if t.dark {
-                (
-                    vec![shadow(1.0, 2.0, 0.0, black(0.4), false)],
-                    shadow(1.0, 0.0, 0.0, rgb_a(0xffffff, 0.05), true),
-                )
-            } else {
-                (
-                    vec![
-                        shadow(2.0, 6.0, -3.0, black(0.07), false),
-                        shadow(1.0, 2.0, 0.0, black(0.05), false),
-                    ],
-                    shadow(-1.0, 0.0, 0.0, black(0.03), true),
-                )
-            };
-            paint_outer_shadows(b, &drop, window);
             let (fill, border) = if variant == FrameButtonVariant::Secondary {
                 (
                     mix(t.secondary, t.foreground, hover),
@@ -510,26 +489,7 @@ fn paint_face(
                 )
             };
             window.paint_quad(quad(b, square, fill, px(1.0), border, Default::default()));
-            window.paint_inset_shadows(b, square, &[inset]);
         }
-    }
-}
-
-/// Drop shadows clipped to outside the box, as CSS draws them: GPUI fills the
-/// blurred shape under the box too, which would tint a transparent face.
-fn paint_outer_shadows(b: Bounds<Pixels>, shadows: &[BoxShadow], window: &mut Window) {
-    let m = px(64.0);
-    let (l, t, r, btm) = (b.origin.x, b.origin.y, b.right(), b.bottom());
-    let strips = [
-        Bounds::from_corners(point(l - m, t - m), point(r + m, t)),
-        Bounds::from_corners(point(l - m, btm), point(r + m, btm + m)),
-        Bounds::from_corners(point(l - m, t), point(l, btm)),
-        Bounds::from_corners(point(r, t), point(r + m, btm)),
-    ];
-    for strip in strips {
-        window.with_content_mask(Some(ContentMask { bounds: strip }), |w| {
-            w.paint_drop_shadows(b, Corners::all(px(0.0)), shadows);
-        });
     }
 }
 
@@ -538,10 +498,7 @@ fn paint_ring(b: Bounds<Pixels>, ring: Hsla, offset: Hsla, window: &mut Window) 
     window.paint_drop_shadows(
         b,
         Corners::all(px(0.0)),
-        &[
-            shadow(0.0, 0.0, 6.0, ring, false),
-            shadow(0.0, 0.0, 4.0, offset, false),
-        ],
+        &[shadow(0.0, 6.0, ring), shadow(0.0, 4.0, offset)],
     );
 }
 
@@ -555,7 +512,7 @@ fn paint_glow(b: Bounds<Pixels>, opacity: f32, scale: f32, color: Hsla, window: 
         glow,
         Corners::all(px(0.0)),
         // `filter: blur(40px)` is a 40px sigma, i.e. an 80px box-shadow blur.
-        &[shadow(0.0, 80.0, 0.0, color.opacity(opacity), false)],
+        &[shadow(80.0, 0.0, color.opacity(opacity))],
     );
 }
 

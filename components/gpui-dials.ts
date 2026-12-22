@@ -127,7 +127,7 @@ export const gpuiDials: Record<string, GpuiDial> = {
       threshold: [0.9, 0.5, 1, 0.01],
       resistance: [0.35, 0, 1, 0.05],
       smoothness: [0.4, 0, 1, 0.05],
-      variant: { type: "select", options: ["dark", "light"], default: "dark" },
+      variant: { type: "select", options: ["auto", "dark", "light"], default: "auto" },
       resetAfter: [1600, 0, 5000],
     },
   },
@@ -188,7 +188,7 @@ export const gpuiDials: Record<string, GpuiDial> = {
       maskedValue: "•••• •••• ••••",
       secret: "sk_live_••••_9xQ4",
       revealMode: { type: "select", options: ["hold", "toggle"], default: "hold" },
-      variant: { type: "select", options: ["dark", "light"], default: "dark" },
+      variant: { type: "select", options: ["auto", "dark", "light"], default: "auto" },
     },
   },
   "doubt-button": {
@@ -287,5 +287,55 @@ export const gpuiDials: Record<string, GpuiDial> = {
       range: [140, 40, 300],
       resetAfter: [1500, 0, 5000],
     },
+  },
+  "like-button": {
+    name: "LikeButton",
+    id: "like-button",
+    config: { count: [4269, 0, 99999, 1] },
+  },
+  "heart-button": {
+    name: "HeartButton",
+    id: "heart-button",
+    config: { count: [999, 0, 99999, 1] },
+  },
+  "subscribe-button": {
+    name: "SubscribeButton",
+    id: "subscribe-button",
+    config: { label: "Subscribe", subscribedLabel: "Subscribed" },
+  },
+  "upvote-button": {
+    name: "UpvoteButton",
+    id: "upvote-button",
+    config: { score: [665, -999, 99999, 1] },
+  },
+  "add-to-cart-button": {
+    name: "AddToCartButton",
+    id: "add-to-cart-button",
+    config: { label: "Add to cart", addedLabel: "Added", resetAfter: [1600, 0, 5000] },
+  },
+  "get-button": {
+    name: "GetButton",
+    id: "get-button",
+    config: { label: "GET", openLabel: "OPEN", duration: [3200, 800, 8000], resetAfter: [2500, 500, 8000] },
+  },
+  "skip-ad-button": {
+    name: "SkipAdButton",
+    id: "skip-ad-button",
+    config: { seconds: [5, 1, 15, 1], ads: [2, 1, 6, 1], moreLabel: "One more ad", resetAfter: [2000, 500, 8000] },
+  },
+  "send-button": {
+    name: "SendButton",
+    id: "send-button",
+    config: { label: "Send", ghostedLabel: "Left on read", leaveOnRead: true, resetAfter: [2000, 500, 8000] },
+  },
+  "cookie-button": {
+    name: "CookieButton",
+    id: "cookie-button",
+    config: { label: "Accept cookies", acceptedLabel: "We see you now", resetAfter: [3000, 500, 8000] },
+  },
+  "clap-button": {
+    name: "ClapButton",
+    id: "clap-button",
+    config: { count: [1312, 0, 99999, 1], max: [20, 1, 50, 1], soreLabel: "Ow." },
   },
 };

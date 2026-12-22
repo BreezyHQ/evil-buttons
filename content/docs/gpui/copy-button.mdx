@@ -78,9 +78,10 @@ CopyButton::new("api-key", "sk_live_51Hx9example")
 | `value_font(family)` | `impl Into<SharedString>` | - | Font family for the chip, e.g. your monospace font. |
 | `chip_colors(bg, fg)` | `impl Into<Hsla>, impl Into<Hsla>` | `#fafafa, #0a0a0a` | Chip background and text colors. |
 | `on_copy(f)` | `Fn(&SharedString, &mut Window, &mut App)` | - | Fired with the copied text after writing it. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
-- Uses GPUI's clipboard, which maps to `navigator.clipboard` in the browser.
+- In the browser it uses `navigator.clipboard`, which needs a secure page (HTTPS or localhost).
 - Never changes width between states.

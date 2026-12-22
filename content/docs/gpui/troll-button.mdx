@@ -59,11 +59,11 @@ TrollButton::new("never")
 | `range(px)` | `f32` | `140` | Maximum distance in px it strays from its resting spot. |
 | `reset_after(d)` | `Duration` | `1500ms` | How long after a successful click before it starts fleeing again. `Duration::ZERO` keeps it caught. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Only fires once the button has given up. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
 - On touch, taps make it dodge instead.
 - Keyboard clicks always go through.
-- It watches the pointer across the whole window, but in the docs preview that window is the preview frame.
-- GPUI can't rotate text, so during the quick lean of a dodge only the button's surface tilts.
+- It watches the pointer across the whole window.

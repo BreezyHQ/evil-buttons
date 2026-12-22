@@ -124,6 +124,5 @@ DitherButton::new("hi-res", "Hi-Res")
 
 ## Good to know
 
-- The dither is painted as merged runs of quads every frame, with the same 4×4 Bayer thresholds and wave as the original canvas.
-- The original canvas resolves its transparent `background-color` to black, so "off" pixels are black in both themes; `dither_background` changes that.
-- GPUI has no theme-aware CSS colors, so pass your foreground and background with `colors` and `knockout`.
+- Colors don't follow the theme, so pass yours with `colors` and `knockout`.
+- "Off" pixels are black in both themes; `dither_background` changes that.

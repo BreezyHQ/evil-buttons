@@ -74,6 +74,7 @@ HoldButton::new("wipe")
 | `reset_after(d)` | `Duration` | `1400ms` | How long to stay in the success state before resetting. `Duration::ZERO` stays. |
 | `on_confirm(f)` | `Fn(&mut Window, &mut App)` | - | Fired once the fill reaches 100%. |
 | `on_abort(f)` | `Fn(f32, &mut Window, &mut App)` | - | Fired when released early, with the progress (0-1) reached. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know

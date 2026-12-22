@@ -13,8 +13,8 @@ use std::{cell::Cell, rc::Rc};
 use crate::interaction::is_activation_key;
 use crate::motion::{Duration, Instant};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scale_bounds, scaled_content,
-    surface_text,
+    PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scale_bounds, scaled_content,
 };
 
 type SummonHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -40,6 +40,7 @@ pub struct DemonicButton {
     id: ElementId,
     label: SharedString,
     hold_duration: Duration,
+    tone: Tone,
     disabled: bool,
     on_summon: Option<SummonHandler>,
 }
@@ -50,6 +51,7 @@ impl DemonicButton {
             id: id.into(),
             label: "Summon".into(),
             hold_duration: ms(2200),
+            tone: Tone::Auto,
             disabled: false,
             on_summon: None,
         }
@@ -64,6 +66,12 @@ impl DemonicButton {
     /// How long the hold takes to fully summon. Defaults to 2.2s.
     pub fn hold_duration(mut self, duration: Duration) -> Self {
         self.hold_duration = duration;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -380,6 +388,9 @@ impl RenderOnce for DemonicButton {
                 }
             });
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let hold = self.hold_duration;
         let disabled = self.disabled;
@@ -440,7 +451,7 @@ impl RenderOnce for DemonicButton {
 
         let radius = px(10.0);
         let label = self.label.clone();
-        let text = surface_text(frame.brightness);
+        let text = frame.text();
 
         let mut button = div()
             .id(self.id.clone())
@@ -462,13 +473,7 @@ impl RenderOnce for DemonicButton {
                     |_, _, _| {},
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                         // The ember glow is a child of the button, so it scales with it.

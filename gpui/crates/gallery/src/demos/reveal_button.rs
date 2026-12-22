@@ -18,7 +18,10 @@ fn render(variant: &str, _theme: Theme) -> Option<AnyElement> {
             .value_font(MONO)
     };
     Some(match variant {
-        "default" | "dark" => docs(RevealButton::new(id)).into_any_element(),
+        "default" => docs(RevealButton::new(id)).into_any_element(),
+        "dark" => docs(RevealButton::new(id))
+            .variant(RevealButtonVariant::Dark)
+            .into_any_element(),
         "toggle" => docs(RevealButton::new(id))
             .mode(RevealButtonMode::Toggle)
             .label("API Key")
@@ -36,9 +39,10 @@ fn render(variant: &str, _theme: Theme) -> Option<AnyElement> {
                 "toggle" => RevealButtonMode::Toggle,
                 _ => RevealButtonMode::Hold,
             })
-            .variant(match prop_str("variant", "dark").as_ref() {
+            .variant(match prop_str("variant", "auto").as_ref() {
+                "dark" => RevealButtonVariant::Dark,
                 "light" => RevealButtonVariant::Light,
-                _ => RevealButtonVariant::Dark,
+                _ => RevealButtonVariant::Auto,
             })
             .value_font(MONO)
             .into_any_element(),

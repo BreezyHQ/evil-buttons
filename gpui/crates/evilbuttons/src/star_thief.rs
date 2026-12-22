@@ -13,7 +13,9 @@ use std::{rc::Rc, sync::OnceLock};
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Spring, SpringConfig, Transition};
-use crate::surface::{PressMotion, ms, paint_focus_ring, rgb_a, scale_bounds, shadow};
+use crate::surface::{
+    PressMotion, ms, page_background, paint_focus_ring, rgb_a, scale_bounds, shadow,
+};
 use crate::tamper_seal::{clip_polygon, stroke_runs, svg_polylines};
 
 type StarredHandler = Rc<dyn Fn(bool, &mut Window, &mut App)>;
@@ -167,14 +169,9 @@ type Ink = (u32, f32);
 /// The face, graded from top through the middle to the bottom.
 const FACE: [u32; 3] = [0x2c2c2e, 0x18181a, 0x0d0d0e];
 const FACE_HAIRLINE: Ink = (0x000000, 0.9);
-const FACE_DROP: Ink = (0x000000, 0.4);
-const FACE_CONTACT: Ink = (0x000000, 0.25);
-const FACE_RIM: Ink = (0xffffff, 0.09);
-const FACE_TOP_LIGHT: Ink = (0xffffff, 0.12);
 const COUNTER_FACE: Ink = (0xffffff, 0.06);
 const COUNTER_RIM: Ink = (0xffffff, 0.05);
 const FOCUS_RING: Ink = (0xa1a1a1, 1.0);
-const FOCUS_GAP: Ink = (0x0a0a0a, 1.0);
 
 /// Light under the cursor: colour, then opacity at the centre and halfway out.
 const SHEEN: (u32, f32, f32) = (0xffffff, 0.13, 0.04);
@@ -257,7 +254,7 @@ fn star() -> &'static [V2] {
 
 /// `motion`'s named easings.
 const LINEAR: Easing = Easing::Linear;
-const EASE_IN: Easing = Easing::CubicBezier(0.42, 0.0, 1.0, 1.0);
+pub(crate) const EASE_IN: Easing = Easing::CubicBezier(0.42, 0.0, 1.0, 1.0);
 const EASE_OUT: Easing = Easing::EASE_OUT;
 const EASE_IN_OUT: Easing = Easing::EASE_IN_OUT;
 /// Tailwind's `ease-out`.
@@ -285,7 +282,7 @@ const ESCAPE_END: f32 = FREE_AT + 0.6;
 
 /// Keyframes over `duration` seconds from `start`, each `(offset, value, easing
 /// to the next frame)`. Holds the first and last values outside that window.
-fn frames(t: f32, start: f32, duration: f32, frames: &[(f32, f32, Easing)]) -> f32 {
+pub(crate) fn frames(t: f32, start: f32, duration: f32, frames: &[(f32, f32, Easing)]) -> f32 {
     let t = ((t - start) / duration).clamp(0.0, 1.0);
     for pair in frames.windows(2) {
         let (a, b) = (pair[0], pair[1]);
@@ -296,7 +293,7 @@ fn frames(t: f32, start: f32, duration: f32, frames: &[(f32, f32, Easing)]) -> f
     frames[frames.len() - 1].1
 }
 
-fn tween(t: f32, start: f32, duration: f32, from: f32, to: f32, easing: Easing) -> f32 {
+pub(crate) fn tween(t: f32, start: f32, duration: f32, from: f32, to: f32, easing: Easing) -> f32 {
     from + (to - from) * easing.apply((t - start) / duration)
 }
 
@@ -847,6 +844,7 @@ fn watch_pointer(
 
 impl RenderOnce for StarThiefButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let page = page_background(window, cx);
         let initial = self.starred.unwrap_or(self.default_starred);
         let state =
             window.use_keyed_state(self.id.clone(), cx, |_, cx: &mut Context<ThiefState>| {
@@ -888,6 +886,7 @@ impl RenderOnce for StarThiefButton {
                 charge: s.light.charge,
                 lamp: s.light.lamp,
                 lean: s.light.lean,
+                page,
                 focus_visible: !disabled
                     && (s.motion.focus_visible || window.last_input_was_keyboard())
                     && s.focus.is_focused(window),
@@ -1019,6 +1018,7 @@ struct View {
     charge: f32,
     lamp: V2,
     lean: V2,
+    page: Hsla,
     focus_visible: bool,
     /// `(roll, fade)` per place.
     digits: Vec<(f32, f32)>,
@@ -1100,7 +1100,7 @@ fn mix([a, b]: [u32; 2], t: f32) -> Hsla {
 }
 
 /// Outline of a rounded rectangle, clockwise.
-fn rounded_outline(w: f32, h: f32, r: f32) -> Vec<V2> {
+pub(crate) fn rounded_outline(w: f32, h: f32, r: f32) -> Vec<V2> {
     let corners = [(w - r, r), (w - r, h - r), (r, h - r), (r, r)];
     let mut out = Vec::with_capacity(4 * 9);
     for (i, (cx, cy)) in corners.into_iter().enumerate() {
@@ -1168,7 +1168,7 @@ impl Radial {
     }
 }
 
-fn shape(text: SharedString, font: &Font, size: f32, window: &Window) -> ShapedLine {
+pub(crate) fn shape(text: SharedString, font: &Font, size: f32, window: &Window) -> ShapedLine {
     let run = TextRun {
         len: text.len(),
         font: font.clone(),
@@ -1286,23 +1286,18 @@ impl View {
         (origin.0 + perch.0, origin.1 + perch.1)
     }
 
-    /// Black, graded top to bottom: dark outer hairline, even inner ring, top
-    /// highlight, soft drop.
+    /// Black, graded top to bottom, with one dark hairline.
     fn paint_face(&self, bounds: Bounds<Pixels>, window: &mut Window) {
         let face = scale_bounds(bounds, self.scale);
         let radius = px(RADIUS * self.scale);
         let radii = Corners::all(radius);
         if self.focus_visible {
-            paint_focus_ring(face, radius, ink(FOCUS_RING), ink(FOCUS_GAP), window);
+            paint_focus_ring(face, radius, ink(FOCUS_RING), self.page, window);
         }
         window.paint_drop_shadows(
             face,
             radii,
-            &[
-                shadow(0.0, 4.0, 12.0, -4.0, ink(FACE_DROP), false),
-                shadow(0.0, 1.0, 2.0, 0.0, ink(FACE_CONTACT), false),
-                shadow(0.0, 0.0, 0.0, 1.0, ink(FACE_HAIRLINE), false),
-            ],
+            &[shadow(0.0, 0.0, 0.0, 1.0, ink(FACE_HAIRLINE), false)],
         );
         // A GPUI gradient has two stops, so each half of the face gets its own. They must not overlap,
         // or the seam shows while the button is disabled and see-through.
@@ -1322,14 +1317,6 @@ impl View {
                 paint_box(face, radii, gradient, window);
             });
         }
-        window.paint_inset_shadows(
-            face,
-            radii,
-            &[
-                shadow(0.0, 1.0, 0.0, 0.0, ink(FACE_TOP_LIGHT), true),
-                shadow(0.0, 0.0, 0.0, 1.0, ink(FACE_RIM), true),
-            ],
-        );
     }
 
     /// Light under the cursor, the blackout, and the glow around the star.

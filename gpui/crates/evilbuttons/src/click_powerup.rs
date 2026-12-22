@@ -3,16 +3,16 @@
 //! an accent flash and a bouncy bracket burst.
 
 use gpui::{
-    App, Bounds, BoxShadow, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
+    App, Bounds, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, ParentElement, PathBuilder, Pixels, RenderOnce, SharedString,
-    StatefulInteractiveElement, Styled, Task, TextAlign, TextRun, Window, WindowAppearance, canvas,
-    div, point, prelude::FluentBuilder, px, quad, size, transparent_black,
+    StatefulInteractiveElement, Styled, Task, TextAlign, TextRun, Window, canvas, div, point,
+    prelude::FluentBuilder, px, quad, size, transparent_black,
 };
 use std::rc::Rc;
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Transition};
-use crate::surface::{ms, paint_focus_ring, rgb_a};
+use crate::surface::{ms, page_is_dark, paint_focus_ring, rgb_a};
 
 /// `{ type: "spring", stiffness: 320, damping: 22 }`, the default for every layer.
 const SPRING: Cfg = Cfg::new(320.0, 22.0);
@@ -67,7 +67,7 @@ impl ClickPowerUp {
     }
 
     /// Face colour (your theme's background). Defaults to shadcn's
-    /// `--background` for the window's light or dark appearance.
+    /// `--background` for a light or dark page.
     pub fn background(mut self, color: impl Into<Hsla>) -> Self {
         self.background = Some(color.into());
         self
@@ -307,16 +307,13 @@ impl Pressable for PowerUpState {
 
 impl RenderOnce for ClickPowerUp {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let dark_window = matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        let dark_page = page_is_dark(window, cx);
         let background = self
             .background
-            .unwrap_or_else(|| rgb_a(if dark_window { 0x0a0a0a } else { 0xffffff }, 1.0));
+            .unwrap_or_else(|| rgb_a(if dark_page { 0x0a0a0a } else { 0xffffff }, 1.0));
         let foreground = self
             .foreground
-            .unwrap_or_else(|| rgb_a(if dark_window { 0xfafafa } else { 0x0a0a0a }, 1.0));
+            .unwrap_or_else(|| rgb_a(if dark_page { 0xfafafa } else { 0x0a0a0a }, 1.0));
         let accent = self.accent_color;
         let ink_color = move |ink: Ink| match ink {
             Ink::Foreground => foreground,
@@ -393,7 +390,6 @@ impl RenderOnce for ClickPowerUp {
             window.request_animation_frame();
         }
 
-        let dark = is_dark(background);
         let bracket_color = if phase == Phase::Powered {
             accent
         } else {
@@ -415,7 +411,7 @@ impl RenderOnce for ClickPowerUp {
             .line_height(px(20.0))
             .font_weight(FontWeight::MEDIUM)
             .when(self.disabled, |el| el.opacity(0.5).cursor_not_allowed())
-            // Face: shadowed, hatched surface with the armed panel and accent flash.
+            // Face: hatched surface with the armed panel and accent flash.
             .child(
                 canvas(
                     |_, _, _| {},
@@ -435,7 +431,6 @@ impl RenderOnce for ClickPowerUp {
                             foreground,
                             accent.opacity(flash.clamp(0.0, 1.0)),
                             panel.clamp(0.0, 1.0),
-                            dark,
                             window,
                         );
                     },
@@ -578,10 +573,6 @@ fn tracked(label: &str, size: f32, color: Hsla) -> gpui::Div {
     letter_spaced(label.to_string().into(), size, 20.0, TRACKING * size, color)
 }
 
-fn is_dark(color: Hsla) -> bool {
-    color.l < 0.5
-}
-
 fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     let (a, b) = (gpui::Rgba::from(a), gpui::Rgba::from(b));
     let l = |x: f32, y: f32| x + (y - x) * t;
@@ -594,46 +585,15 @@ fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     .into()
 }
 
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        // CSS blur radius is 2σ; GPUI takes σ.
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset,
-    }
-}
-
 fn paint_face(
     bounds: Bounds<Pixels>,
     background: Hsla,
     foreground: Hsla,
     flash: Hsla,
     panel: f32,
-    dark: bool,
     window: &mut Window,
 ) {
     let square = Corners::all(px(0.0));
-    let black = |a: f32| rgb_a(0x000000, a);
-    if dark {
-        // 0_1px_2px_rgb(0_0_0/0.4)
-        window.paint_drop_shadows(
-            bounds,
-            square,
-            &[shadow(0.0, 1.0, 2.0, 0.0, black(0.4), false)],
-        );
-    } else {
-        // 0_1px_2px_rgb(0_0_0/0.05), 0_2px_6px_-3px_rgb(0_0_0/0.07)
-        window.paint_drop_shadows(
-            bounds,
-            square,
-            &[
-                shadow(0.0, 2.0, 6.0, -3.0, black(0.07), false),
-                shadow(0.0, 1.0, 2.0, 0.0, black(0.05), false),
-            ],
-        );
-    }
     window.paint_quad(quad(
         bounds,
         square,
@@ -689,14 +649,6 @@ fn paint_face(
             ));
         }
     });
-
-    let white = |a: f32| rgb_a(0xffffff, a);
-    let inset = if dark {
-        shadow(0.0, 1.0, 0.0, 0.0, white(0.05), true)
-    } else {
-        shadow(0.0, -1.0, 0.0, 0.0, black(0.03), true)
-    };
-    window.paint_inset_shadows(bounds, square, &[inset]);
 }
 
 /// Four 10px corner brackets (1px strokes), pushed `spread` px out along each diagonal.

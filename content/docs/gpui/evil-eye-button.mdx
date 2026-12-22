@@ -47,6 +47,5 @@ EvilEyeButton::new("watcher").eye_color(rgb(0x38bdf8))
 
 ## Good to know
 
-- Ported from React Bits' `EvilEye` shader. GPUI has no custom shaders, so the same shader maths and noise texture run on the CPU each frame and are painted as small gradient strips (1px across, 2px down), which keeps the flames sharp at a reasonable cost.
 - The pupil follows the cursor across the whole window.
-- The label's soft eye-coloured glow is approximated with a blurred shadow behind the text, since GPUI has no text shadows.
+- The flames are drawn on the CPU every frame, so avoid showing many at once.

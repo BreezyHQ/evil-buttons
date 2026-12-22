@@ -85,13 +85,10 @@ HighlightButton::new("blue", "Blue Glow")
 | `highlight_color(c)` | `impl Into<Hsla>` | text color at 28% | Color of the cursor spotlight and click ripple. |
 | `highlight_size(px)` | `f32` | `90.0` | Radius in px of the cursor spotlight. |
 | `border_color(c)` | `impl Into<Hsla>` | text color at 75% | Color the border lights up with near the cursor. |
-| `dark(bool)` | `bool` | window appearance | Use the dark-theme colors for the secondary and outline surfaces. |
+| `dark(bool)` | `bool` | page theme | Use the colors for a dark page: a light face on the default variant, dark theme colors on the others. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired when the button is clicked. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
-- Pointer moves only repaint the button.
-- The lit border follows the button's radius.
 - Keyboard clicks ripple from the center.
-- GPUI has no radial gradients, so the spotlight is a stack of clipped discs that follows the same linear falloff.

@@ -5,8 +5,8 @@
 use gpui::{
     App, Bounds, BoxShadow, ClickEvent, ContentMask, Context, Corners, ElementId, FocusHandle,
     Hsla, InteractiveElement, IntoElement, ParentElement, PathBuilder, PathStyle, Pixels, Point,
-    RenderOnce, Rgba, StatefulInteractiveElement, StrokeOptions, Styled, Window, WindowAppearance,
-    canvas, div, linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, quad, size,
+    RenderOnce, Rgba, StatefulInteractiveElement, StrokeOptions, Styled, Window, canvas, div,
+    linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, quad, size,
     transparent_black,
 };
 use lyon::tessellation::{LineCap, LineJoin};
@@ -14,7 +14,7 @@ use std::rc::Rc;
 
 use crate::interaction::{Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
-use crate::surface::{ms, rgb_a};
+use crate::surface::{ms, page_is_dark, rgb_a};
 
 /// How big the switch is. Everything scales from one em size.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -35,7 +35,7 @@ impl RealisticSwitchSize {
     }
 }
 
-/// Socket finish: follow the window's appearance, or force ceramic white or graphite.
+/// Socket finish: follow the page, or force ceramic white or graphite.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RealisticSwitchTone {
     #[default]
@@ -107,7 +107,7 @@ impl RealisticSwitch {
         self
     }
 
-    /// Socket finish. Defaults to [`RealisticSwitchTone::Auto`] (the window's appearance).
+    /// Socket finish. Defaults to [`RealisticSwitchTone::Auto`] (the page's theme).
     pub fn tone(mut self, tone: RealisticSwitchTone) -> Self {
         self.tone = tone;
         self
@@ -235,7 +235,6 @@ struct Palette {
     lo: Hsla,
     well: Hsla,
     well_lo: Hsla,
-    floor: Hsla,
     spill: f32,
 }
 
@@ -248,7 +247,6 @@ impl Palette {
                 lo: gpui::rgb(0x18181b).into(),
                 well: gpui::rgb(0x0d0d10).into(),
                 well_lo: gpui::rgb(0x050506).into(),
-                floor: rgb_a(0x000000, 0.8),
                 spill: 0.6,
             }
         } else {
@@ -258,7 +256,6 @@ impl Palette {
                 lo: gpui::rgb(0xd9d9df).into(),
                 well: gpui::rgb(0xc9c9d1).into(),
                 well_lo: gpui::rgb(0xaeaeb8).into(),
-                floor: rgb_a(0x141428, 0.35),
                 spill: 0.35,
             }
         }
@@ -494,31 +491,15 @@ fn paint_switch(bounds: Bounds<Pixels>, f: Frame, window: &mut Window) {
     // The socket box sits inside the button's padding (0.5em, top 1.4em).
     let (sx, sy) = (0.5, 1.4);
 
-    // Plate: a moulded plate with a lit top edge and a soft drop shadow.
+    // Plate: a moulded plate.
     let plate = at(sx - 0.3, sy - 0.3, SOCKET + 0.6, SOCKET + 0.6);
     let plate_r = em(1.05);
-    window.paint_drop_shadows(
-        plate,
-        Corners::all(plate_r),
-        &[
-            shadow(0.0, 0.5 * f.em, 1.0 * f.em, -0.3 * f.em, pal.floor, false),
-            shadow(0.0, 0.08 * f.em, 0.1 * f.em, 0.0, black(0.18), false),
-        ],
-    );
     paint_gradient(
         plate,
         plate_r,
         180.0,
         &[(0.0, pal.hi), (0.5, pal.mid), (1.0, pal.lo)],
         window,
-    );
-    window.paint_inset_shadows(
-        plate,
-        Corners::all(plate_r),
-        &[
-            shadow(0.0, 0.05 * f.em, 0.0, 0.0, white(0.6), true),
-            shadow(0.0, -0.06 * f.em, 0.0, 0.0, black(0.18), true),
-        ],
     );
 
     // Well: the recess the cap travels in, darker the deeper it goes.
@@ -793,10 +774,7 @@ impl RenderOnce for RealisticSwitch {
         let dark = match self.tone {
             RealisticSwitchTone::Dark => true,
             RealisticSwitchTone::Light => false,
-            RealisticSwitchTone::Auto => matches!(
-                window.appearance(),
-                WindowAppearance::Dark | WindowAppearance::VibrantDark
-            ),
+            RealisticSwitchTone::Auto => page_is_dark(window, cx),
         };
         let em = self.size.em();
         let frame = Frame {

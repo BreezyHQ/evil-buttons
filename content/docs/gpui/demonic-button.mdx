@@ -61,10 +61,10 @@ DemonicButton::new("sell-soul")
 | `label(s)` | `impl Into<SharedString>` | `"Summon"` | Button label. |
 | `hold_duration(d)` | `Duration` | `2200ms` | How long the hold takes to fully summon. |
 | `on_summon(f)` | `Fn(&mut Window, &mut App)` | - | Fired once each time the charge reaches 100%. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
-- The fire is a particle system simulated every frame; each particle is a Gaussian-blurred disc standing in for the original's radial-gradient sprites.
-- The horns are the original SVG paths, painted as GPUI paths; their four-stop gradient is drawn as thin bands.
-- Release early and the charge drains 2.4× faster than it filled. Hold <kbd>Space</kbd> or <kbd>Enter</kbd> to summon from the keyboard.
+- Release early and the charge drains.
+- Hold <kbd>Space</kbd> or <kbd>Enter</kbd> to summon from the keyboard.

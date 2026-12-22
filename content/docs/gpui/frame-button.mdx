@@ -78,14 +78,12 @@ FrameButton::new("engage", "Engage")
 | `marker_size(px)` | `f32` | `14` | Corner marker size in px. |
 | `offset(px)` | `f32` | `6` | Distance in px the markers sit outside the button's edge. |
 | `hover_offset(px)` | `f32` | `5` | How far in px the markers spread on hover. |
-| `dark(bool)` | `bool` | window appearance | Use the dark theme colours for the markers and the secondary/outline variants. |
+| `dark(bool)` | `bool` | page theme | Use the colours for a dark page: a light face on the default variant, dark theme colours for the markers and the other variants. |
 | `font_family(family)` | `impl Into<SharedString>` | inherited | Font family for the label. |
 | `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click. |
 | `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
 
 ## Good to know
 
-- Markers are painted bars, not icons, so they stay crisp at any size.
-- Focus keeps the hover pose (markers spread), like the original's `whileFocus`.
-- GPUI has no `letter-spacing`, so the 0.22em tracking is laid out glyph by glyph.
-- The glow follows the original's intent and blooms on hover. On the live React docs it only shows while pressed, because there the `-z-10` glow slips behind the preview card until the press `scale` creates a stacking context.
+- Focus shows the hover pose, with the markers spread.
+- The markers and glow sit outside the button, so avoid `overflow_hidden()` on a tight parent.

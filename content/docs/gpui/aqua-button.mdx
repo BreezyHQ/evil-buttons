@@ -91,7 +91,7 @@ fn disclosure_triangle(scale: f32) -> impl IntoElement {
 | --- | --- | --- | --- |
 | `new(id, label)` | `impl Into<ElementId>, impl Into<SharedString>` | - | Unique id and the visible label. Pass `""` for an icon-only button. |
 | `variant(v)` | `AquaButtonVariant` | `Primary` | Blue Aqua gel (`Primary`) or adaptive silver/dark glass (`Secondary`). |
-| `dark(bool)` | `bool` | window appearance | Use the dark palette for the secondary variant. |
+| `dark(bool)` | `bool` | page theme | Use the dark palette for the secondary variant. |
 | `square(side)` | `impl Into<Pixels>` | - | Fixed square size with no padding, for icon buttons. |
 | `radius(r)` | `impl Into<Pixels>` | full pill | Corner radius. |
 | `icon(f)` | `Fn(f32) -> AnyElement` | - | Content after the label; receives the press scale. |
@@ -101,6 +101,4 @@ fn disclosure_triangle(scale: f32) -> impl IntoElement {
 
 ## Good to know
 
-- Sized from a 16px `em` like the original: 28px tall, at least 96px wide, 32px side padding.
-- Like the live React button, the shadows stay put on hover and press (the original's inline `box-shadow` overrides its hover and active shadows); hover lifts it 1px, press scales it to 97%.
-- GPUI has no `filter: blur()`, so the bottom glow is softened with blurred shadows instead.
+- It is 28px tall and at least 96px wide, with 32px side padding.
