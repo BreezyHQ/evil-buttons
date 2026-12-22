@@ -326,6 +326,51 @@
       "files": [
         "components/evil-buttons/add-to-cart-button.tsx"
       ]
+    },
+    {
+      "name": "get-button",
+      "type": "registry:ui",
+      "title": "GetButton",
+      "description": "An App Store-style download button. The pill folds into a progress ring that almost finishes, slips back, and then opens up again.",
+      "files": [
+        "components/evil-buttons/get-button.tsx"
+      ]
+    },
+    {
+      "name": "skip-ad-button",
+      "type": "registry:ui",
+      "title": "SkipAdButton",
+      "description": "A YouTube-style skip button with a countdown. Click it, and there is one more ad.",
+      "files": [
+        "components/evil-buttons/skip-ad-button.tsx"
+      ]
+    },
+    {
+      "name": "send-button",
+      "type": "registry:ui",
+      "title": "SendButton",
+      "description": "A send button whose paper plane flies off. Your message is delivered, seen, almost answered, and then left on read.",
+      "files": [
+        "components/evil-buttons/send-button.tsx"
+      ]
+    },
+    {
+      "name": "cookie-button",
+      "type": "registry:ui",
+      "title": "CookieButton",
+      "description": "A cookie consent button that eats the cookie in three bites. Something behind it starts watching you.",
+      "files": [
+        "components/evil-buttons/cookie-button.tsx"
+      ]
+    },
+    {
+      "name": "clap-button",
+      "type": "registry:ui",
+      "title": "ClapButton",
+      "description": "A Medium-style clap. Click or hold to keep clapping, until your hands turn red and hurt.",
+      "files": [
+        "components/evil-buttons/clap-button.tsx"
+      ]
     }
   ]
 }

@@ -40,6 +40,11 @@ import { HeartButton } from "./evil-buttons/heart-button";
 import { SubscribeButton } from "./evil-buttons/subscribe-button";
 import { UpvoteButton } from "./evil-buttons/upvote-button";
 import { AddToCartButton } from "./evil-buttons/add-to-cart-button";
+import { GetButton } from "./evil-buttons/get-button";
+import { SkipAdButton } from "./evil-buttons/skip-ad-button";
+import { SendButton } from "./evil-buttons/send-button";
+import { CookieButton } from "./evil-buttons/cookie-button";
+import { ClapButton } from "./evil-buttons/clap-button";
 import {
   MorphStatusButtonDemo,
   MorphStatusButtonFailDemo,
@@ -159,5 +164,10 @@ export function getCustomMDXComponents(): MDXComponents {
     SubscribeButton,
     UpvoteButton,
     AddToCartButton,
+    GetButton,
+    SkipAdButton,
+    SendButton,
+    CookieButton,
+    ClapButton,
   };
 }

@@ -1,0 +1,52 @@
+---
+title: CookieButton
+description: "A cookie consent button that eats the cookie in three bites. Something behind it starts watching you."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <CookieButton resetAfter={3000} />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/cookie-button</Cmd>
+
+## Usage
+
+```tsx
+import { CookieButton } from "@/components/evil-buttons/cookie-button";
+
+export function ButtonDemo() {
+  return <CookieButton onAccept={() => console.log("Accepted")} />;
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <CookieButton label="Eat the cookie" acceptedLabel="Yum" resetAfter={3000} />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Button label. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Accept cookies"` | Label used when no children are provided. |
+| `acceptedLabel` | `React.ReactNode` | `"We see you now"` | Label once the cookie is gone. |
+| `resetAfter` | `number` | - | Milliseconds before a fresh cookie appears. Leave it out to stay accepted. |
+| `onAccept` | `() => void` | - | Fired on click, at the first bite. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- It only looks like consent. Store the choice yourself in `onAccept`, and offer a way to decline.

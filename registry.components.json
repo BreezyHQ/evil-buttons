@@ -322,5 +322,50 @@
     "description": "An add to cart button with a real trip to the shop: a cart rolls in on one bad wheel, catches the box, and leaves on two.",
     "file": "components/evil-buttons/add-to-cart-button.tsx",
     "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "get-button",
+    "exportName": "GetButton",
+    "docSlug": "get-button",
+    "title": "GetButton",
+    "description": "An App Store-style download button. The pill folds into a progress ring that almost finishes, slips back, and then opens up again.",
+    "file": "components/evil-buttons/get-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "skip-ad-button",
+    "exportName": "SkipAdButton",
+    "docSlug": "skip-ad-button",
+    "title": "SkipAdButton",
+    "description": "A YouTube-style skip button with a countdown. Click it, and there is one more ad.",
+    "file": "components/evil-buttons/skip-ad-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "send-button",
+    "exportName": "SendButton",
+    "docSlug": "send-button",
+    "title": "SendButton",
+    "description": "A send button whose paper plane flies off. Your message is delivered, seen, almost answered, and then left on read.",
+    "file": "components/evil-buttons/send-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "cookie-button",
+    "exportName": "CookieButton",
+    "docSlug": "cookie-button",
+    "title": "CookieButton",
+    "description": "A cookie consent button that eats the cookie in three bites. Something behind it starts watching you.",
+    "file": "components/evil-buttons/cookie-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "clap-button",
+    "exportName": "ClapButton",
+    "docSlug": "clap-button",
+    "title": "ClapButton",
+    "description": "A Medium-style clap. Click or hold to keep clapping, until your hands turn red and hurt.",
+    "file": "components/evil-buttons/clap-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   }
 ]

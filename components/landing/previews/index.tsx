@@ -17,6 +17,11 @@ import {
   SubscribeButtonPreview,
   UpvoteButtonPreview,
   AddToCartButtonPreview,
+  GetButtonPreview,
+  SkipAdButtonPreview,
+  SendButtonPreview,
+  CookieButtonPreview,
+  ClapButtonPreview,
 } from "./social";
 import {
   BrutalButtonPreview,
@@ -84,6 +89,11 @@ import {
   StaticSubscribeButtonPreview,
   StaticUpvoteButtonPreview,
   StaticAddToCartButtonPreview,
+  StaticGetButtonPreview,
+  StaticSkipAdButtonPreview,
+  StaticSendButtonPreview,
+  StaticCookieButtonPreview,
+  StaticClapButtonPreview,
 } from "./static";
 
 const dialButtonPreviews: Record<string, ComponentType> = {
@@ -123,6 +133,11 @@ const dialButtonPreviews: Record<string, ComponentType> = {
   "subscribe-button": SubscribeButtonPreview,
   "upvote-button": UpvoteButtonPreview,
   "add-to-cart-button": AddToCartButtonPreview,
+  "get-button": GetButtonPreview,
+  "skip-ad-button": SkipAdButtonPreview,
+  "send-button": SendButtonPreview,
+  "cookie-button": CookieButtonPreview,
+  "clap-button": ClapButtonPreview,
 };
 
 const staticButtonPreviews: Record<string, ComponentType> = {
@@ -162,6 +177,11 @@ const staticButtonPreviews: Record<string, ComponentType> = {
   "subscribe-button": StaticSubscribeButtonPreview,
   "upvote-button": StaticUpvoteButtonPreview,
   "add-to-cart-button": StaticAddToCartButtonPreview,
+  "get-button": StaticGetButtonPreview,
+  "skip-ad-button": StaticSkipAdButtonPreview,
+  "send-button": StaticSendButtonPreview,
+  "cookie-button": StaticCookieButtonPreview,
+  "clap-button": StaticClapButtonPreview,
 };
 
 export function hasDialPreview(registryName: string) {

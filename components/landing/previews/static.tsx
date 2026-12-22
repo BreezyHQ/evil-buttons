@@ -18,6 +18,11 @@ import { HeartButton } from "@/components/evil-buttons/heart-button";
 import { SubscribeButton } from "@/components/evil-buttons/subscribe-button";
 import { UpvoteButton } from "@/components/evil-buttons/upvote-button";
 import { AddToCartButton } from "@/components/evil-buttons/add-to-cart-button";
+import { GetButton } from "@/components/evil-buttons/get-button";
+import { SkipAdButton } from "@/components/evil-buttons/skip-ad-button";
+import { SendButton } from "@/components/evil-buttons/send-button";
+import { CookieButton } from "@/components/evil-buttons/cookie-button";
+import { ClapButton } from "@/components/evil-buttons/clap-button";
 import { RealisticSwitch } from "@/components/evil-buttons/realistic-switch";
 import TrollButton from "@/components/evil-buttons/troll-button";
 import { CooldownButton } from "@/components/evil-buttons/cooldown-button";
@@ -304,4 +309,24 @@ export function StaticUpvoteButtonPreview() {
 
 export function StaticAddToCartButtonPreview() {
   return <AddToCartButton />;
+}
+
+export function StaticGetButtonPreview() {
+  return <GetButton resetAfter={2500} />;
+}
+
+export function StaticSkipAdButtonPreview() {
+  return <SkipAdButton resetAfter={2000} />;
+}
+
+export function StaticSendButtonPreview() {
+  return <SendButton />;
+}
+
+export function StaticCookieButtonPreview() {
+  return <CookieButton resetAfter={3000} />;
+}
+
+export function StaticClapButtonPreview() {
+  return <ClapButton count={1312} max={20} />;
 }

@@ -52,6 +52,11 @@ npx shadcn@latest add @evilbuttons/<component-name>
 - [SubscribeButton](https://www.evilbuttons.com/docs/subscribe-button): A YouTube-style subscribe button. A red glow sweeps across and the bell rings. Unsubscribe and the bell falls off.
 - [UpvoteButton](https://www.evilbuttons.com/docs/upvote-button): A Reddit-style vote pill. The arrow shoots out of the pill, comes back in from the other side, and rolls the score.
 - [AddToCartButton](https://www.evilbuttons.com/docs/add-to-cart-button): An add to cart button with a real trip to the shop: a cart rolls in on one bad wheel, catches the box, and leaves on two.
+- [GetButton](https://www.evilbuttons.com/docs/get-button): An App Store-style download button. The pill folds into a progress ring that almost finishes, slips back, and then opens up again.
+- [SkipAdButton](https://www.evilbuttons.com/docs/skip-ad-button): A YouTube-style skip button with a countdown. Click it, and there is one more ad.
+- [SendButton](https://www.evilbuttons.com/docs/send-button): A send button whose paper plane flies off. Your message is delivered, seen, almost answered, and then left on read.
+- [CookieButton](https://www.evilbuttons.com/docs/cookie-button): A cookie consent button that eats the cookie in three bites. Something behind it starts watching you.
+- [ClapButton](https://www.evilbuttons.com/docs/clap-button): A Medium-style clap. Click or hold to keep clapping, until your hands turn red and hurt.
 
 ## Source
 
