@@ -6,6 +6,16 @@ on:
   pull_request:
 
 jobs:
+  # Fails when a button in registry.components.json has no GPUI (Rust) version.
+  gpui-version:
+    name: GPUI version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every button has a GPUI version
+        run: node scripts/check-gpui.mjs
+
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -15,7 +25,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
 
       - name: Install

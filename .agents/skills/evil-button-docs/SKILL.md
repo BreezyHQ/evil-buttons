@@ -23,9 +23,16 @@ Use this skill to add a new Evil Buttons component to the docs and shadcn regist
    - Create a registry item with embedded `content`.
    - Add it to `index.items`.
    - Add a `writeFile` call and console output.
-5. Generate and verify:
+5. Add the GPUI (Rust) version. CI fails without all three pieces:
+   - the button in `gpui/crates/evilbuttons/src/<name>.rs`, declared and re-exported in `lib.rs`
+   - a gallery demo in `gpui/crates/gallery/src/demos/<name>.rs` with `slug: "<docSlug>"`, declared and listed in `ALL` in `demos/mod.rs`
+   - a docs page at `content/docs/gpui/<docSlug>.mdx` with `<GpuiPreview demo="<docSlug>" />`
+6. Generate and verify:
    - `npm run registry:build`
    - `npm run registry:test`
+   - `npm run gpui:check` (names any missing GPUI piece)
+   - `cargo fmt --all --check`, `cargo clippy -p evilbuttons -- -D warnings` and `cargo test -p evilbuttons` in `gpui/`
+   - `npm run demo:build`
    - `npm run lint`
    - `npm run build`
 
@@ -118,4 +125,5 @@ Before handing off, confirm:
 - The docs page renders with the component imported in `components/mdx-custom-components.tsx`.
 - `public/r/index.json` and `public/r/<name>.json` are regenerated.
 - `npm run registry:test` reports the item count and passes.
+- `npm run gpui:check` passes.
 - Any verification command that could not run is reported with the exact reason.
