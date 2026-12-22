@@ -60,9 +60,12 @@ function DitherButton({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const colorOverrideRef = useRef<[number, number, number] | null>(null);
   const pixelSizeRef = useRef<number>(PIXEL_SIZE);
+  // Set when the pattern is still, so anything that clears the canvas can repaint it.
+  const redrawRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     colorOverrideRef.current = ditherColor ? parseHex(ditherColor) : null;
+    redrawRef.current?.();
   }, [ditherColor]);
 
   useEffect(() => {
@@ -78,6 +81,7 @@ function DitherButton({
     const h = Math.max(1, Math.floor(rect.height / clamped));
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
+    redrawRef.current?.();
   }, [ditherSize]);
 
   useEffect(() => {
@@ -100,6 +104,7 @@ function DitherButton({
       const h = Math.max(1, Math.floor(rect.height / ps));
       if (canvas.width !== w) canvas.width = w;
       if (canvas.height !== h) canvas.height = h;
+      redrawRef.current?.();
     };
     resize();
 
@@ -154,18 +159,28 @@ function DitherButton({
     };
 
     if (reduceMotion) {
+      redrawRef.current = () => draw(0);
       draw(0);
-      return () => ro.disconnect();
+      return () => {
+        redrawRef.current = null;
+        ro.disconnect();
+      };
     }
 
     const loop = (now: number) => {
       draw((now - start) / 1000);
       rafId = requestAnimationFrame(loop);
     };
-    rafId = requestAnimationFrame(loop);
+    // Only runs while it can be seen.
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(rafId);
+      if (entry?.isIntersecting) rafId = requestAnimationFrame(loop);
+    });
+    io.observe(canvas);
 
     return () => {
       cancelAnimationFrame(rafId);
+      io.disconnect();
       ro.disconnect();
     };
   }, []);

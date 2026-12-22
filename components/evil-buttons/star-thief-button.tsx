@@ -451,9 +451,10 @@ export const StarThiefButton = React.forwardRef<
             <svg
               viewBox="0 0 16 16"
               fill="currentColor"
-              className="size-full transition-[rotate] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] group-hover/thief:rotate-12 motion-reduce:rotate-0"
+              className="size-full overflow-visible transition-[rotate] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] motion-safe:group-hover/thief:rotate-12"
             >
-              <path d={GITHUB_MARK} />
+              {/* An outline in the button's own black: only shows when the cat leaps over a light page. */}
+              <path d={GITHUB_MARK} stroke="#18181a" strokeWidth={1} paintOrder="stroke" strokeLinejoin="round" />
             </svg>
           </motion.span>
           <motion.span

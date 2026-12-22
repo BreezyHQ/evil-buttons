@@ -47,6 +47,14 @@ const bracketVariants: Variants = {
   }),
 };
 
+// Reduced motion: the brackets light up where they are.
+const stillBracketVariants: Variants = {
+  rest: { x: 0, y: 0, opacity: 0.45 },
+  hover: { x: 0, y: 0, opacity: 1 },
+  tap: { x: 0, y: 0, opacity: 1 },
+  powered: { x: 0, y: 0, opacity: 1 },
+};
+
 const panelVariants: Variants = {
   rest: { scaleX: 0 },
   hover: { scaleX: 1 },
@@ -147,7 +155,7 @@ export const ClickPowerUp = React.forwardRef<
           <span className="absolute inset-0 bg-[repeating-linear-gradient(315deg,var(--hatch)_0,var(--hatch)_1px,transparent_0,transparent_50%)] bg-size-[7px_7px]" />
           <motion.span
             variants={panelVariants}
-            transition={SPRING}
+            transition={reduceMotion ? { duration: 0 } : SPRING}
             className="absolute inset-0 origin-left bg-foreground"
           />
           <motion.span
@@ -163,7 +171,7 @@ export const ClickPowerUp = React.forwardRef<
             key={corner.key}
             aria-hidden
             custom={corner}
-            variants={reduceMotion ? undefined : bracketVariants}
+            variants={reduceMotion ? stillBracketVariants : bracketVariants}
             transition={SPRING}
             className={cn(
               "pointer-events-none absolute z-10 size-2.5 border-foreground",

@@ -1,8 +1,11 @@
 "use client";
 
 import {
+  animate,
   AnimatePresence,
   motion,
+  useInView,
+  useMotionValue,
   useReducedMotion,
   type Variants,
 } from "motion/react";
@@ -166,7 +169,10 @@ export function ShowcaseCarousel() {
   });
   const [held, setHeld] = useState(false);
   const reducedMotion = useReducedMotion();
-  const autoplay = !held && !reducedMotion;
+  const regionRef = useRef<HTMLDivElement>(null);
+  // Scrolled past, it stops: no buttons pressing themselves off screen.
+  const inView = useInView(regionRef, { amount: 0.4 });
+  const autoplay = inView && !held && !reducedMotion;
 
   const step = (delta: number) =>
     setState((prev) => ({ active: wrap(prev.active + delta), direction: Math.sign(delta) }));
@@ -175,7 +181,12 @@ export function ShowcaseCarousel() {
   // Set when a press turned into a drag, so its click doesn't open the docs.
   const dragged = useRef(false);
 
-  const regionRef = useRef<HTMLDivElement>(null);
+  // The row follows the pointer while it drags.
+  const dragX = useMotionValue(0);
+  const settle = () => {
+    animate(dragX, 0, { duration: reducedMotion ? 0 : 0.6, ease });
+  };
+
   const cursorRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<GhostUser | null>(null);
 
@@ -184,7 +195,26 @@ export function ShowcaseCarousel() {
     if (!event.isTrusted) return;
     dragged.current = false;
     if (event.button !== 0 || (event.target as Element).closest(INTERACTIVE)) return;
-    swipeStart.current = { x: event.clientX, y: event.clientY };
+    dragX.stop();
+    swipeStart.current = { x: event.clientX - dragX.get(), y: event.clientY };
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    const start = swipeStart.current;
+    if (!event.isTrusted || !start) return;
+    const dx = event.clientX - start.x;
+    const region = event.currentTarget;
+    if (!region.hasPointerCapture(event.pointerId)) {
+      if (Math.abs(dx) <= DRAG_PX) return;
+      // Captured only once it's a drag, so a plain click still reaches the link.
+      region.setPointerCapture(event.pointerId);
+    }
+    dragX.set(dx);
+  };
+
+  const onPointerCancel = () => {
+    swipeStart.current = null;
+    settle();
   };
 
   const onPointerUp = (event: PointerEvent) => {
@@ -195,6 +225,7 @@ export function ShowcaseCarousel() {
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     dragged.current = Math.hypot(dx, dy) > DRAG_PX;
+    settle();
     if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
     step(dx < 0 ? 1 : -1);
   };
@@ -234,16 +265,18 @@ export function ShowcaseCarousel() {
 
   return (
     <div className="relative h-full w-full">
-      <div
+      <motion.div
         ref={regionRef}
+        style={{ x: dragX }}
         role="region"
         aria-roledescription="carousel"
         aria-label="Button showcase"
         onPointerEnter={(event) => event.isTrusted && setHeld(true)}
         onPointerLeave={(event) => event.isTrusted && setHeld(false)}
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => (swipeStart.current = null)}
+        onPointerCancel={onPointerCancel}
         onFocus={() => setHeld(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false);
@@ -262,7 +295,7 @@ export function ShowcaseCarousel() {
                 initial="enter"
                 animate={slotStyle(offset)}
                 exit="exit"
-                transition={{ duration: 0.6, ease }}
+                transition={{ duration: reducedMotion ? 0 : 0.6, ease }}
                 style={{ transformOrigin: "50% 50%" }}
                 className="relative h-full max-h-[25rem] [grid-area:1/1]"
                 aria-hidden={!main}
@@ -274,7 +307,7 @@ export function ShowcaseCarousel() {
           })}
         </AnimatePresence>
         <GhostCursor ref={cursorRef} />
-      </div>
+      </motion.div>
     </div>
   );
 }

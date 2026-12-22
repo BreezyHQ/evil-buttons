@@ -819,6 +819,8 @@ const ThrusterButton = React.forwardRef<HTMLButtonElement, ThrusterButtonProps>(
       // Keep a landed craft inside the playground when it resizes.
       const observer = new ResizeObserver(() => {
         measure();
+        // Mid-flight the smoke has to grow with it, or it stretches.
+        if (frame) prepareSmoke();
         const { reachX } = bounds();
         if (Math.abs(pos.x) > reachX) {
           pos.x = Math.sign(pos.x) * reachX;

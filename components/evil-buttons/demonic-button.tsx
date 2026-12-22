@@ -21,7 +21,7 @@ export interface DemonicButtonProps
 
 /** Extra canvas room around the button so flames can spill past its edges. */
 const FIRE_BLEED_X = 40;
-const FIRE_HEIGHT = 150;
+const FIRE_HEIGHT = 220;
 /** Charge drains this many times faster than it fills once released. */
 const DRAIN_RATE = 2.4;
 

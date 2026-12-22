@@ -155,6 +155,8 @@ function chain(element: Element | null, stage: Element) {
 export class GhostUser {
   /** Last position, in viewport coordinates. */
   private point: Point | null = null;
+  /** Where the region was when `point` was set, to follow it when the page scrolls. */
+  private origin: Point | null = null;
   private hovered: Element | null = null;
   private pressed: Element | null = null;
   private patched: Element[] = [];
@@ -308,19 +310,26 @@ export class GhostUser {
     stage: HTMLElement,
     signal: AbortSignal,
   ) {
+    this.follow();
     const from = this.point ?? to();
+    const home = this.origin;
     const start = performance.now();
     for (;;) {
       const t = Math.min((performance.now() - start) / duration, 1);
       const k = easeInOut(t);
       const end = to();
+      const box = this.region.getBoundingClientRect();
+      const base = {
+        x: from.x + (home ? box.left - home.x : 0),
+        y: from.y + (home ? box.top - home.y : 0),
+      };
       // A slight arc instead of a ruler-straight line.
       const bow = Math.sin(Math.PI * t) * 0.12;
-      const dx = end.x - from.x;
-      const dy = end.y - from.y;
+      const dx = end.x - base.x;
+      const dy = end.y - base.y;
       this.point = {
-        x: from.x + dx * k - dy * bow,
-        y: from.y + dy * k + dx * bow,
+        x: base.x + dx * k - dy * bow,
+        y: base.y + dy * k + dx * bow,
       };
       this.place(stage);
       if (t === 1) return;
@@ -328,11 +337,24 @@ export class GhostUser {
     }
   }
 
+  /** Moves `point` by however far the page has scrolled since it was set. */
+  private follow() {
+    const box = this.region.getBoundingClientRect();
+    if (this.point && this.origin) {
+      this.point = {
+        x: this.point.x + box.left - this.origin.x,
+        y: this.point.y + box.top - this.origin.y,
+      };
+    }
+    this.origin = { x: box.left, y: box.top };
+  }
+
   /** Draws the cursor at `point` and sends the move to whatever is under it. */
   private place(stage: HTMLElement) {
     if (!this.point) return;
     const { x, y } = this.point;
     const box = this.region.getBoundingClientRect();
+    this.origin = { x: box.left, y: box.top };
     this.cursor.style.transform = `translate(${x - box.left}px, ${y - box.top}px)`;
 
     const hit = document.elementFromPoint(x, y);

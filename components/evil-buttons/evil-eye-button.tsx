@@ -324,6 +324,8 @@ export const EvilEyeButton = React.forwardRef<
 
     const blinkNow = React.useCallback(() => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Already mid-blink: let it finish instead of snapping the lids open.
+      if (topLidRef.current?.getAnimations().length) return;
       const timing = { duration: 200 };
       // Animate `scale`, the property Tailwind's scale-y-0 sets; animating
       // transform instead would multiply with it and stay shut at zero.
@@ -510,6 +512,13 @@ export const EvilEyeButton = React.forwardRef<
           aria-hidden
           className={cn("pointer-events-none absolute inset-0 -z-10", eyeClassName)}
         >
+          {/* Static iris until the shader has faded in over it, or for good without WebGL. */}
+          <span
+            className={cn(
+              "absolute inset-0 bg-[radial-gradient(closest-side,black_0_10%,var(--eye)_16%,color-mix(in_oklab,var(--eye)_45%,black)_45%,transparent_80%)]",
+              painted && "opacity-0 transition-opacity delay-500 duration-0",
+            )}
+          />
           <span
             ref={hostRef}
             className={cn(
@@ -517,10 +526,6 @@ export const EvilEyeButton = React.forwardRef<
               painted ? "opacity-100" : "opacity-0",
             )}
           />
-          {/* Static iris until the shader paints, or for good without WebGL. */}
-          {!painted ? (
-            <span className="absolute inset-0 bg-[radial-gradient(closest-side,black_0_10%,var(--eye)_16%,color-mix(in_oklab,var(--eye)_45%,black)_45%,transparent_80%)]" />
-          ) : null}
           {/* Lids close across the whole button, with curved lash lines. */}
           <span
             ref={topLidRef}
