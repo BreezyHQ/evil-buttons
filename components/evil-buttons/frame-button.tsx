@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { ComponentPropsWithoutRef } from "react";
-import { motion, type Variants } from "motion/react";
+import { motion, MotionConfig, type Variants } from "motion/react";
 import { Button } from "@ui-sdk/react/button";
 import Link from "next/link";
 import type { Route } from "next";
@@ -54,16 +54,77 @@ const SPRING = { type: "spring", stiffness: 380, damping: 24 } as const;
 
 // Diagonal light band that sweeps across the face on hover.
 const sweepVariants: Variants = {
-  rest: { x: "-120%", transition: { duration: 0 } },
-  hover: { x: "320%", transition: { duration: 0.9, ease: [0.4, 0, 0.2, 1] } },
-  tap: { x: "320%" },
+  // Fade out wherever it got to, then go back to the start unseen.
+  rest: {
+    x: "-120%",
+    opacity: 0,
+    transition: { opacity: { duration: 0.2 }, x: { duration: 0, delay: 0.2 } },
+  },
+  hover: {
+    x: "320%",
+    opacity: 1,
+    transition: {
+      opacity: { duration: 0 },
+      x: { duration: 0.9, ease: [0.4, 0, 0.2, 1] },
+    },
+  },
+  tap: { x: "320%", opacity: 1 },
 };
 
 const glowVariants: Variants = {
-  rest: { opacity: 0, scale: 0.9 },
-  hover: { opacity: 0.35, scale: 1.08 },
-  tap: { opacity: 0.5, scale: 1 },
+  rest: { opacity: 0 },
+  hover: { opacity: 0.35 },
+  tap: { opacity: 0.5 },
 };
+
+/**
+ * One label for the whole button. Motion's `whileHover` and `whileTap` fall
+ * back to `rest` after a click even with the pointer still over the button, so
+ * the three states are tracked here instead.
+ */
+function useFrameState({
+  onHoverStart,
+  onHoverEnd,
+  onTapStart,
+  onTap,
+  onTapCancel,
+}: Pick<
+  ComponentPropsWithoutRef<typeof motion.button>,
+  "onHoverStart" | "onHoverEnd" | "onTapStart" | "onTap" | "onTapCancel"
+>) {
+  const [hovered, setHovered] = React.useState(false);
+  const [focused, setFocused] = React.useState(false);
+  const [pressed, setPressed] = React.useState(false);
+
+  return {
+    initial: "rest",
+    animate: pressed ? "tap" : hovered || focused ? "hover" : "rest",
+    onHoverStart: (event, info) => {
+      setHovered(true);
+      onHoverStart?.(event, info);
+    },
+    onHoverEnd: (event, info) => {
+      setHovered(false);
+      onHoverEnd?.(event, info);
+    },
+    onTapStart: (event, info) => {
+      setPressed(true);
+      onTapStart?.(event, info);
+    },
+    onTap: (event, info) => {
+      setPressed(false);
+      onTap?.(event, info);
+    },
+    onTapCancel: (event, info) => {
+      setPressed(false);
+      onTapCancel?.(event, info);
+    },
+    onFocusCapture: (event: React.FocusEvent<HTMLElement>) => {
+      setFocused(event.currentTarget.matches(":focus-visible"));
+    },
+    onBlurCapture: () => setFocused(false),
+  } satisfies ComponentPropsWithoutRef<typeof motion.button>;
+}
 
 export function FrameButton({
   children,
@@ -75,6 +136,7 @@ export function FrameButton({
   hoverOffset = 5,
   ...props
 }: FrameButtonProps) {
+  const frameState = useFrameState(props);
   const classes = cn(
     "group/frame relative inline-flex cursor-pointer items-center justify-center border px-8 py-3.5 text-xs font-medium tracking-[0.22em] uppercase no-underline outline-none select-none",
     // Press eases in fast; release springs back on the slower base curve.
@@ -85,13 +147,15 @@ export function FrameButton({
   );
 
   const content = (
-    <>
+    // Reduced motion: the fades stay, nothing travels.
+    <MotionConfig reducedMotion="user">
       {glow ? (
         <motion.span
           aria-hidden
           variants={glowVariants}
           transition={SPRING}
-          className="pointer-events-none absolute inset-0 -z-10 bg-foreground blur-2xl"
+          // A shadow, because it only paints outside the box: no z-index needed.
+          className="pointer-events-none absolute inset-0 text-foreground shadow-[0_0_80px_currentColor]"
         />
       ) : null}
       <span
@@ -107,16 +171,8 @@ export function FrameButton({
         {children}
       </span>
       <FrameMarkers size={size} offset={offset} hoverOffset={hoverOffset} />
-    </>
+    </MotionConfig>
   );
-
-  const motionProps = {
-    initial: "rest",
-    animate: "rest",
-    whileHover: "hover",
-    whileTap: "tap",
-    whileFocus: "hover",
-  } as const;
 
   if (props.as === "link") {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -125,8 +181,8 @@ export function FrameButton({
       <MotionLink
         href={href}
         className={classes}
-        {...motionProps}
         {...anchorProps}
+        {...frameState}
       >
         {content}
       </MotionLink>
@@ -147,7 +203,7 @@ export function FrameButton({
           : undefined
       }
       className={classes}
-      render={<motion.button {...motionProps} {...buttonProps} />}
+      render={<motion.button {...buttonProps} {...frameState} />}
     >
       {content}
     </Button>

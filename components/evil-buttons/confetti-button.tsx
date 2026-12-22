@@ -115,7 +115,7 @@ export const ConfettiButton = React.forwardRef<HTMLButtonElement, ConfettiButton
             className={cn(
               "size-3.5 text-neutral-50/45 transition-[rotate,scale,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]",
               "group-hover/confetti:rotate-12 group-hover/confetti:text-neutral-50/75",
-              "group-data-firing/confetti:scale-125 group-data-firing/confetti:rotate-45 group-data-firing/confetti:text-amber-200 motion-reduce:transform-none",
+              "group-data-firing/confetti:scale-125 group-data-firing/confetti:rotate-45 group-data-firing/confetti:text-amber-200 motion-reduce:rotate-none! motion-reduce:scale-none!",
             )}
           >
             <path d="M8 1.5c.3 2.9 1.6 4.2 4.5 4.5-2.9.3-4.2 1.6-4.5 4.5-.3-2.9-1.6-4.2-4.5-4.5 2.9-.3 4.2-1.6 4.5-4.5Z" />

@@ -191,12 +191,14 @@ export const MorphStatusButton = React.forwardRef<
       "",
     );
 
+    // While loading it's `aria-disabled`, because `disabled` would drop keyboard focus.
     return (
       <Button
         ref={ref}
         type="button"
         onClick={handleClick}
-        disabled={disabled || status === "loading"}
+        disabled={disabled}
+        aria-disabled={status === "loading" || undefined}
         aria-live="polite"
         aria-busy={status === "loading"}
         data-state={status}
@@ -209,7 +211,7 @@ export const MorphStatusButton = React.forwardRef<
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
           // In flight, not disabled: stay solid with a dimmed label.
           status === "loading" &&
-            "text-neutral-50/70 hover:brightness-100 disabled:opacity-100",
+            "cursor-not-allowed text-neutral-50/70 hover:brightness-100 active:scale-100 active:brightness-100 disabled:opacity-100",
           // Error keeps the dark face; a red label and inner ring carry the blame.
           status === "error" &&
             "text-red-300 shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(248_113_113/0.35)]",
@@ -223,37 +225,34 @@ export const MorphStatusButton = React.forwardRef<
           {widest}
         </span>
 
-        <span className="absolute inset-0 flex items-center justify-center gap-2">
-          {icon ? (
-            <span className="relative inline-flex size-4 items-center justify-center">
-              <AnimatePresence initial={false} mode="wait">
+        {/* Icon and label swap as one, so neither slides when the other leaves. */}
+        <span className="absolute inset-0 flex items-center justify-center">
+          <AnimatePresence initial={false} mode="wait">
+            <motion.span
+              key={status}
+              initial={reduceMotion ? false : { y: 8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={
+                reduceMotion
+                  ? undefined
+                  : { y: -8, opacity: 0, transition: { duration: 0.12 } }
+              }
+              transition={{ duration: 0.16 }}
+              className="inline-flex items-center gap-2 whitespace-nowrap"
+            >
+              {icon ? (
                 <motion.span
-                  key={status}
-                  initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={reduceMotion ? undefined : { scale: 0.4, opacity: 0 }}
+                  initial={reduceMotion ? false : { scale: 0.4 }}
+                  animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 380, damping: 22 }}
-                  className="inline-flex"
+                  className="inline-flex size-4 items-center justify-center"
                 >
                   {icon}
                 </motion.span>
-              </AnimatePresence>
-            </span>
-          ) : null}
-          <span className="relative inline-block">
-            <AnimatePresence initial={false} mode="wait">
-              <motion.span
-                key={status}
-                initial={reduceMotion ? false : { y: 8, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={reduceMotion ? undefined : { y: -8, opacity: 0 }}
-                transition={{ duration: 0.16 }}
-                className="inline-block whitespace-nowrap"
-              >
-                {currentLabel}
-              </motion.span>
-            </AnimatePresence>
-          </span>
+              ) : null}
+              {currentLabel}
+            </motion.span>
+          </AnimatePresence>
         </span>
       </Button>
     );

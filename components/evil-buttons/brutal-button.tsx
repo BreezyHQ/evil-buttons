@@ -48,10 +48,11 @@ export const BrutalButton = React.forwardRef<HTMLButtonElement, BrutalButtonProp
           onClick?.(event as React.MouseEvent<HTMLButtonElement>);
         }}
         className={cn(
-          "inline-flex items-center justify-center px-6 py-3 font-bold transition-all duration-200 ease-in-out",
+          "inline-flex items-center justify-center px-6 py-3 font-bold transition-[translate,scale,box-shadow,background-color,border-color,color] duration-200 ease-out active:duration-100 motion-reduce:transition-none",
           hasBorder ? "border-2" : "border-0",
           hasShadow
-            ? "shadow-[4px_4px_0px_var(--btn-shadow)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_var(--btn-shadow)] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none"
+            ? // The `after` margin moves with the button, so its edges can't slip out from under the cursor.
+              "relative after:absolute after:-inset-1.5 after:content-[''] shadow-[4px_4px_0px_var(--btn-shadow)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_var(--btn-shadow)] active:translate-x-[4px] active:translate-y-[4px] active:shadow-[0px_0px_0px_var(--btn-shadow)]"
             : "active:scale-95",
           className
         )}

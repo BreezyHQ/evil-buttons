@@ -4,6 +4,9 @@ import * as React from "react";
 import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
+/** How long the fill takes to drain after an early release. */
+const DRAIN_MS = 260;
+
 type HoldState = "idle" | "holding" | "success";
 
 export interface HoldButtonProps
@@ -52,6 +55,7 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       successLabel = "Deleted",
       onConfirm,
       onAbort,
+      onBlur,
       resetAfter = 1400,
       className,
       disabled,
@@ -68,6 +72,8 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
     const rafRef = React.useRef<number | null>(null);
     const startRef = React.useRef(0);
     const progressRef = React.useRef(0);
+    const drainFromRef = React.useRef(0);
+    const shakeRef = React.useRef<Animation | null>(null);
     const resetTimeoutRef = React.useRef<number | null>(null);
 
     const setButtonRef = (node: HTMLButtonElement | null) => {
@@ -104,12 +110,12 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       }
     };
 
-    const setFill = (value: number, animated: boolean) => {
+    const setFill = (value: number, animated: boolean, shown = value) => {
       progressRef.current = value;
       const node = fillRef.current;
       if (!node) return;
-      node.style.transition = animated ? "width 260ms ease-out" : "none";
-      node.style.width = `${value * 100}%`;
+      node.style.transition = animated ? `width ${DRAIN_MS}ms ease-out` : "none";
+      node.style.width = `${shown * 100}%`;
     };
 
     const complete = () => {
@@ -126,8 +132,12 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
     };
 
     const tick = (now: number) => {
-      const value = Math.min((now - startRef.current) / duration, 1);
-      setFill(value, false);
+      const elapsed = Math.max(0, now - startRef.current);
+      const value = Math.min(elapsed / duration, 1);
+      // Pressed again mid-drain: what's left keeps draining until the new hold
+      // overtakes it, so the fill never jumps. The hold still takes full time.
+      const left = drainFromRef.current * Math.max(0, 1 - elapsed / DRAIN_MS);
+      setFill(value, false, Math.max(value, left));
       if (value >= 1) {
         complete();
         return;
@@ -142,7 +152,11 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       }
       setState("holding");
       startRef.current = performance.now();
-      setFill(0, false);
+      const fill = fillRef.current;
+      const track = fill?.parentElement?.clientWidth;
+      drainFromRef.current = fill && track ? fill.offsetWidth / track : 0;
+      setFill(0, false, drainFromRef.current);
+      shakeRef.current?.cancel();
       stopLoop();
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -153,7 +167,11 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       const reached = progressRef.current;
       setState("idle");
       setFill(0, true);
-      buttonRef.current?.animate?.(
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        onAbort?.(reached);
+        return;
+      }
+      shakeRef.current = buttonRef.current?.animate?.(
         [
           { transform: "translateX(0)" },
           { transform: "translateX(-4px)" },
@@ -163,7 +181,7 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
           { transform: "translateX(0)" },
         ],
         { duration: 300, easing: "ease-in-out" },
-      );
+      ) ?? null;
       onAbort?.(reached);
     };
 
@@ -194,6 +212,11 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
         onPointerUp={cancelHold}
         onPointerCancel={cancelHold}
         onLostPointerCapture={cancelHold}
+        onBlur={(e) => {
+          // Focus left mid-hold, so the key release will never arrive.
+          cancelHold();
+          onBlur?.(e);
+        }}
         onKeyDown={(e) => {
           if ((e.key === " " || e.key === "Enter") && !e.repeat) {
             e.preventDefault();

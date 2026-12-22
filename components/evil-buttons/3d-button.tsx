@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, type HTMLMotionProps } from "motion/react";
+import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { Button } from "@ui-sdk/react/button";
 
 import { cn } from "@/lib/utils";
@@ -25,6 +25,9 @@ export function ThreeDButton({
   type,
   ...props
 }: ThreeDButtonProps) {
+  // Reduced motion still shows the press, without the travel in between.
+  const transition = useReducedMotion() ? { duration: 0 } : pressTransition;
+
   return (
     <Button
       type={type}
@@ -60,7 +63,7 @@ export function ThreeDButton({
           hover: { y: 1 },
           tap: { y: -1 },
         }}
-        transition={pressTransition}
+        transition={transition}
         className="absolute inset-x-0 bottom-0 top-1.5 -z-10 rounded-full bg-zinc-950 dark:bg-white"
       />
       {/* Face (top layer / button surface) */}
@@ -72,7 +75,7 @@ export function ThreeDButton({
           hover: { y: -2 },
           tap: { y: 6 },
         }}
-        transition={pressTransition}
+        transition={transition}
         className={cn(
           "relative z-10 inline-flex w-full items-center justify-center overflow-hidden rounded-full px-7 py-3",
           "bg-zinc-50 text-sm font-semibold text-zinc-950 dark:bg-zinc-900 dark:text-white",
@@ -90,7 +93,7 @@ export function ThreeDButton({
             hover: { opacity: 0.3, scaleX: 0.45 },
             tap: { opacity: 1, scaleX: 1 },
           }}
-          transition={pressTransition}
+          transition={transition}
           className="pointer-events-none absolute inset-y-1 left-1/2 w-10 -translate-x-1/2 rounded-full bg-zinc-950/10 dark:bg-white/20 blur-sm"
         />
         {/* Sheen / gloss stripe */}
@@ -102,7 +105,7 @@ export function ThreeDButton({
             hover: { opacity: 0.75, x: "-35%" },
             tap: { opacity: 0.9, x: "82%" },
           }}
-          transition={pressTransition}
+          transition={transition}
           className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-transparent via-white to-transparent dark:via-white/20"
         />
         {/* Label */}
@@ -112,7 +115,7 @@ export function ThreeDButton({
             hover: { y: -1 },
             tap: { y: 1 },
           }}
-          transition={pressTransition}
+          transition={transition}
           className="relative z-10"
         >
           {children}

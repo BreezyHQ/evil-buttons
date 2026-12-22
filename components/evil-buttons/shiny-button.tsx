@@ -54,8 +54,8 @@ const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
         type={type}
         onClick={handleClick}
         className={cn(
-          "group/shiny relative inline-flex cursor-pointer rounded-2xl bg-linear-0 from-indigo-500 to-indigo-800 p-1 text-sm font-medium text-white outline-none select-none transition-[transform] duration-100",
-          "active:translate-y-0.5 active:scale-[0.99]",
+          "group/shiny relative inline-flex cursor-pointer rounded-2xl bg-linear-0 from-indigo-500 to-indigo-800 p-1 text-sm font-medium text-white outline-none select-none transition-[translate,scale] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] motion-reduce:transition-none",
+          "active:translate-y-0.5 active:scale-[0.99] active:duration-100 active:ease-out",
           "focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
           className,
         )}

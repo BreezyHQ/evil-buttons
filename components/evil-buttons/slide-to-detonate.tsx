@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   animate,
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useTransform,
@@ -104,7 +105,7 @@ const TRACK_PADDING = 4;
 /** Keyboard step as a fraction of the track. */
 const KEY_STEP = 0.1;
 /** Farthest in px the handle stretches when pulled back past the start. */
-const PULL_BACK = 10;
+const PULL_BACK = TRACK_PADDING;
 
 const SNAP_BACK: Transition = { type: "spring", stiffness: 520, damping: 34, mass: 0.7 };
 const SNAP_END: Transition = { type: "spring", stiffness: 700, damping: 40 };
@@ -188,6 +189,10 @@ export const SlideToDetonate = React.forwardRef<
     const reduceMotion = useReducedMotion();
 
     const trackRef = React.useRef<HTMLDivElement | null>(null);
+    const inView = useInView(trackRef);
+    const shimmering = inView && !reduceMotion && !disabled;
+    // Where the last arrow key sent the handle, so quick presses add up.
+    const keyTargetRef = React.useRef<number | null>(null);
     const resetTimeoutRef = React.useRef<number | null>(null);
     const controlsRef = React.useRef<AnimationPlaybackControls | null>(null);
     // Pointer x at which the handle would sit at the start of the track.
@@ -267,6 +272,7 @@ export const SlideToDetonate = React.forwardRef<
     };
 
     const fire = () => {
+      keyTargetRef.current = null;
       setArmedState(false);
       setState("success");
       moveTo(range, SNAP_END);
@@ -299,6 +305,7 @@ export const SlideToDetonate = React.forwardRef<
       const current = clamp01(x.get() / range);
       originRef.current = event.clientX - unresist(current, resistance) * range;
       draggingRef.current = true;
+      keyTargetRef.current = null;
       setState("sliding");
     };
 
@@ -324,11 +331,17 @@ export const SlideToDetonate = React.forwardRef<
       release();
     };
 
+    // The system took the pointer away: that's not a release, so never fire.
+    const handlePointerCancel = () => {
+      setArmedState(false);
+      handlePointerEnd();
+    };
+
     const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
       onKeyDown?.(event);
       if (locked || range <= 0 || event.defaultPrevented) return;
 
-      const current = clamp01(x.get() / range);
+      const current = keyTargetRef.current ?? clamp01(x.get() / range);
       let next: number | null = null;
       if (event.key === "ArrowRight" || event.key === "ArrowUp") next = current + KEY_STEP;
       else if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = current - KEY_STEP;
@@ -342,12 +355,14 @@ export const SlideToDetonate = React.forwardRef<
         fire();
         return;
       }
+      keyTargetRef.current = next;
       setState(next > 0 ? "sliding" : "idle");
       moveTo(next * range, followSpring(smoothness));
     };
 
     const handleBlur = (event: React.FocusEvent<HTMLButtonElement>) => {
       onBlur?.(event);
+      keyTargetRef.current = null;
       // Keyboard progress doesn't linger once focus leaves.
       if (!isSuccess && x.get() !== 0) {
         setArmedState(false);
@@ -389,11 +404,15 @@ export const SlideToDetonate = React.forwardRef<
               }}
               // A slow shimmer sweeping toward the end, like "slide to unlock".
               animate={
-                reduceMotion || disabled
-                  ? { backgroundPosition: "50% 0" }
-                  : { backgroundPosition: ["100% 0", "0% 0"] }
+                shimmering
+                  ? { backgroundPosition: ["100% 0", "0% 0"] }
+                  : { backgroundPosition: "50% 0" }
               }
-              transition={{ duration: 2.6, ease: "linear", repeat: Infinity }}
+              transition={
+                shimmering
+                  ? { duration: 2.6, ease: "linear", repeat: Infinity }
+                  : { duration: 0 }
+              }
               className="bg-clip-text text-transparent"
             >
               {labelText}
@@ -417,7 +436,7 @@ export const SlideToDetonate = React.forwardRef<
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
+          onPointerCancel={handlePointerCancel}
           onLostPointerCapture={handlePointerEnd}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}

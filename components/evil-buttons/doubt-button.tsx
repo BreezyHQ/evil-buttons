@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   AnimatePresence,
   motion,
+  useAnimate,
   useReducedMotion,
   type Variants,
 } from "motion/react";
@@ -63,6 +64,13 @@ const labelVariants: Variants = {
   exit: { y: -8, opacity: 0 },
 };
 
+// Reduced motion keeps the fade and drops the slide.
+const stillVariants: Variants = {
+  enter: { y: 0, opacity: 0 },
+  center: { y: 0, opacity: 1 },
+  exit: { y: 0, opacity: 0 },
+};
+
 export const DoubtButton = React.forwardRef<
   HTMLButtonElement,
   DoubtButtonProps
@@ -87,7 +95,7 @@ export const DoubtButton = React.forwardRef<
     // 0 = idle; 1..steps show confirmations[index - 1]; clicking the last fires.
     const [index, setIndex] = React.useState(0);
     const [state, setState] = React.useState<DoubtState>("idle");
-    const [shakeKey, setShakeKey] = React.useState(0);
+    const [shakeScope, shake] = useAnimate<HTMLSpanElement>();
 
     const resetTimeoutRef = React.useRef<number | null>(null);
 
@@ -114,7 +122,13 @@ export const DoubtButton = React.forwardRef<
       if (index < steps) {
         setIndex((i) => i + 1);
         setState("doubting");
-        setShakeKey((k) => k + 1);
+        if (!reduceMotion) {
+          shake(
+            shakeScope.current,
+            { x: [0, -4, 4, -2, 2, 0] },
+            { duration: 0.3, ease: "easeInOut" },
+          );
+        }
         return;
       }
 
@@ -138,10 +152,17 @@ export const DoubtButton = React.forwardRef<
     // Share of doubts answered, drawn as a hairline along the bottom edge.
     const progress = isSuccess ? 1 : steps === 0 ? 0 : index / steps;
 
+    const idleLabel = children ?? label;
+    const doneLabel = (
+      <span className="inline-flex items-center gap-1.5">
+        <CheckIcon />
+        {successLabel}
+      </span>
+    );
     const currentLabel: React.ReactNode = isSuccess
-      ? successLabel
+      ? doneLabel
       : index === 0
-        ? (children ?? label)
+        ? idleLabel
         : confirmations[index - 1];
 
     // A stable key so AnimatePresence animates between distinct prompts.
@@ -166,47 +187,31 @@ export const DoubtButton = React.forwardRef<
         )}
         {...props}
       >
-        <motion.span
-          key={shakeKey}
-          animate={
-            reduceMotion || shakeKey === 0 || isSuccess
-              ? undefined
-              : { x: [0, -4, 4, -2, 2, 0] }
-          }
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-          className="inline-flex items-center gap-1.5"
-        >
-          {isSuccess ? <CheckIcon /> : null}
-          <span className="relative inline-grid">
-            {/* Invisible widest prompt reserves width so the button never jumps. */}
+        <span ref={shakeScope} className="relative inline-grid">
+          {/* Every prompt, invisible in one cell: the widest sets the width. */}
+          {[idleLabel, ...confirmations, doneLabel].map((candidate, i) => (
             <span
+              key={i}
               aria-hidden
               className="invisible col-start-1 row-start-1 whitespace-nowrap"
             >
-              {[label, successLabel, ...confirmations].reduce<React.ReactNode>(
-                (widest, candidate) =>
-                  String(extractText(candidate)).length >
-                  String(extractText(widest)).length
-                    ? candidate
-                    : widest,
-                "",
-              )}
+              {candidate}
             </span>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={labelKey}
-                variants={reduceMotion ? undefined : labelVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.18, ease: "easeOut" }}
-                className="col-start-1 row-start-1 whitespace-nowrap text-center"
-              >
-                {currentLabel}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-        </motion.span>
+          ))}
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={labelKey}
+              variants={reduceMotion ? stillVariants : labelVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="col-start-1 row-start-1 whitespace-nowrap text-center"
+            >
+              {currentLabel}
+            </motion.span>
+          </AnimatePresence>
+        </span>
 
         {steps > 0 && (
           <span
@@ -219,22 +224,6 @@ export const DoubtButton = React.forwardRef<
     );
   },
 );
-
-function extractText(node: React.ReactNode): string {
-  if (node === null || node === undefined || typeof node === "boolean") {
-    return "";
-  }
-  if (typeof node === "string" || typeof node === "number") {
-    return String(node);
-  }
-  if (Array.isArray(node)) {
-    return node.map(extractText).join("");
-  }
-  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
-    return extractText(node.props.children);
-  }
-  return "";
-}
 
 DoubtButton.displayName = "DoubtButton";
 

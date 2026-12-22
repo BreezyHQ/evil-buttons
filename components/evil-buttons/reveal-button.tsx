@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
@@ -74,6 +74,7 @@ export const RevealButton = React.forwardRef<
     },
     ref,
   ) => {
+    const reduceMotion = useReducedMotion();
     const [revealed, setRevealed] = React.useState(false);
     const surface = surfaces[variant];
 
@@ -125,7 +126,7 @@ export const RevealButton = React.forwardRef<
         aria-live="polite"
         data-state={revealed ? "revealed" : "hidden"}
         className={cn(
-          "group relative inline-flex min-w-40 cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-xl px-3 py-2 text-xs outline-none select-none sm:min-w-64 sm:gap-4 sm:px-4 sm:py-2.5 sm:text-sm",
+          "group relative inline-flex min-w-44 cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-xl px-3 py-2 text-xs outline-none select-none sm:min-w-65 sm:gap-4 sm:px-4 sm:py-2.5 sm:text-sm",
           surface.base,
           "transition-[scale,filter,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
           "active:scale-[0.98] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100",
@@ -149,9 +150,9 @@ export const RevealButton = React.forwardRef<
           <AnimatePresence initial={false} mode="wait">
             <motion.span
               key={revealed ? "secret" : "masked"}
-              initial={{ y: 6, opacity: 0, filter: "blur(4px)" }}
+              initial={{ opacity: 0, ...(!reduceMotion && { y: 6, filter: "blur(4px)" }) }}
               animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-              exit={{ y: -6, opacity: 0, filter: "blur(4px)" }}
+              exit={{ opacity: 0, ...(!reduceMotion && { y: -6, filter: "blur(4px)" }) }}
               transition={{ duration: 0.16 }}
               className={cn(
                 "block max-w-28 truncate font-mono text-xs font-semibold sm:max-w-44 sm:text-sm",

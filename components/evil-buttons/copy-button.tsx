@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
@@ -133,64 +133,67 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
         )}
         {...props}
       >
-        <AnimatePresence>
-          {showValue && state === "copied" ? (
-            <motion.span
-              aria-hidden
-              className="pointer-events-none absolute bottom-full left-1/2 mb-2 max-w-56 -translate-x-1/2 truncate rounded-md bg-foreground px-2 py-1 font-mono text-[11px] leading-4 text-background"
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -2 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-            >
-              {value}
-            </motion.span>
-          ) : null}
-        </AnimatePresence>
+        {/* Reduced motion: keep the fades, drop the movement. */}
+        <MotionConfig reducedMotion="user">
+          <AnimatePresence>
+            {showValue && state === "copied" ? (
+              <motion.span
+                aria-hidden
+                className="pointer-events-none absolute bottom-full left-1/2 mb-2 max-w-56 -translate-x-1/2 truncate rounded-md bg-foreground px-2 py-1 font-mono text-[11px] leading-4 text-background"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -2 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+              >
+                {value}
+              </motion.span>
+            ) : null}
+          </AnimatePresence>
 
-        {/* All icons stay mounted and crossfade in place, so nothing reflows. */}
-        <span aria-hidden className="grid size-4 shrink-0">
-          {STATES.map((key) => (
-            <motion.svg
-              key={key}
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="col-start-1 row-start-1 size-4"
-              initial={false}
-              animate={
-                state === key
-                  ? { opacity: 1, scale: 1 }
-                  : { opacity: 0, scale: 0.5 }
-              }
-              transition={SWAP}
-            >
-              {ICONS[key]}
-            </motion.svg>
-          ))}
-        </span>
+          {/* All icons stay mounted and crossfade in place, so nothing reflows. */}
+          <span aria-hidden className="grid size-4 shrink-0">
+            {STATES.map((key) => (
+              <motion.svg
+                key={key}
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="col-start-1 row-start-1 size-4"
+                initial={false}
+                animate={
+                  state === key
+                    ? { opacity: 1, scale: 1 }
+                    : { opacity: 0, scale: 0.5 }
+                }
+                transition={SWAP}
+              >
+                {ICONS[key]}
+              </motion.svg>
+            ))}
+          </span>
 
-        {/* Every label is stacked in one cell; the widest sets the width. */}
-        <span className="grid">
-          {STATES.map((key) => (
-            <motion.span
-              key={key}
-              aria-hidden={state !== key}
-              className="col-start-1 row-start-1 whitespace-nowrap"
-              initial={false}
-              animate={
-                state === key ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }
-              }
-              transition={{ duration: 0.15, ease: "easeOut" }}
-            >
-              {labels[key]}
-            </motion.span>
-          ))}
-        </span>
+          {/* Every label is stacked in one cell; the widest sets the width. */}
+          <span className="grid">
+            {STATES.map((key) => (
+              <motion.span
+                key={key}
+                aria-hidden={state !== key}
+                className="col-start-1 row-start-1 whitespace-nowrap"
+                initial={false}
+                animate={
+                  state === key ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }
+                }
+                transition={{ duration: 0.15, ease: "easeOut" }}
+              >
+                {labels[key]}
+              </motion.span>
+            ))}
+          </span>
+        </MotionConfig>
 
         <span role="status" className="sr-only">
           {state === "copied"

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, MotionConfig } from "motion/react";
 import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
@@ -154,27 +154,30 @@ export const HighlightButton = React.forwardRef<
                 "radial-gradient(var(--hl-size) circle at var(--hl-x, 50%) var(--hl-y, 50%), var(--hl-color), transparent 70%)",
             }}
           />
-          {ripples.map((ripple) => (
-            <motion.span
-              key={ripple.id}
-              className="absolute rounded-full"
-              style={{
-                left: ripple.x - ripple.size / 2,
-                top: ripple.y - ripple.size / 2,
-                width: ripple.size,
-                height: ripple.size,
-                background: "var(--hl-color)",
-              }}
-              initial={{ scale: 0, opacity: 1 }}
-              animate={{ scale: 1, opacity: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              onAnimationComplete={() =>
-                setRipples((current) =>
-                  current.filter(({ id }) => id !== ripple.id),
-                )
-              }
-            />
-          ))}
+          {/* Reduced motion: keep the fades, drop the movement. */}
+          <MotionConfig reducedMotion="user">
+            {ripples.map((ripple) => (
+              <motion.span
+                key={ripple.id}
+                className="absolute rounded-full"
+                style={{
+                  left: ripple.x - ripple.size / 2,
+                  top: ripple.y - ripple.size / 2,
+                  width: ripple.size,
+                  height: ripple.size,
+                  background: "var(--hl-color)",
+                }}
+                initial={{ scale: 0, opacity: 1 }}
+                animate={{ scale: 1, opacity: 0 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                onAnimationComplete={() =>
+                  setRipples((current) =>
+                    current.filter(({ id }) => id !== ripple.id),
+                  )
+                }
+              />
+            ))}
+          </MotionConfig>
         </span>
         {/* Border that lights up near the cursor. */}
         <span

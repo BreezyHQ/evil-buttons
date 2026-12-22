@@ -8,6 +8,7 @@ import {
     type ButtonHTMLAttributes,
     type CSSProperties,
     type MouseEvent,
+    type PointerEvent,
 } from "react";
 import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
@@ -98,8 +99,8 @@ export function GlitchButton({
     trigger = "hover",
     scanlines = true,
     style,
-    onMouseEnter,
-    onMouseLeave,
+    onPointerEnter,
+    onPointerLeave,
     onClick,
     ...props
 }: GlitchButtonProps) {
@@ -107,6 +108,9 @@ export function GlitchButton({
     const [bursting, setBursting] = useState(false);
     const [hovered, setHovered] = useState(false);
     const hoverRef = useRef(false);
+    const tapTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+    useEffect(() => () => clearTimeout(tapTimerRef.current), []);
 
     useEffect(() => {
         injectKeyframes();
@@ -140,30 +144,35 @@ export function GlitchButton({
 
     const hoverDriven = trigger !== "always";
 
-    const handleMouseEnter = (event: MouseEvent<HTMLButtonElement>) => {
-        if (hoverDriven && !reduceMotion) {
+    const handlePointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === "touch") {
+            // A finger never "leaves", so a tap plays one burst instead.
+            if (hoverDriven && !reduceMotion) {
+                setBursting(true);
+                clearTimeout(tapTimerRef.current);
+                tapTimerRef.current = setTimeout(() => setBursting(false), glitchDuration);
+            }
+        } else if (hoverDriven && !reduceMotion) {
             hoverRef.current = true;
             setHovered(true);
         }
-        onMouseEnter?.(event);
+        onPointerEnter?.(event);
     };
 
-    const handleMouseLeave = (event: MouseEvent<HTMLButtonElement>) => {
-        if (hoverDriven && !reduceMotion) {
+    const handlePointerLeave = (event: PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType !== "touch" && hoverDriven && !reduceMotion) {
             hoverRef.current = false;
             setHovered(false);
             setBursting(false);
         }
-        onMouseLeave?.(event);
+        onPointerLeave?.(event);
     };
 
     const active = reduceMotion
         ? false
         : trigger === "always"
             ? true
-            : trigger === "hover"
-                ? hovered
-                : bursting || hovered;
+            : bursting || hovered;
 
     const burst = `${Math.round(glitchDuration * 0.7)}ms`;
     const [channelA, channelB] = colors;
@@ -183,8 +192,8 @@ export function GlitchButton({
                     ? (event) => onClick(event as MouseEvent<HTMLButtonElement>)
                     : undefined
             }
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
+            onPointerEnter={handlePointerEnter}
+            onPointerLeave={handlePointerLeave}
             className={cn(
                 "relative inline-flex h-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-6 font-mono text-xs font-semibold tracking-widest text-neutral-50 uppercase select-none",
                 // Graded dark surface: one dark hairline.

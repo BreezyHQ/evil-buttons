@@ -77,7 +77,10 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
     const reach = Math.max(radius, 1) * strength;
     const rotateY = useTransform(x, [-reach, reach], [-tilt, tilt]);
     const rotateX = useTransform(y, [-reach, reach], [tilt, -tilt]);
-    const glow = useMotionTemplate`radial-gradient(120px circle at ${glowX}px ${glowY}px, color-mix(in oklab, var(--foreground) 12%, transparent), transparent 70%)`;
+    // The cursor is measured from the resting spot, but the face has moved.
+    const spotX = useTransform(() => glowX.get() - x.get());
+    const spotY = useTransform(() => glowY.get() - y.get());
+    const glow = useMotionTemplate`radial-gradient(120px circle at ${spotX}px ${spotY}px, color-mix(in oklab, var(--foreground) 12%, transparent), transparent 70%)`;
 
     React.useEffect(() => {
       if (reduceMotion || disabled) return;
@@ -122,10 +125,13 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       document.documentElement.addEventListener("pointerleave", release);
       window.addEventListener("blur", release);
+      // Scrolling moves the button away without a pointermove.
+      window.addEventListener("scroll", release, { passive: true, capture: true });
       return () => {
         window.removeEventListener("pointermove", onPointerMove);
         document.documentElement.removeEventListener("pointerleave", release);
         window.removeEventListener("blur", release);
+        window.removeEventListener("scroll", release, { capture: true });
         release();
       };
     }, [

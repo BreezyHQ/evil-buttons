@@ -51,7 +51,23 @@ const cornerNotchMask = [
   `radial-gradient(circle ${NOTCH}px at 100% 100%, transparent ${NOTCH}px, black ${NOTCH + 0.5}px)`,
 ].join(", ");
 
+/** The same outline as a path. Masks leave a faint line at the cut corners once the halves tilt; this doesn't, where `shape()` is supported. */
+const far = `calc(100% - ${NOTCH}px)`;
+const notchPath = [
+  `shape(from ${NOTCH}px 0`,
+  `hline to ${far}`,
+  `arc to 100% ${NOTCH}px of ${NOTCH}px ccw`,
+  `vline to ${far}`,
+  `arc to ${far} 100% of ${NOTCH}px ccw`,
+  `hline to ${NOTCH}px`,
+  `arc to 0 ${far} of ${NOTCH}px ccw`,
+  `vline to ${NOTCH}px`,
+  `arc to ${NOTCH}px 0 of ${NOTCH}px ccw`,
+  "close)",
+].join(", ");
+
 const notchStyle: React.CSSProperties = {
+  clipPath: notchPath,
   WebkitMaskImage: cornerNotchMask,
   maskImage: cornerNotchMask,
   WebkitMaskRepeat: "no-repeat",
