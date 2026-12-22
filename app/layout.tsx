@@ -56,11 +56,11 @@ const pixelVar = Pixelify_Sans({
 export const metadata: Metadata = {
   ...rootMetadata,
   title: {
-    default: "Evil Buttons — Animated button components for shadcn/ui",
+    default: "Evil Buttons — Animated button components for shadcn/ui and GPUI",
     template: "%s | Evil Buttons",
   },
   description:
-    "Interactive, animated button components for shadcn/ui, built with React, Tailwind CSS and Motion. Live previews, documented props and one-command installs. Open source.",
+    "Interactive, animated button components for shadcn/ui (React, Tailwind CSS and Motion) and GPUI (Rust). Live previews, documented props and one-command installs. Open source.",
 };
 
 // Runs before paint so the persisted/system theme is applied without a flash of

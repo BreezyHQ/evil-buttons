@@ -5,9 +5,9 @@ const DEFAULT_SITE_URL = "https://www.evilbuttons.com";
 export const siteConfig = {
   name: "Evil Buttons",
   shortName: "EvilButtons",
-  tagline: "Animated button components for shadcn/ui",
+  tagline: "Animated button components for shadcn/ui and GPUI",
   description:
-    "Interactive, animated button components for shadcn/ui, built with React, Tailwind CSS and Motion. Live previews, documented props and one-command installs. Open source.",
+    "Interactive, animated button components for shadcn/ui (React, Tailwind CSS and Motion) and GPUI (Rust). Live previews, documented props and one-command installs. Open source.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/$/, ""),
   locale: "en_US",
   github: "https://github.com/BreezyHQ/evil-buttons",
@@ -33,6 +33,10 @@ export const siteConfig = {
     "react component library",
     "copy paste components",
     "interactive buttons",
+    "gpui",
+    "gpui components",
+    "zed gpui",
+    "rust ui components",
   ],
 } as const;
 
