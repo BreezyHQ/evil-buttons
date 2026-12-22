@@ -13,15 +13,15 @@ export interface RansomButtonProps
 
 /** Clippings from different papers. */
 const CUTTINGS = [
-  "bg-[#efe6d2] text-[#1b1713] font-[Georgia,serif] font-bold",
-  "bg-[#c8261b] text-[#fff4e6] font-[Impact,'Arial_Narrow',sans-serif] uppercase",
-  "bg-[#2b2831] text-[#f4eee2] font-['Times_New_Roman',serif] italic font-bold",
-  "bg-[#f4c22b] text-[#17151a] font-['Arial_Black',Arial,sans-serif] font-black uppercase",
-  "bg-[#dde3e8] text-[#17151a] font-['Courier_New',monospace] font-bold",
-  "bg-[#1d5f6b] text-[#f7efdd] font-[Georgia,serif] font-bold uppercase",
-  "bg-[#d9d2c3] text-[#a81d14] font-[Impact,'Arial_Narrow',sans-serif]",
-  "bg-[#e88fa2] text-[#231016] font-['Trebuchet_MS',sans-serif] font-bold uppercase",
-  "bg-[#2b2831] text-[#f4c22b] font-['Arial_Black',Arial,sans-serif] font-black",
+  "bg-[#efe6d2] text-[#1b1713] [font-family:Georgia,serif] font-bold",
+  "bg-[#c8261b] text-[#fff4e6] [font-family:Impact,'Arial_Narrow',sans-serif] uppercase",
+  "bg-[#2b2831] text-[#f4eee2] [font-family:'Times_New_Roman',serif] italic font-bold",
+  "bg-[#f4c22b] text-[#17151a] [font-family:'Arial_Black',Arial,sans-serif] font-black uppercase",
+  "bg-[#dde3e8] text-[#17151a] [font-family:'Courier_New',monospace] font-bold",
+  "bg-[#1d5f6b] text-[#f7efdd] [font-family:Georgia,serif] font-bold uppercase",
+  "bg-[#d9d2c3] text-[#a81d14] [font-family:Impact,'Arial_Narrow',sans-serif]",
+  "bg-[#e88fa2] text-[#231016] [font-family:'Trebuchet_MS',sans-serif] font-bold uppercase",
+  "bg-[#2b2831] text-[#f4c22b] [font-family:'Arial_Black',Arial,sans-serif] font-black",
 ];
 
 /** Cut out by hand, in a hurry. */
