@@ -14,8 +14,12 @@ if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
     | sh -s -- -y --profile minimal --default-toolchain none --no-modify-path
 fi
 export PATH="$CARGO_HOME/bin:$PATH"
+# Install stable outright and make it the default: newer rustup no longer
+# installs the toolchain named in gpui/rust-toolchain.toml on its own.
+rustup toolchain install stable --profile minimal \
+  --target wasm32-unknown-unknown --component rustfmt,clippy
+rustup default stable
 cd "$ROOT/gpui"
-rustup show active-toolchain >/dev/null 2>&1 || rustup toolchain install
 rustc --version
 
 if ! wasm-bindgen --version 2>/dev/null | grep -q "$WASM_BINDGEN_VERSION"; then
