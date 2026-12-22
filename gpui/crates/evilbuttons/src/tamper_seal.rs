@@ -256,7 +256,7 @@ fn clamp_q(q: V2) -> V2 {
 }
 
 /// Clips a polygon to the half-plane where `side(p) >= 0`, recording where it crosses the edge.
-fn clip_polygon(
+pub(crate) fn clip_polygon(
     points: &[V2],
     side: impl Fn(V2) -> f32,
     mut crossings: Option<&mut Vec<V2>>,
@@ -442,7 +442,7 @@ fn lifted_share(q: V2, w: f32, h: f32) -> f32 {
 }
 
 /// Flattens an SVG path into polylines (and whether each was closed).
-fn svg_polylines(d: &str) -> Vec<(Vec<V2>, bool)> {
+pub(crate) fn svg_polylines(d: &str) -> Vec<(Vec<V2>, bool)> {
     let bytes = d.as_bytes();
     let mut i = 0;
     let mut out = Vec::new();
@@ -2129,7 +2129,7 @@ fn stroke_options(width: f32, round: bool) -> StrokeOptions {
         .with_line_join(LineJoin::Round)
 }
 
-fn stroke_runs(
+pub(crate) fn stroke_runs(
     window: &mut Window,
     runs: &[(Vec<V2>, bool)],
     width: f32,

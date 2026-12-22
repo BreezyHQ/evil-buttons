@@ -26,9 +26,15 @@
       addEventListener("keydown", (e) => {
         if (e.key === "Tab" && e.isTrusted) e.stopImmediatePropagation();
       }, true);
+      // A click focuses the demo too, but must not Tab: that would swallow the click.
+      let pointing = false;
+      addEventListener("pointerdown", () => {
+        pointing = true;
+        setTimeout(() => (pointing = false));
+      }, true);
       addEventListener("focus", () => {
         const input = document.querySelector("textarea");
-        if (!input || document.activeElement !== document.body) return;
+        if (pointing || !input || document.activeElement !== document.body) return;
         input.focus();
         const init = { key: "Tab", code: "Tab", keyCode: 9, bubbles: true, cancelable: true };
         input.dispatchEvent(new KeyboardEvent("keydown", init));

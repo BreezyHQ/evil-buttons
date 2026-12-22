@@ -21,14 +21,13 @@ div()
     .child(HoldButton::new("delete").on_confirm(|_, _| delete_account()))
 ```
 
-30 of the 31 Evil Buttons are ported: 3DButton (`ThreeDButton`), AquaButton, AshBurstButton,
+All 31 Evil Buttons are ported: 3DButton (`ThreeDButton`), AquaButton, AshBurstButton,
 BrutalButton, ChromeButton, ClickPowerUp, CommandButton, ConfettiButton, CooldownButton,
 CopyButton, DemonicButton, DitherButton, DoubtButton, EvilEyeButton, FrameButton,
 GlitchButton, HighlightButton, HoldButton, MinecraftButton, MinimalButton,
 MorphStatusButton, MoviePassButton, RealisticSwitch, RevealButton, ShinyButton,
-SlideToDetonate, StickyButton, TamperSealButton, ThrusterButton and TrollButton. The crate
-also ships StretchyButton, which has no React version.
-StarThiefButton is React only for now.
+SlideToDetonate, StarThiefButton, StickyButton, TamperSealButton, ThrusterButton and
+TrollButton. The crate also ships StretchyButton, which has no React version.
 The WebGL, canvas and physics effects of the originals are re-created natively with
 GPUI paint primitives.
 
@@ -41,6 +40,8 @@ element state, so give each one an id that's unique among its siblings.
 ```
 gpui/Cargo.toml             Cargo workspace
 gpui/crates/evilbuttons     the published crate (one module per button in src/)
+gpui/crates/gallery         the demos the docs pages embed, compiled to WebAssembly
+gpui/scripts/build-demo.sh  builds the gallery into public/demo/ (`pnpm demo:build`)
 gpui/rust-toolchain.toml    current stable Rust + the wasm32 target
 ```
 
@@ -57,15 +58,20 @@ cargo clippy -p evilbuttons -- -D warnings
 cargo build --release --target wasm32-unknown-unknown -p evilbuttons
 ```
 
-The gpui.evilbuttons.com docs site and the demo gallery that runs these buttons in the browser
-live in the private [Evil-Buttons-gpui](https://github.com/radiumcoders/Evil-Buttons-gpui) repo.
-It builds the crate straight from this repo as a Cargo git dependency; to try local changes there,
-point it at your checkout with a `[patch]` (see that repo's README).
+The demo gallery and the docs pages live in this repo too. To see your changes in the docs, run
+`pnpm demo:build` from the repo root (it needs `wasm-bindgen-cli` 0.2.129), then `pnpm dev` and
+open `/docs/gpui/<slug>`.
 
 ## Adding a button
 
+Every new button needs a GPUI version, so port it in the same change as the React one.
+
 1. Port it to `gpui/crates/evilbuttons/src/<name>.rs` and export it from `lib.rs`.
-2. Add its demo, docs page and Props panel config in the site repo.
+2. Add its demo to `gpui/crates/gallery/src/demos/<name>.rs` and register it in `demos/mod.rs`
+   (`mod` and `ALL`).
+3. Add its docs page, `content/docs/gpui/<slug>.mdx`.
+4. Add its Props panel config to `components/gpui-dials.ts`, with the React prop names.
+5. Add it to the list at the top of this file.
 
 ## License
 

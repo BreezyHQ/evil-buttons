@@ -78,6 +78,8 @@ mod shiny;
 pub use shiny::*;
 mod slide_to_detonate;
 pub use slide_to_detonate::*;
+mod star_thief;
+pub use star_thief::*;
 mod sticky;
 pub use sticky::*;
 mod stretchy;

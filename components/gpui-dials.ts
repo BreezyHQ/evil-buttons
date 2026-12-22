@@ -131,6 +131,11 @@ export const gpuiDials: Record<string, GpuiDial> = {
       resetAfter: [1600, 0, 5000],
     },
   },
+  "star-thief-button": {
+    name: "StarThiefButton",
+    id: "star-thief-button",
+    config: { label: "Star on GitHub", count: [4269, 0, 99999, 1] },
+  },
   "tamper-seal-button": {
     name: "TamperSealButton",
     id: "tamper-seal-button",

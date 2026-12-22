@@ -1,0 +1,96 @@
+---
+title: StarThiefButton
+description: A black Star on GitHub button with a star in its counter. Click, and the GitHub cat leaps over the label, steals the star, and wears it as the icon.
+category: Interactive
+---
+
+## Preview
+
+<PreviewCard live title="StarThiefButton" note="Star it, then give it back">
+  <GpuiPreview demo="star-thief-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+An app can't star a repository for its user, so send them to GitHub when they click.
+
+```rust
+use evilbuttons::StarThiefButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            StarThiefButton::new("star")
+                .count(4269)
+                .on_starred_change(|starred, _, cx| {
+                    if starred {
+                        cx.open_url("https://github.com/shadcn-labs/evil-buttons");
+                    }
+                }),
+        )
+    }
+}
+```
+
+## Variants
+
+### Without a count
+
+Leave out `count` and the star sits in the window on its own, leaving an outline when it is stolen.
+
+<PreviewCard title="Without a count" note="Label only">
+  <GpuiPreview demo="star-thief-button" variant="without-a-count" />
+</PreviewCard>
+
+```rust
+StarThiefButton::new("star").label("Star this repo")
+```
+
+### Already starred
+
+<PreviewCard title="Already starred" note="Starts stolen">
+  <GpuiPreview demo="star-thief-button" variant="already-starred" />
+</PreviewCard>
+
+```rust
+StarThiefButton::new("star")
+    .label("Starred")
+    .count(128)
+    .default_starred(true)
+```
+
+## Props
+
+`StarThiefButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Star on GitHub"` | Button label. |
+| `count(n)` | `u64` | - | Count before the visitor's own star. One is added while starred. Leave it out to show the star alone. |
+| `starred(bool)` | `bool` | - | Whether the star is stolen (controlled). |
+| `default_starred(bool)` | `bool` | `false` | Whether the star starts out stolen (uncontrolled). |
+| `on_starred_change(f)` | `Fn(bool, &mut Window, &mut App)` | - | Fired with the next state on click. |
+| `charge_radius(px)` | `f32` | `90.0` | How far outside the button the cursor starts to brighten the star, in pixels. |
+| `count_font(family)` | `impl Into<SharedString>` | inherited | Font family for the count, e.g. your monospace font. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before the star toggles. Call `window.prevent_default()` to stop the toggle. |
+
+## Good to know
+
+- The button is plain black until you touch it. Hovering adds a soft sheen under the cursor and tints the star green, and the tint lingers for a moment like phosphor.
+- The button keeps its width when the star is taken, so nothing around it moves.
+- `on_starred_change` fires on click. The heist is only for show, and clicking again partway through skips to the end of it.
+- With `starred` set, the cat only moves when the value you pass changes. Ignore the change and it stays put.
+- <kbd>Enter</kbd> and <kbd>Space</kbd> work the button from the keyboard.
+- The dark surface is the same in light and dark mode.
+- The cat clears the top of the button by a few pixels, so avoid `overflow_hidden()` on a tight parent.
+- Compared with the React version: GPUI has no radial gradients, so the sheen and the glow are stacks of faint ellipses, and the rolling digits fade at the edges in one-pixel steps. There is no reduced-motion mode.
+- The GitHub mark comes from [Octicons](https://github.com/primer/octicons) (MIT), painted as a path. The logo itself is GitHub's trademark, so use it to link to GitHub.

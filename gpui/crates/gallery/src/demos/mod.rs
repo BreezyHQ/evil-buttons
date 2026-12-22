@@ -29,6 +29,7 @@ mod realistic_switch;
 mod reveal_button;
 mod shiny_button;
 mod slide_to_detonate;
+mod star_thief_button;
 mod sticky_button;
 mod tamper_seal_button;
 mod three_d_button;
@@ -112,6 +113,7 @@ pub const ALL: &[Demo] = &[
     realistic_switch::DEMO,
     reveal_button::DEMO,
     slide_to_detonate::DEMO,
+    star_thief_button::DEMO,
     sticky_button::DEMO,
     tamper_seal_button::DEMO,
     thruster_button::DEMO,

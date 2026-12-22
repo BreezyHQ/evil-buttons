@@ -137,7 +137,15 @@ fn lerp(a: f32, b: f32, t: f32) -> f32 {
     a + (b - a) * t
 }
 
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
+/// One layer of a CSS `box-shadow`.
+pub(crate) fn shadow(
+    x: f32,
+    y: f32,
+    blur: f32,
+    spread: f32,
+    color: Hsla,
+    inset: bool,
+) -> BoxShadow {
     BoxShadow {
         color,
         offset: point(px(x), px(y)),
