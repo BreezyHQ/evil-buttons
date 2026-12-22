@@ -387,15 +387,6 @@
     "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
   {
-    "name": "flatline-button",
-    "exportName": "FlatlineButton",
-    "docSlug": "flatline-button",
-    "title": "FlatlineButton",
-    "description": "A button with a heartbeat that races when you come near. Click to stop it, and click again to shock it back.",
-    "file": "components/evil-buttons/flatline-button.tsx",
-    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
-  },
-  {
     "name": "possessed-button",
     "exportName": "PossessedButton",
     "docSlug": "possessed-button",

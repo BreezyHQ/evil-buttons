@@ -14,7 +14,6 @@ export const showcase: ShowcaseEntry[] = [
   { name: "RetroButton", href: "/docs/retro-button", registryName: "retro-button" },
   { name: "MimicButton", href: "/docs/mimic-button", registryName: "mimic-button" },
   { name: "VoodooButton", href: "/docs/voodoo-button", registryName: "voodoo-button" },
-  { name: "FlatlineButton", href: "/docs/flatline-button", registryName: "flatline-button" },
   { name: "PossessedButton", href: "/docs/possessed-button", registryName: "possessed-button" },
   { name: "BlackHoleButton", href: "/docs/black-hole-button", registryName: "black-hole-button" },
   { name: "LikeButton", href: "/docs/like-button", registryName: "like-button" },

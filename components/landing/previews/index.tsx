@@ -26,7 +26,6 @@ import {
 import {
   MimicButtonPreview,
   VoodooButtonPreview,
-  FlatlineButtonPreview,
   PossessedButtonPreview,
   BlackHoleButtonPreview,
 } from "./evil";
@@ -111,7 +110,6 @@ import {
   StaticClapButtonPreview,
   StaticMimicButtonPreview,
   StaticVoodooButtonPreview,
-  StaticFlatlineButtonPreview,
   StaticPossessedButtonPreview,
   StaticBlackHoleButtonPreview,
   StaticNeonButtonPreview,
@@ -166,7 +164,6 @@ const dialButtonPreviews: Record<string, ComponentType> = {
   "clap-button": ClapButtonPreview,
   "mimic-button": MimicButtonPreview,
   "voodoo-button": VoodooButtonPreview,
-  "flatline-button": FlatlineButtonPreview,
   "possessed-button": PossessedButtonPreview,
   "black-hole-button": BlackHoleButtonPreview,
   "neon-button": NeonButtonPreview,
@@ -221,7 +218,6 @@ const staticButtonPreviews: Record<string, ComponentType> = {
   "clap-button": StaticClapButtonPreview,
   "mimic-button": StaticMimicButtonPreview,
   "voodoo-button": StaticVoodooButtonPreview,
-  "flatline-button": StaticFlatlineButtonPreview,
   "possessed-button": StaticPossessedButtonPreview,
   "black-hole-button": StaticBlackHoleButtonPreview,
   "neon-button": StaticNeonButtonPreview,

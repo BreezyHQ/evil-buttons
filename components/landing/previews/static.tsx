@@ -25,7 +25,6 @@ import { CookieButton } from "@/components/evil-buttons/cookie-button";
 import { ClapButton } from "@/components/evil-buttons/clap-button";
 import { MimicButton } from "@/components/evil-buttons/mimic-button";
 import { VoodooButton } from "@/components/evil-buttons/voodoo-button";
-import { FlatlineButton } from "@/components/evil-buttons/flatline-button";
 import { PossessedButton } from "@/components/evil-buttons/possessed-button";
 import { BlackHoleButton } from "@/components/evil-buttons/black-hole-button";
 import { NeonButton } from "@/components/evil-buttons/neon-button";
@@ -348,10 +347,6 @@ export function StaticMimicButtonPreview() {
 
 export function StaticVoodooButtonPreview() {
   return <VoodooButton />;
-}
-
-export function StaticFlatlineButtonPreview() {
-  return <FlatlineButton />;
 }
 
 export function StaticPossessedButtonPreview() {

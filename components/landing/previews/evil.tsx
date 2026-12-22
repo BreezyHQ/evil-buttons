@@ -3,7 +3,6 @@
 import { useDialKit } from "dialkit";
 import { MimicButton } from "@/components/evil-buttons/mimic-button";
 import { VoodooButton } from "@/components/evil-buttons/voodoo-button";
-import { FlatlineButton } from "@/components/evil-buttons/flatline-button";
 import { PossessedButton } from "@/components/evil-buttons/possessed-button";
 import { BlackHoleButton } from "@/components/evil-buttons/black-hole-button";
 import { LiveProps } from "./live-props";
@@ -37,20 +36,6 @@ export function VoodooButtonPreview() {
   return (
     <LiveProps>
       <VoodooButton labels={fromFolder(p.labels)} cursedLabel={p.cursedLabel} resetAfter={p.resetAfter} />
-    </LiveProps>
-  );
-}
-
-export function FlatlineButtonPreview() {
-  const p = useDialKit(
-    "FlatlineButton",
-    { label: "Kill process", deadLabel: "Flatlined", bpm: [72, 20, 200, 1] },
-    { id: "flatline-button" },
-  );
-
-  return (
-    <LiveProps>
-      <FlatlineButton label={p.label} deadLabel={p.deadLabel} bpm={p.bpm} />
     </LiveProps>
   );
 }

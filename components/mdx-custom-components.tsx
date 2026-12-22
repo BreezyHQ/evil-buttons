@@ -47,7 +47,6 @@ import { CookieButton } from "./evil-buttons/cookie-button";
 import { ClapButton } from "./evil-buttons/clap-button";
 import { MimicButton } from "./evil-buttons/mimic-button";
 import { VoodooButton } from "./evil-buttons/voodoo-button";
-import { FlatlineButton } from "./evil-buttons/flatline-button";
 import { PossessedButton } from "./evil-buttons/possessed-button";
 import { BlackHoleButton } from "./evil-buttons/black-hole-button";
 import { NeonButton } from "./evil-buttons/neon-button";
@@ -182,7 +181,6 @@ export function getCustomMDXComponents(): MDXComponents {
     ClapButton,
     MimicButton,
     VoodooButton,
-    FlatlineButton,
     PossessedButton,
     BlackHoleButton,
     NeonButton,

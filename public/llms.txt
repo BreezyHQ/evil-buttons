@@ -59,7 +59,6 @@ npx shadcn@latest add @evilbuttons/<component-name>
 - [ClapButton](https://www.evilbuttons.com/docs/clap-button): A Medium-style clap. Click or hold to keep clapping, until your hands turn red and hurt.
 - [MimicButton](https://www.evilbuttons.com/docs/mimic-button): It says it's just a button. Come close and it opens its eyes and its mouth, and a click gets you bitten.
 - [VoodooButton](https://www.evilbuttons.com/docs/voodoo-button): A stitched doll of a button. Pins stay where you click, it flinches from each one, and the last pin sets off the curse.
-- [FlatlineButton](https://www.evilbuttons.com/docs/flatline-button): A button with a heartbeat that races when you come near. Click to stop it, and click again to shock it back.
 - [PossessedButton](https://www.evilbuttons.com/docs/possessed-button): A perfectly normal label until you hover. Then the letters drift, one hangs upside down, and a click turns the whole thing backwards.
 - [BlackHoleButton](https://www.evilbuttons.com/docs/black-hole-button): A button with a black hole for an icon. Click, and it swallows the label letter by letter, then the button itself.
 - [NeonButton](https://www.evilbuttons.com/docs/neon-button): A neon sign that hums on the wall. Come close and its last letter dies, so HELLO says something else. Click to short the power.

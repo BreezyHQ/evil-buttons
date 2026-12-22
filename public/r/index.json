@@ -391,15 +391,6 @@
       ]
     },
     {
-      "name": "flatline-button",
-      "type": "registry:ui",
-      "title": "FlatlineButton",
-      "description": "A button with a heartbeat that races when you come near. Click to stop it, and click again to shock it back.",
-      "files": [
-        "components/evil-buttons/flatline-button.tsx"
-      ]
-    },
-    {
       "name": "possessed-button",
       "type": "registry:ui",
       "title": "PossessedButton",
