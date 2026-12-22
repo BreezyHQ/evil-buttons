@@ -1,0 +1,52 @@
+---
+title: BlackHoleButton
+description: "A button with a black hole for an icon. Click, and it swallows the label letter by letter, then the button itself."
+category: Effects
+---
+
+## Preview
+
+<PreviewCard live>
+  <BlackHoleButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/black-hole-button</Cmd>
+
+## Usage
+
+```tsx
+import { BlackHoleButton } from "@/components/evil-buttons/black-hole-button";
+
+export function ButtonDemo() {
+  return <BlackHoleButton onSwallow={() => console.log("Gone")} />;
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <BlackHoleButton label="Close account" goneLabel="What account?" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Delete forever"` | The label. Plain text only. |
+| `goneLabel` | `React.ReactNode` | `"Gone"` | Label once everything is gone. |
+| `resetAfter` | `number` | `1500` | Milliseconds before the label comes back. |
+| `onSwallow` | `() => void` | - | Fired on click, as the first letter falls. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Every letter falls on its own, so it takes `label` instead of children.
+- Clicks are ignored until the label comes back.

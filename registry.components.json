@@ -367,5 +367,50 @@
     "description": "A Medium-style clap. Click or hold to keep clapping, until your hands turn red and hurt.",
     "file": "components/evil-buttons/clap-button.tsx",
     "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "mimic-button",
+    "exportName": "MimicButton",
+    "docSlug": "mimic-button",
+    "title": "MimicButton",
+    "description": "It says it's just a button. Come close and it opens its eyes and its mouth, and a click gets you bitten.",
+    "file": "components/evil-buttons/mimic-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "voodoo-button",
+    "exportName": "VoodooButton",
+    "docSlug": "voodoo-button",
+    "title": "VoodooButton",
+    "description": "A stitched doll of a button. Pins stay where you click, it flinches from each one, and the last pin sets off the curse.",
+    "file": "components/evil-buttons/voodoo-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "flatline-button",
+    "exportName": "FlatlineButton",
+    "docSlug": "flatline-button",
+    "title": "FlatlineButton",
+    "description": "A button with a heartbeat that races when you come near. Click to stop it, and click again to shock it back.",
+    "file": "components/evil-buttons/flatline-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "possessed-button",
+    "exportName": "PossessedButton",
+    "docSlug": "possessed-button",
+    "title": "PossessedButton",
+    "description": "A perfectly normal label until you hover. Then the letters drift, one hangs upside down, and a click turns the whole thing backwards.",
+    "file": "components/evil-buttons/possessed-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "black-hole-button",
+    "exportName": "BlackHoleButton",
+    "docSlug": "black-hole-button",
+    "title": "BlackHoleButton",
+    "description": "A button with a black hole for an icon. Click, and it swallows the label letter by letter, then the button itself.",
+    "file": "components/evil-buttons/black-hole-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   }
 ]

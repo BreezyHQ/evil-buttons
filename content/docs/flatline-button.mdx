@@ -1,0 +1,63 @@
+---
+title: FlatlineButton
+description: "A button with a heartbeat that races when you come near. Click to stop it, and click again to shock it back."
+category: Effects
+---
+
+## Preview
+
+<PreviewCard live>
+  <FlatlineButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/flatline-button</Cmd>
+
+## Usage
+
+```tsx
+import { FlatlineButton } from "@/components/evil-buttons/flatline-button";
+
+export function ButtonDemo() {
+  return <FlatlineButton onDeadChange={(dead) => console.log(dead)} />;
+}
+```
+
+## Variants
+
+### Nervous
+
+A higher resting heart rate.
+
+<PreviewCard>
+  <FlatlineButton label="Stop server" deadLabel="Stopped" bpm={130} />
+</PreviewCard>
+
+### Already gone
+
+Click to bring it back.
+
+<PreviewCard>
+  <FlatlineButton defaultDead />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Label while there is a heartbeat. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Kill process"` | Label while there is a heartbeat. |
+| `deadLabel` | `React.ReactNode` | `"Flatlined"` | Label once it has stopped. |
+| `dead` | `boolean` | - | Whether it has stopped (controlled). |
+| `defaultDead` | `boolean` | `false` | Whether it starts out stopped (uncontrolled). |
+| `bpm` | `number` | `72` | Heartbeats per minute at rest. |
+| `onDeadChange` | `(dead: boolean) => void` | - | Fired with the next state on click. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Reviving flashes the button once, for about a third of a second.
+- With reduced motion on, the heartbeat holds still.

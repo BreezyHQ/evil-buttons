@@ -24,6 +24,13 @@ import {
   ClapButtonPreview,
 } from "./social";
 import {
+  MimicButtonPreview,
+  VoodooButtonPreview,
+  FlatlineButtonPreview,
+  PossessedButtonPreview,
+  BlackHoleButtonPreview,
+} from "./evil";
+import {
   BrutalButtonPreview,
   DitherButtonPreview,
   GlitchButtonPreview,
@@ -94,6 +101,11 @@ import {
   StaticSendButtonPreview,
   StaticCookieButtonPreview,
   StaticClapButtonPreview,
+  StaticMimicButtonPreview,
+  StaticVoodooButtonPreview,
+  StaticFlatlineButtonPreview,
+  StaticPossessedButtonPreview,
+  StaticBlackHoleButtonPreview,
 } from "./static";
 
 const dialButtonPreviews: Record<string, ComponentType> = {
@@ -138,6 +150,11 @@ const dialButtonPreviews: Record<string, ComponentType> = {
   "send-button": SendButtonPreview,
   "cookie-button": CookieButtonPreview,
   "clap-button": ClapButtonPreview,
+  "mimic-button": MimicButtonPreview,
+  "voodoo-button": VoodooButtonPreview,
+  "flatline-button": FlatlineButtonPreview,
+  "possessed-button": PossessedButtonPreview,
+  "black-hole-button": BlackHoleButtonPreview,
 };
 
 const staticButtonPreviews: Record<string, ComponentType> = {
@@ -182,6 +199,11 @@ const staticButtonPreviews: Record<string, ComponentType> = {
   "send-button": StaticSendButtonPreview,
   "cookie-button": StaticCookieButtonPreview,
   "clap-button": StaticClapButtonPreview,
+  "mimic-button": StaticMimicButtonPreview,
+  "voodoo-button": StaticVoodooButtonPreview,
+  "flatline-button": StaticFlatlineButtonPreview,
+  "possessed-button": StaticPossessedButtonPreview,
+  "black-hole-button": StaticBlackHoleButtonPreview,
 };
 
 export function hasDialPreview(registryName: string) {

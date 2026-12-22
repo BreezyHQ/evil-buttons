@@ -45,6 +45,11 @@ import { SkipAdButton } from "./evil-buttons/skip-ad-button";
 import { SendButton } from "./evil-buttons/send-button";
 import { CookieButton } from "./evil-buttons/cookie-button";
 import { ClapButton } from "./evil-buttons/clap-button";
+import { MimicButton } from "./evil-buttons/mimic-button";
+import { VoodooButton } from "./evil-buttons/voodoo-button";
+import { FlatlineButton } from "./evil-buttons/flatline-button";
+import { PossessedButton } from "./evil-buttons/possessed-button";
+import { BlackHoleButton } from "./evil-buttons/black-hole-button";
 import {
   MorphStatusButtonDemo,
   MorphStatusButtonFailDemo,
@@ -169,5 +174,10 @@ export function getCustomMDXComponents(): MDXComponents {
     SendButton,
     CookieButton,
     ClapButton,
+    MimicButton,
+    VoodooButton,
+    FlatlineButton,
+    PossessedButton,
+    BlackHoleButton,
   };
 }

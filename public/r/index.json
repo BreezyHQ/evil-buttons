@@ -371,6 +371,51 @@
       "files": [
         "components/evil-buttons/clap-button.tsx"
       ]
+    },
+    {
+      "name": "mimic-button",
+      "type": "registry:ui",
+      "title": "MimicButton",
+      "description": "It says it's just a button. Come close and it opens its eyes and its mouth, and a click gets you bitten.",
+      "files": [
+        "components/evil-buttons/mimic-button.tsx"
+      ]
+    },
+    {
+      "name": "voodoo-button",
+      "type": "registry:ui",
+      "title": "VoodooButton",
+      "description": "A stitched doll of a button. Pins stay where you click, it flinches from each one, and the last pin sets off the curse.",
+      "files": [
+        "components/evil-buttons/voodoo-button.tsx"
+      ]
+    },
+    {
+      "name": "flatline-button",
+      "type": "registry:ui",
+      "title": "FlatlineButton",
+      "description": "A button with a heartbeat that races when you come near. Click to stop it, and click again to shock it back.",
+      "files": [
+        "components/evil-buttons/flatline-button.tsx"
+      ]
+    },
+    {
+      "name": "possessed-button",
+      "type": "registry:ui",
+      "title": "PossessedButton",
+      "description": "A perfectly normal label until you hover. Then the letters drift, one hangs upside down, and a click turns the whole thing backwards.",
+      "files": [
+        "components/evil-buttons/possessed-button.tsx"
+      ]
+    },
+    {
+      "name": "black-hole-button",
+      "type": "registry:ui",
+      "title": "BlackHoleButton",
+      "description": "A button with a black hole for an icon. Click, and it swallows the label letter by letter, then the button itself.",
+      "files": [
+        "components/evil-buttons/black-hole-button.tsx"
+      ]
     }
   ]
 }

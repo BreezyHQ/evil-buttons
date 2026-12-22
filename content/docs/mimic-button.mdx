@@ -1,0 +1,53 @@
+---
+title: MimicButton
+description: "It says it's just a button. Come close and it opens its eyes and its mouth, and a click gets you bitten."
+category: Mischief
+---
+
+## Preview
+
+<PreviewCard live>
+  <MimicButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/mimic-button</Cmd>
+
+## Usage
+
+```tsx
+import { MimicButton } from "@/components/evil-buttons/mimic-button";
+
+export function ButtonDemo() {
+  return <MimicButton onBite={() => console.log("Ouch")} />;
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <MimicButton label="Free candy" fedLabel="Burp" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Button label. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Just a button"` | Label used when no children are provided. |
+| `fedLabel` | `React.ReactNode` | `"Delicious"` | Label once it has eaten. |
+| `resetAfter` | `number` | `1600` | Milliseconds before it is hungry again. |
+| `onBite` | `() => void` | - | Fired on click, at the first bite. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- It hides the cursor for under a second while it chews.
+- The eyes rise above the button, so avoid `overflow-hidden` on a tight parent.

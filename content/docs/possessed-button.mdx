@@ -1,0 +1,50 @@
+---
+title: PossessedButton
+description: "A perfectly normal label until you hover. Then the letters drift, one hangs upside down, and a click turns the whole thing backwards."
+category: Mischief
+---
+
+## Preview
+
+<PreviewCard live>
+  <PossessedButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/possessed-button</Cmd>
+
+## Usage
+
+```tsx
+import { PossessedButton } from "@/components/evil-buttons/possessed-button";
+
+export function ButtonDemo() {
+  return <PossessedButton label="Perfectly normal" onClick={() => console.log("Help")} />;
+}
+```
+
+## Variants
+
+### Another host
+
+Any plain text works.
+
+<PreviewCard>
+  <PossessedButton label="Sign in" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Perfectly normal"` | The label. Plain text only. |
+| `holdFor` | `number` | `1100` | Milliseconds the label stays backwards after a click. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Every letter moves on its own, so it takes `label` instead of children.
+- Screen readers always get the normal label.

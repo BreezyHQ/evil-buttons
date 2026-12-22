@@ -23,6 +23,11 @@ import { SkipAdButton } from "@/components/evil-buttons/skip-ad-button";
 import { SendButton } from "@/components/evil-buttons/send-button";
 import { CookieButton } from "@/components/evil-buttons/cookie-button";
 import { ClapButton } from "@/components/evil-buttons/clap-button";
+import { MimicButton } from "@/components/evil-buttons/mimic-button";
+import { VoodooButton } from "@/components/evil-buttons/voodoo-button";
+import { FlatlineButton } from "@/components/evil-buttons/flatline-button";
+import { PossessedButton } from "@/components/evil-buttons/possessed-button";
+import { BlackHoleButton } from "@/components/evil-buttons/black-hole-button";
 import { RealisticSwitch } from "@/components/evil-buttons/realistic-switch";
 import TrollButton from "@/components/evil-buttons/troll-button";
 import { CooldownButton } from "@/components/evil-buttons/cooldown-button";
@@ -329,4 +334,24 @@ export function StaticCookieButtonPreview() {
 
 export function StaticClapButtonPreview() {
   return <ClapButton count={1312} max={20} />;
+}
+
+export function StaticMimicButtonPreview() {
+  return <MimicButton />;
+}
+
+export function StaticVoodooButtonPreview() {
+  return <VoodooButton />;
+}
+
+export function StaticFlatlineButtonPreview() {
+  return <FlatlineButton />;
+}
+
+export function StaticPossessedButtonPreview() {
+  return <PossessedButton />;
+}
+
+export function StaticBlackHoleButtonPreview() {
+  return <BlackHoleButton />;
 }
