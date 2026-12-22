@@ -1,0 +1,67 @@
+---
+title: BlackHoleButton
+description: "A button with a black hole for an icon. Click, and it swallows the label letter by letter, then the button itself."
+category: Effects
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="black-hole-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::BlackHoleButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            BlackHoleButton::new("delete").on_swallow(|_, _| println!("gone")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <GpuiPreview demo="black-hole-button" variant="custom-labels" />
+</PreviewCard>
+
+```rust
+BlackHoleButton::new("close-account")
+    .label("Close account")
+    .gone_label("What account?")
+```
+
+## Props
+
+`BlackHoleButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Delete forever"` | Button label. |
+| `gone_label(s)` | `impl Into<SharedString>` | `"Gone"` | Label once everything is gone. |
+| `reset_after(d)` | `Duration` | `1500ms` | Time before the label comes back. |
+| `on_swallow(f)` | `Fn(&mut Window, &mut App)` | - | Fired on click, as the first letter falls. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before `on_swallow`. Call `window.prevent_default()` to stop the fall. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Clicks are ignored until the label comes back.
+- The shock wave leaves the button, so avoid `overflow_hidden()` on a tight parent.

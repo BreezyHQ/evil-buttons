@@ -1,0 +1,83 @@
+---
+title: NeonButton
+description: "A neon sign that hums on the wall. Come close and its last letter dies, so HELLO says something else. Click to short the power."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="neon-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::NeonButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            NeonButton::new("sign").on_click(|_, _, _| println!("bzzt")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Another gas
+
+Any color works.
+
+<PreviewCard>
+  <GpuiPreview demo="neon-button" variant="another-gas" />
+</PreviewCard>
+
+```rust
+NeonButton::new("open")
+    .label("OPEN")
+    .color(rgb(0x18e0ff))
+    .dead([0])
+```
+
+### Which letters die
+
+Pick them with `dead`. Without its S, this one is much friendlier.
+
+<PreviewCard>
+  <GpuiPreview demo="neon-button" variant="which-letters-die" />
+</PreviewCard>
+
+```rust
+NeonButton::new("slaughter")
+    .label("SLAUGHTER")
+    .color(rgb(0x8dff3a))
+    .dead([0])
+```
+
+## Props
+
+`NeonButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"HELLO"` | The sign. |
+| `color(c)` | `impl Into<Hsla>` | `#ff2d55` | Color of the gas. |
+| `dead(list)` | `impl IntoIterator<Item = usize>` | `[4]` | Positions of the letters that die on hover, counted from 0. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click. Call `window.prevent_default()` to keep the power stable. |
+| `disabled(bool)` | `bool` | `false` | Switches the sign off and ignores input. |
+
+## Good to know
+
+- Set `dead` when you change the label, or its fifth letter goes out.
+- The glow reaches past the button, so avoid `overflow_hidden()` on a tight parent.
+- It uses a rounded font if one is installed, such as Nunito or Varela Round.

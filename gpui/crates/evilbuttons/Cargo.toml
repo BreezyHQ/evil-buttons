@@ -12,6 +12,8 @@ description = "Playful, highly animated, slightly evil buttons for GPUI"
 
 [dependencies]
 gpui.workspace = true
+# Only its pixel buffer, for the pictures HoloButton computes.
+image = { version = "0.25", default-features = false }
 lyon = "1.0"
 web-time = "1"
 

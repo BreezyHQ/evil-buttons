@@ -1183,6 +1183,7 @@ name = "evilbuttons"
 version = "0.1.0"
 dependencies = [
  "gpui-pre",
+ "image",
  "lyon",
  "web-time",
 ]

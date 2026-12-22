@@ -8,6 +8,7 @@ use std::{cell::RefCell, collections::HashMap, time::Duration};
 mod add_to_cart_button;
 mod aqua_button;
 mod ash_burst_button;
+mod black_hole_button;
 mod brutal_button;
 mod chrome_button;
 mod clap_button;
@@ -21,23 +22,31 @@ mod demonic_button;
 mod dither_button;
 mod doubt_button;
 mod evil_eye_button;
+mod flip_dot_button;
 mod frame_button;
 mod get_button;
 mod glitch_button;
 mod heart_button;
 mod highlight_button;
 mod hold_button;
+mod holo_button;
 mod like_button;
+mod mimic_button;
 mod minecraft_button;
 mod minimal_button;
 mod morph_status_button;
 mod movie_pass;
+mod neon_button;
+mod possessed_button;
+mod ransom_button;
 mod realistic_switch;
+mod retro_button;
 mod reveal_button;
 mod send_button;
 mod shiny_button;
 mod skip_ad_button;
 mod slide_to_detonate;
+mod slime_button;
 mod star_thief_button;
 mod sticky_button;
 mod subscribe_button;
@@ -46,6 +55,7 @@ mod three_d_button;
 mod thruster_button;
 mod troll_button;
 mod upvote_button;
+mod voodoo_button;
 
 /// Sans and mono families bundled with the gallery (see `assets/fonts`).
 pub const SANS: &str = "Geist";
@@ -146,6 +156,16 @@ pub const ALL: &[Demo] = &[
     send_button::DEMO,
     cookie_button::DEMO,
     clap_button::DEMO,
+    mimic_button::DEMO,
+    voodoo_button::DEMO,
+    possessed_button::DEMO,
+    black_hole_button::DEMO,
+    neon_button::DEMO,
+    ransom_button::DEMO,
+    slime_button::DEMO,
+    flip_dot_button::DEMO,
+    holo_button::DEMO,
+    retro_button::DEMO,
 ];
 
 pub fn find(slug: &str) -> Option<&'static Demo> {

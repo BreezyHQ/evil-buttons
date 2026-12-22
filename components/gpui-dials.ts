@@ -338,4 +338,63 @@ export const gpuiDials: Record<string, GpuiDial> = {
     id: "clap-button",
     config: { count: [1312, 0, 99999, 1], max: [20, 1, 50, 1], soreLabel: "Ow." },
   },
+  "mimic-button": {
+    name: "MimicButton",
+    id: "mimic-button",
+    config: { label: "Just a button", fedLabel: "Delicious", resetAfter: [1600, 0, 5000] },
+  },
+  "voodoo-button": {
+    name: "VoodooButton",
+    id: "voodoo-button",
+    config: {
+      cursedLabel: "Cursed",
+      resetAfter: [1800, 500, 5000],
+      labels: listFolder(["Stick a pin in it", "Ow.", "Please stop."]),
+    },
+  },
+  "possessed-button": {
+    name: "PossessedButton",
+    id: "possessed-button",
+    config: { label: "Perfectly normal", holdFor: [1100, 300, 5000] },
+  },
+  "black-hole-button": {
+    name: "BlackHoleButton",
+    id: "black-hole-button",
+    config: { label: "Delete forever", goneLabel: "Gone", resetAfter: [1500, 300, 5000] },
+  },
+  "neon-button": {
+    name: "NeonButton",
+    id: "neon-button",
+    config: { label: "HELLO", color: "#ff2d55" },
+  },
+  "ransom-button": {
+    name: "RansomButton",
+    id: "ransom-button",
+    config: { label: "Pay up" },
+  },
+  "slime-button": {
+    name: "SlimeButton",
+    id: "slime-button",
+    config: { label: "Touch it", color: "#7ed321" },
+  },
+  "flip-dot-button": {
+    name: "FlipDotButton",
+    id: "flip-dot-button",
+    config: { label: "Don't", pressedLabel: "\u2620boo\u2620", dotSize: [4, 3, 7, 1], holdFor: [1500, 300, 5000] },
+  },
+  "holo-button": {
+    name: "HoloButton",
+    id: "holo-button",
+    config: { label: "Authentic", tilt: [14, 0, 40, 1] },
+  },
+  "retro-button": {
+    name: "RetroButton",
+    id: "retro-button",
+    config: {
+      label: "Shut down...",
+      hungLabel: "Not responding",
+      crashLabel: "Fatal exception 0E",
+      crashes: true,
+    },
+  },
 };

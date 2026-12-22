@@ -30,15 +30,16 @@ cx.set_global(evilbuttons::PageTheme::Dark);
 
 To keep one button's face the same everywhere, pass it `.tone(Tone::Dark)` or `.tone(Tone::Light)`.
 
-41 Evil Buttons are ported: 3DButton (`ThreeDButton`), AddToCartButton, AquaButton,
-AshBurstButton, BrutalButton, ChromeButton, ClapButton, ClickPowerUp, CommandButton,
-ConfettiButton, CookieButton, CooldownButton, CopyButton, DemonicButton, DitherButton,
-DoubtButton, EvilEyeButton, FrameButton, GetButton, GlitchButton, HeartButton,
-HighlightButton, HoldButton, LikeButton, MinecraftButton, MinimalButton,
-MorphStatusButton, MoviePassButton, RealisticSwitch, RevealButton, SendButton,
-ShinyButton, SkipAdButton, SlideToDetonate, StarThiefButton, StickyButton,
-SubscribeButton, TamperSealButton, ThrusterButton, TrollButton and UpvoteButton. The crate
-also ships StretchyButton, which has no React version.
+51 Evil Buttons are ported: 3DButton (`ThreeDButton`), AddToCartButton, AquaButton,
+AshBurstButton, BlackHoleButton, BrutalButton, ChromeButton, ClapButton, ClickPowerUp,
+CommandButton, ConfettiButton, CookieButton, CooldownButton, CopyButton, DemonicButton,
+DitherButton, DoubtButton, EvilEyeButton, FlipDotButton, FrameButton, GetButton,
+GlitchButton, HeartButton, HighlightButton, HoldButton, HoloButton, LikeButton,
+MimicButton, MinecraftButton, MinimalButton, MorphStatusButton, MoviePassButton,
+NeonButton, PossessedButton, RansomButton, RealisticSwitch, RetroButton, RevealButton,
+SendButton, ShinyButton, SkipAdButton, SlideToDetonate, SlimeButton, StarThiefButton,
+StickyButton, SubscribeButton, TamperSealButton, ThrusterButton, TrollButton, UpvoteButton
+and VoodooButton. The crate also ships StretchyButton, which has no React version.
 The WebGL, canvas and physics effects of the originals are re-created natively with
 GPUI paint primitives.
 

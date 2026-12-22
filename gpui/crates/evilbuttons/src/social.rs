@@ -1,7 +1,7 @@
-//! Shared by the "Real world" buttons (Like, Subscribe, Send, Clap, …): CSS-like
-//! transforms for painted icons, rolling digits, and the halves of a two-sided
+//! Shared by the painted buttons (Like, Send, Mimic, Voodoo, …): CSS-like
+//! transforms for shapes and icons, rolling digits, and the halves of a two-sided
 //! pill. They are painted on a canvas because GPUI can't rotate or
-//! scale elements. It can't rotate glyphs either, so text only moves.
+//! scale elements. Text only moves here; [`crate::letters`] can turn it.
 
 use gpui::{
     App, Bounds, ContentMask, Corners, Div, ElementId, FocusHandle, Font, FontFeatures, FontWeight,
@@ -16,7 +16,7 @@ use std::sync::Arc;
 use crate::interaction::Pressable;
 use crate::motion::{Duration, Easing, Instant, Spring, SpringConfig, Transition};
 use crate::star_thief::{rounded_outline, shape};
-use crate::surface::{ms, page_background, page_is_dark, rgb_a};
+use crate::surface::{PressFrame, ms, page_background, page_is_dark, rgb_a};
 use crate::tamper_seal::{clip_polygon, stroke_runs, svg_polylines};
 
 pub(crate) type V2 = (f32, f32);
@@ -40,6 +40,16 @@ pub(crate) struct Affine([f32; 6]);
 
 impl Affine {
     pub const IDENTITY: Self = Self([1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+
+    pub fn matrix(values: [f32; 6]) -> Self {
+        Self(values)
+    }
+
+    /// The transform without its movement: `[a, b, c, d]`.
+    pub fn linear(&self) -> [f32; 4] {
+        let Self([a, b, c, d, _, _]) = *self;
+        [a, b, c, d]
+    }
 
     pub fn translate(x: f32, y: f32) -> Self {
         Self([1.0, 0.0, 0.0, 1.0, x, y])
@@ -93,6 +103,17 @@ impl Affine {
     /// Whether boxes stay upright (no turn).
     fn is_upright(&self) -> bool {
         self.0[1].abs() < 1e-5 && self.0[2].abs() < 1e-5
+    }
+
+    /// How much the longer axis grows.
+    pub fn stretch(&self) -> f32 {
+        let [a, b, c, d] = self.linear();
+        a.hypot(b).max(c.hypot(d))
+    }
+
+    /// Whether it only moves and scales evenly, which glyphs can do.
+    pub fn is_plain(&self) -> bool {
+        self.is_upright() && self.0[0] > 0.0 && (self.0[0] - self.0[3]).abs() < 1e-4
     }
 
     /// Where the box at `(x, y)` lands. Only meaningful while upright.
@@ -270,6 +291,71 @@ pub(crate) fn clip_convex(polygon: &[V2], hull: &[V2]) -> Vec<V2> {
     out
 }
 
+/// A rounded rectangle at `(x, y)`, filled under any transform.
+pub(crate) fn fill_rounded(
+    (x, y): V2,
+    (w, h): V2,
+    radius: f32,
+    color: impl Into<gpui::Background>,
+    at: Affine,
+    window: &mut Window,
+) {
+    let outline = rounded_outline(w, h, radius.min(w / 2.0).min(h / 2.0));
+    let outline = outline.into_iter().map(|p| at.apply((x + p.0, y + p.1)));
+    fill_polygons([outline.collect()], color, window);
+}
+
+/// The graded surface of a `width`-wide button, turned and stretched. `rows`
+/// keeps only the part between two heights.
+pub(crate) fn paint_turned_face(
+    width: f32,
+    radius: f32,
+    face: &PressFrame,
+    at: Affine,
+    rows: Option<V2>,
+    window: &mut Window,
+) {
+    let (top, bottom) = face.face();
+    let (y0, y1) = rows.unwrap_or((-1.0, HEIGHT + 1.0));
+    let cut = |outline: Vec<V2>| {
+        let outline = clip_polygon(&outline, |p| p.1 - y0, None);
+        let outline = clip_polygon(&outline, |p| y1 - p.1, None);
+        outline.into_iter().map(|p| at.apply(p)).collect::<Vec<_>>()
+    };
+    let edge = rounded_outline(width + 2.0, HEIGHT + 2.0, radius + 1.0);
+    let edge = cut(edge.into_iter().map(|p| (p.0 - 1.0, p.1 - 1.0)).collect());
+    fill_polygons([edge], face.hairline(), window);
+    // The gradient spans what is left of the face.
+    let shade = |y: f32| mix(top, bottom, y / HEIGHT);
+    let [_, _, c, d] = at.linear();
+    let gradient = linear_gradient(
+        (-c).atan2(d).to_degrees() + 180.0,
+        linear_color_stop(shade(y0), 0.0),
+        linear_color_stop(shade(y1), 1.0),
+    );
+    let face = cut(rounded_outline(width, HEIGHT, radius));
+    fill_polygons([face], gradient, window);
+}
+
+/// A disc, wherever `at` puts it.
+pub(crate) fn fill_disc(center: V2, radius: f32, color: Hsla, at: Affine, window: &mut Window) {
+    let (radius, (x, y)) = (radius * at.factor(), at.apply(center));
+    if radius < 0.02 || color.a <= 0.002 {
+        return;
+    }
+    window.paint_quad(quad(
+        Bounds {
+            origin: point(px(x - radius), px(y - radius)),
+            size: size(px(radius * 2.0), px(radius * 2.0)),
+        },
+        px(radius),
+        color,
+        px(0.0),
+        transparent_black(),
+        Default::default(),
+    ));
+}
+
 /// A pill's outline, clockwise from the top right.
 pub(crate) fn pill_outline(width: f32, at: Affine) -> Vec<V2> {
     rounded_outline(width, HEIGHT, RADIUS)
@@ -357,6 +443,46 @@ pub(crate) fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     .into()
 }
 
+/// CSS `color-mix(in oklab, a share, b)` of two opaque colours.
+pub(crate) fn mix_oklab(a: Hsla, share: f32, b: Hsla) -> Hsla {
+    let linear = |c: f32| {
+        if c <= 0.04045 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let coded = |c: f32| {
+        let c = c.clamp(0.0, 1.0);
+        if c <= 0.003_130_8 {
+            c * 12.92
+        } else {
+            1.055 * c.powf(1.0 / 2.4) - 0.055
+        }
+    };
+    // The cube roots of the cone responses. OKLab is a linear map of them, so
+    // mixing them mixes OKLab.
+    let cones = |color: Hsla| {
+        let color = Rgba::from(color);
+        let [r, g, b] = [color.r, color.g, color.b].map(linear);
+        [
+            0.412_221_46 * r + 0.536_332_55 * g + 0.051_445_995 * b,
+            0.211_903_5 * r + 0.680_699_5 * g + 0.107_396_96 * b,
+            0.088_302_46 * r + 0.281_718_85 * g + 0.629_978_7 * b,
+        ]
+        .map(f32::cbrt)
+    };
+    let (a, b) = (cones(a), cones(b));
+    let [l, m, s] = [0, 1, 2].map(|i| (a[i] * share + b[i] * (1.0 - share)).powi(3));
+    Rgba {
+        r: coded(4.076_741_7 * l - 3.307_711_6 * m + 0.230_969_94 * s),
+        g: coded(-1.268_438 * l + 2.609_757_4 * m - 0.341_319_4 * s),
+        b: coded(-0.004_196_086_3 * l - 0.703_418_6 * m + 1.707_614_7 * s),
+        a: 1.0,
+    }
+    .into()
+}
+
 /// `ring-ring`, the docs theme's focus colour.
 pub(crate) fn focus_color(window: &Window, cx: &App) -> Hsla {
     rgb_a(
@@ -440,7 +566,7 @@ pub(crate) fn paint_text(
         return;
     }
     let baseline = cy + (line.ascent - line.descent).as_f32() / 2.0;
-    let size = px(TEXT * at.factor());
+    let size = line.font_size * at.factor();
     for run in &line.runs {
         for glyph in &run.glyphs {
             let (x, y) = at.apply((left + glyph.position.x.as_f32(), baseline));
@@ -771,6 +897,27 @@ impl Press {
     }
 }
 
+/// Whether the pointer or the focus has come to a button. The last change wins,
+/// as with `pointerenter`, `pointerleave`, `focus` and `blur` listeners.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Near {
+    near: bool,
+    hovered: bool,
+    focused: bool,
+}
+
+impl Near {
+    pub fn update(&mut self, hovered: bool, focused: bool) -> bool {
+        if self.hovered != hovered {
+            self.near = hovered;
+        } else if self.focused != focused {
+            self.near = focused;
+        }
+        (self.hovered, self.focused) = (hovered, focused);
+        self.near
+    }
+}
+
 pub(crate) fn focus_ring(
     focus: &FocusHandle,
     keyboard: bool,
@@ -813,7 +960,12 @@ pub(crate) struct FocusRing {
 impl FocusRing {
     /// Paints it around a `width`-wide button, with the page showing inside.
     pub fn paint(&self, width: f32, radius: f32, at: Affine, window: &mut Window) {
-        let bounds = at.bounds((0.0, 0.0), (width, HEIGHT));
+        self.paint_box((width, HEIGHT), radius, at, window);
+    }
+
+    /// The same around a button of another height.
+    pub fn paint_box(&self, size: V2, radius: f32, at: Affine, window: &mut Window) {
+        let bounds = at.bounds((0.0, 0.0), size);
         paint_ring(bounds, radius * at.factor(), self.color, self.page, window);
     }
 }
@@ -846,13 +998,23 @@ pub(crate) fn painted_button(
     disabled: bool,
     paint: impl FnOnce(V2, &mut Window) + 'static,
 ) -> Stateful<Div> {
+    painted_box(id, (width, HEIGHT), disabled, paint)
+}
+
+/// The same for a button of another height.
+pub(crate) fn painted_box(
+    id: ElementId,
+    (width, height): V2,
+    disabled: bool,
+    paint: impl FnOnce(V2, &mut Window) + 'static,
+) -> Stateful<Div> {
     div()
         .id(id)
         .role(Role::Button)
         .relative()
         .flex_none()
         .w(px(width))
-        .h(px(HEIGHT))
+        .h(px(height))
         .when(disabled, |el| el.opacity(0.5).cursor_not_allowed())
         .child(
             canvas(
@@ -1022,6 +1184,32 @@ mod tests {
         assert!((glide.value(now + ms(200)) - 0.5).abs() < 1e-3);
         assert!(!glide.is_animating(now + ms(900)));
         assert!(glide.value(now + ms(900)).abs() < 0.01);
+    }
+
+    #[test]
+    fn oklab_mixes_like_css() {
+        // color-mix(in oklab, #ff2d55 45%, white), as Chrome resolves it.
+        let hex = |c: Hsla| {
+            let c = Rgba::from(c);
+            [c.r, c.g, c.b].map(|c| (c * 255.0).round() as i32)
+        };
+        let white = rgb_a(0xffffff, 1.0);
+        let red = rgb_a(0xff2d55, 1.0);
+        for (got, want) in hex(mix_oklab(red, 1.0, white)).iter().zip([255, 45, 85]) {
+            assert!((got - want).abs() <= 1);
+        }
+        let grey = hex(mix_oklab(white, 0.5, rgb_a(0, 1.0)));
+        assert_eq!(grey, [99, 99, 99]);
+    }
+
+    #[test]
+    fn leaving_a_focused_button_counts_as_leaving() {
+        let mut near = Near::default();
+        assert!(near.update(true, false));
+        assert!(near.update(true, true));
+        assert!(!near.update(false, true));
+        assert!(near.update(true, true));
+        assert!(!near.update(true, false));
     }
 
     #[test]

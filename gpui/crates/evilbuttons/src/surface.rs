@@ -291,10 +291,11 @@ pub(crate) fn paint_graded_surface(
 ) {
     let bounds = scale_bounds(bounds, frame.scale);
     let radii = Corners::all(radius * frame.scale);
+    // GPUI keeps a spread shadow's corners as they are; CSS rounds them more.
     window.paint_drop_shadows(
-        bounds,
-        radii,
-        &[shadow(0.0, 0.0, 0.0, 1.0, frame.hairline(), false)],
+        bounds.dilate(px(1.0)),
+        Corners::all(radius * frame.scale + px(1.0)),
+        &[shadow(0.0, 0.0, 0.0, 0.0, frame.hairline(), false)],
     );
     let (top, bottom) = frame.face();
     window.paint_quad(quad(
