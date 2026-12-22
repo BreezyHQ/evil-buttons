@@ -67,14 +67,9 @@ The component spreads native `button` props and forwards its ref.
 
 ## Good to know
 
-- The button is plain black until you touch it. Hovering adds a soft sheen under the cursor and tints the star green, and the tint lingers for a moment like phosphor.
-- The button keeps its width when the star is taken, so nothing around it moves.
-- `aria-pressed` and `onStarredChange` update on click. The heist is only for show, and clicking again partway through skips to the end of it.
-- The new count is announced right away, and the visible counter catches up when the cat lands.
-- With reduced motion turned on, the cat and the star swap places without the leap and the star holds still.
-- The dark surface is the same in light and dark mode.
-- The cat clears the top of the button by a few pixels, so avoid `overflow-hidden` on a tight parent.
-- The GitHub mark comes from [Octicons](https://github.com/primer/octicons) (MIT), inlined in the component. The logo itself is GitHub's trademark, so use it to link to GitHub.
+- The width never changes.
+- The cat jumps above the button, so avoid `overflow-hidden` on a tight parent.
+- The mark is from [Octicons](https://github.com/primer/octicons) (MIT). It's GitHub's trademark, so only link it to GitHub.
 
 ## Registry
 

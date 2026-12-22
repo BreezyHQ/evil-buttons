@@ -62,7 +62,6 @@ The component spreads native `button` props and forwards its ref to the button.
 
 ## Good to know
 
-- It starts parked on the floor. Move the cursor into the playground and it lifts off and flies its center onto the pointer, bouncing off the walls and ceiling. Move the cursor out and it comes straight down and lands where it is.
-- Two air jets sit on each of the bottom, left and right edges. There are no top jets, so it descends by easing off the bottom pair and letting gravity pull it down, and it hisses softly to hold a hover.
-- The smoke is a small WebGL2 fluid simulation (advection, pressure projection and vorticity confinement) filling the playground. The jets inject velocity and density into it, so the gas curls, rolls along the floor on landing and drifts where it was vented. Without WebGL2 the button still flies, just without smoke.
-- The loop stops once it has landed and the smoke clears. Reduced motion and `disabled` keep it parked.
+- It flies inside its nearest container, and lands when the cursor leaves.
+- Without WebGL2 it still flies, just without smoke.
+- Reduced motion and `disabled` keep it parked.
