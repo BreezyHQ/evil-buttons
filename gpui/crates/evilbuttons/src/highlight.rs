@@ -2,17 +2,18 @@
 //! pointer, and a ripple from wherever you click.
 
 use gpui::{
-    App, Bounds, BoxShadow, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
+    App, Bounds, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, MouseButton, MouseMoveEvent, ParentElement, PathBuilder,
-    Pixels, Point, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window,
-    WindowAppearance, canvas, div, point, prelude::FluentBuilder, px, quad, transparent_black,
+    Pixels, Point, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, canvas,
+    div, point, prelude::FluentBuilder, px, quad, transparent_black,
 };
 use std::{cell::Cell, f32::consts::TAU, rc::Rc};
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Timeline, Transition};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scale_bounds, scaled_content,
+    PressMotion, ms, page_is_dark, paint_focus_ring, paint_graded_surface, rgb_a, scale_bounds,
+    scaled_content,
 };
 
 /// `cubic-bezier(0.22, 1, 0.36, 1)`, the ripple's curve.
@@ -89,8 +90,9 @@ impl HighlightButton {
         self
     }
 
-    /// Use the dark-theme colours for the secondary and outline surfaces.
-    /// Defaults to the window's appearance.
+    /// Use the colours for a dark page: a light face on the default variant, dark
+    /// theme colours on the others. Defaults to the
+    /// [`PageTheme`](crate::PageTheme) or the window's appearance.
     pub fn dark(mut self, dark: bool) -> Self {
         self.dark = Some(dark);
         self
@@ -116,20 +118,8 @@ struct Look {
     background: Hsla,
     hover_background: Hsla,
     border: Hsla,
-    drops: Vec<BoxShadow>,
-    insets: Vec<BoxShadow>,
     ring: Hsla,
     ring_offset: Hsla,
-}
-
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        blur_radius: px(blur),
-        spread_radius: px(spread),
-        inset,
-    }
 }
 
 fn look(variant: HighlightButtonVariant, dark: bool) -> Look {
@@ -154,43 +144,23 @@ fn look(variant: HighlightButtonVariant, dark: bool) -> Look {
             0xa1a1a1,
         )
     };
-    let (drops, insets) = if dark {
-        (
-            vec![shadow(0.0, 1.0, 2.0, 0.0, rgb_a(0x000000, 0.4), false)],
-            vec![shadow(0.0, 1.0, 0.0, 0.0, rgb_a(0xffffff, 0.05), true)],
-        )
-    } else {
-        (
-            vec![
-                shadow(0.0, 2.0, 6.0, -3.0, rgb_a(0x000000, 0.07), false),
-                shadow(0.0, 1.0, 2.0, 0.0, rgb_a(0x000000, 0.05), false),
-            ],
-            vec![shadow(0.0, -1.0, 0.0, 0.0, rgb_a(0x000000, 0.03), true)],
-        )
-    };
     let base = |text: u32, bg: Hsla, hover: Hsla, border: Hsla| Look {
         text: rgb_a(text, 1.0),
         background: bg,
         hover_background: hover,
         border,
-        drops: drops.clone(),
-        insets: insets.clone(),
         ring: rgb_a(ring, 1.0),
         ring_offset: rgb_a(page, 1.0),
     };
     match variant {
-        HighlightButtonVariant::Default => Look {
-            text: rgb_a(0xfafafa, 1.0),
-            ..base(
-                0xfafafa,
-                transparent_black(),
-                transparent_black(),
-                transparent_black(),
-            )
-        },
-        // `bg-secondary/80` and `bg-accent/40` are translucent; they're composited
-        // over the page here, because GPUI's drop shadows would show through
-        // a translucent fill (CSS clips box-shadows under the box).
+        // The graded surface paints its own background.
+        HighlightButtonVariant::Default => base(
+            if dark { 0x171717 } else { 0xfafafa },
+            transparent_black(),
+            transparent_black(),
+            transparent_black(),
+        ),
+        // `bg-secondary/80` and `bg-accent/40`, composited over the page.
         HighlightButtonVariant::Secondary => base(
             secondary_fg,
             rgb_a(secondary, 1.0),
@@ -281,10 +251,7 @@ impl RenderOnce for HighlightButton {
             },
         );
 
-        let dark = self.dark.unwrap_or(matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        ));
+        let dark = self.dark.unwrap_or_else(|| page_is_dark(window, cx));
         let variant = self.variant;
         let look = look(variant, dark);
         let highlight = self.highlight_color.unwrap_or(look.text.opacity(0.28));
@@ -304,6 +271,7 @@ impl RenderOnce for HighlightButton {
             focus_visible,
             animating,
         ) = state.update(cx, |s, _| {
+            s.motion.set_light(dark);
             s.ripples.retain(|r| !r.timeline.is_done(now));
             let frame = s.motion.frame(now);
             let ripples: Vec<(f32, f32, f32, f32)> = s
@@ -341,15 +309,13 @@ impl RenderOnce for HighlightButton {
 
         let radius = 10.0_f32;
         let text = if variant == HighlightButtonVariant::Default {
-            filtered_text(frame.brightness)
+            frame.text()
         } else {
             look.text
         };
         let background = mix(look.background, look.hover_background, hover_fill);
         let Look {
             border,
-            drops,
-            insets,
             ring,
             ring_offset,
             ..
@@ -384,7 +350,6 @@ impl RenderOnce for HighlightButton {
                             paint_graded_surface(bounds, frame, px(radius), window);
                         } else {
                             let radii = Corners::all(r);
-                            window.paint_drop_shadows(surface, radii, &drops);
                             window.paint_quad(quad(
                                 surface,
                                 radii,
@@ -393,7 +358,6 @@ impl RenderOnce for HighlightButton {
                                 border,
                                 Default::default(),
                             ));
-                            window.paint_inset_shadows(surface, radii, &insets);
                         }
 
                         // Local layout coordinates → painted (press-scaled) coordinates.
@@ -715,12 +679,6 @@ fn clip_convex(subject: &[(f32, f32)], clip: &[(f32, f32)]) -> Vec<(f32, f32)> {
         }
     }
     output
-}
-
-/// `text-neutral-50` under the button's CSS `filter: brightness()`, which dims
-/// the label too while pressed.
-fn filtered_text(brightness: f32) -> gpui::Hsla {
-    crate::surface::brighten(gpui::rgb(0xfafafa), brightness)
 }
 
 #[cfg(test)]

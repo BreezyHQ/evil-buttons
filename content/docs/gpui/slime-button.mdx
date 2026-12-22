@@ -1,0 +1,65 @@
+---
+title: SlimeButton
+description: "A wet blob of slime. The drips stretch while you hover, and a click squashes it and shakes the drops loose."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="slime-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::SlimeButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            SlimeButton::new("slime").on_click(|_, _, _| println!("squish")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Other slimes
+
+Any color works.
+
+<PreviewCard>
+  <GpuiPreview demo="slime-button" variant="other-slimes" />
+</PreviewCard>
+
+```rust
+SlimeButton::new("bubblegum")
+    .label("Bubblegum")
+    .color(rgb(0xff5fa8))
+```
+
+## Props
+
+`SlimeButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Touch it"` | Button label. |
+| `color(c)` | `impl Into<Hsla>` | `#7ed321` | Color of the slime. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click. Call `window.prevent_default()` to stop the squeeze. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- The drips hang up to 40px below the button, so leave some room.
+- The slime is computed on the CPU while it moves. Don't put dozens of them in one window.

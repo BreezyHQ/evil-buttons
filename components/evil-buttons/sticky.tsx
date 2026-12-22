@@ -9,6 +9,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface StickyButtonProps
@@ -51,6 +52,7 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
       tilt = 8,
       disabled,
       type = "button",
+      onClick,
       ...props
     },
     ref,
@@ -75,7 +77,10 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
     const reach = Math.max(radius, 1) * strength;
     const rotateY = useTransform(x, [-reach, reach], [-tilt, tilt]);
     const rotateX = useTransform(y, [-reach, reach], [tilt, -tilt]);
-    const glow = useMotionTemplate`radial-gradient(120px circle at ${glowX}px ${glowY}px, color-mix(in oklab, var(--foreground) 12%, transparent), transparent 70%)`;
+    // The cursor is measured from the resting spot, but the face has moved.
+    const spotX = useTransform(() => glowX.get() - x.get());
+    const spotY = useTransform(() => glowY.get() - y.get());
+    const glow = useMotionTemplate`radial-gradient(120px circle at ${spotX}px ${spotY}px, color-mix(in oklab, var(--foreground) 12%, transparent), transparent 70%)`;
 
     React.useEffect(() => {
       if (reduceMotion || disabled) return;
@@ -120,10 +125,13 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       document.documentElement.addEventListener("pointerleave", release);
       window.addEventListener("blur", release);
+      // Scrolling moves the button away without a pointermove.
+      window.addEventListener("scroll", release, { passive: true, capture: true });
       return () => {
         window.removeEventListener("pointermove", onPointerMove);
         document.documentElement.removeEventListener("pointerleave", release);
         window.removeEventListener("blur", release);
+        window.removeEventListener("scroll", release, { capture: true });
         release();
       };
     }, [
@@ -146,15 +154,26 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
         ref={wrapperRef}
         className="relative inline-flex [perspective:600px]"
       >
-        <motion.button
+        <Button
           ref={ref}
           type={type}
           disabled={disabled}
-          style={{ x, y, rotateX, rotateY }}
-          whileTap={disabled ? undefined : { scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 400, damping: 22 }}
+          onClick={
+            onClick
+              ? (event) => {
+                  onClick(event as React.MouseEvent<HTMLButtonElement>);
+                }
+              : undefined
+          }
+          render={
+            <motion.button
+              style={{ x, y, rotateX, rotateY }}
+              whileTap={disabled ? undefined : { scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 22 }}
+            />
+          }
           className={cn(
-            "relative inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-dashed border-border bg-background px-4 text-sm font-medium text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.05),0_2px_6px_-3px_rgb(0_0_0/0.07),inset_0_-1px_0_rgb(0_0_0/0.03)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.05)] outline-none select-none transform-3d",
+            "relative inline-flex h-9 cursor-pointer items-center justify-center rounded-md border border-dashed border-border bg-background px-4 text-sm font-medium text-foreground outline-none select-none transform-3d",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
@@ -172,7 +191,7 @@ const StickyButton = React.forwardRef<HTMLButtonElement, StickyButtonProps>(
           >
             {children}
           </motion.span>
-        </motion.button>
+        </Button>
       </span>
     );
   },

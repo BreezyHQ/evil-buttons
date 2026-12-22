@@ -10,24 +10,6 @@ category: Interactive
   <RevealButton secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" />
 </PreviewCard>
 
-## Variants
-
-### Toggle mode
-
-Click once to reveal, click again to hide.
-
-<PreviewCard title="Toggle" note="Click to toggle">
-  <RevealButton revealMode="toggle" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" label="API Key" hiddenLabel="API Key" />
-</PreviewCard>
-
-### Light
-
-`variant="light"` swaps the dark face for a white one with a soft gray rim.
-
-<PreviewCard title="Light" note="Hold to reveal">
-  <RevealButton variant="light" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" />
-</PreviewCard>
-
 ## Install
 
 <Cmd>@evilbuttons/reveal-button</Cmd>
@@ -49,6 +31,24 @@ export function ButtonDemo() {
 }
 ```
 
+## Variants
+
+### Toggle mode
+
+Click once to reveal, click again to hide.
+
+<PreviewCard title="Toggle" note="Click to toggle">
+  <RevealButton revealMode="toggle" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" label="API Key" hiddenLabel="API Key" />
+</PreviewCard>
+
+### Light
+
+The button follows the page by default: dark on light pages, light on dark ones. `variant="light"` or `variant="dark"` keeps one face everywhere.
+
+<PreviewCard title="Light" note="Hold to reveal">
+  <RevealButton variant="light" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" />
+</PreviewCard>
+
 ## Props
 
 The component spreads any `<button>` HTML attributes except `children`.
@@ -60,7 +60,7 @@ The component spreads any `<button>` HTML attributes except `children`.
 | `label` | `React.ReactNode` | `"Reveal"` | Small label shown above the value when revealed. |
 | `hiddenLabel` | `React.ReactNode` | `"Hidden"` | Small label shown above the value when hidden. |
 | `revealMode` | `"hold" \| "toggle"` | `"hold"` | How the button reveals the secret. `"hold"` requires sustained press; `"toggle"` switches on each click. |
-| `variant` | `"dark" \| "light"` | `"dark"` | Graded surface style. |
+| `variant` | `"auto" \| "dark" \| "light"` | `"auto"` | Graded surface style. `auto` is dark on light pages and light on dark ones. |
 | `onRevealChange` | `(revealed: boolean) => void` | - | Callback fired whenever the revealed state changes. |
 | `className` | `string` | - | Extra classes passed to the button. |
 

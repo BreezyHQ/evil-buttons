@@ -1,0 +1,53 @@
+---
+title: VoodooButton
+description: "A stitched doll of a button. Pins stay where you click, it flinches from each one, and the last pin sets off the curse."
+category: Mischief
+---
+
+## Preview
+
+<PreviewCard live>
+  <VoodooButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/voodoo-button</Cmd>
+
+## Usage
+
+```tsx
+import { VoodooButton } from "@/components/evil-buttons/voodoo-button";
+
+export function ButtonDemo() {
+  return <VoodooButton onCurse={() => console.log("Cursed")} />;
+}
+```
+
+## Variants
+
+### One pin per label
+
+Pass more labels for a longer ritual.
+
+<PreviewCard>
+  <VoodooButton labels={["Do it", "Harder", "Again", "One more", "Last one"]} cursedLabel="It is done" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `labels` | `React.ReactNode[]` | `["Stick a pin in it", ...]` | One label per pin. The last pin fires `onCurse`. |
+| `cursedLabel` | `React.ReactNode` | `"Cursed"` | Label once the curse is on. |
+| `resetAfter` | `number` | `1800` | Milliseconds before the pins fall out. |
+| `onPin` | `(pins: number) => void` | - | Fired after each pin that isn't the last. |
+| `onCurse` | `() => void` | - | Fired by the last pin. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Put the real action in `onCurse`. `onClick` fires for every pin.
+- From the keyboard, the pins pick their own spots.

@@ -4,26 +4,41 @@ import {
   ArrowRight,
   GithubLogo,
   Moon,
+  Star,
   Sun,
 } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { HeroShader } from "@/components/landing/hero-shader";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { ShaderBackdrop, TopScrim } from "@/components/landing/shader-backdrop";
+import { BreezyLabsLogo } from "@/components/breezy-labs";
 import { ShowcaseCarousel } from "@/components/landing/showcase-carousel";
+import { showcase } from "@/components/landing/showcase";
 import { SponsorRibbon } from "@/components/landing/sponsor-ribbon";
-import { ShadcnLabsLogotype } from "@/components/shadcn-labs";
+import { BackedByShadcnLabs } from "@/components/shadcn-labs";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { siteConfig } from "@/lib/seo";
 import { toggleTheme } from "@/lib/theme-preference";
+// Imported so its URL changes with the file; a cached old logo can't linger.
+import logo from "@/public/logo.png";
 
 type LandingPageProps = {
-  /** Docs category per showcase href, read from the MDX frontmatter. */
-  categories: Record<string, string | undefined>;
   /** Sections below the first screen, rendered on the server. */
   children?: ReactNode;
+  /** GitHub stars, refreshed with the page; null when GitHub didn't answer. */
+  stars?: number | null;
 };
+
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 const navLinks = [
   { label: "Docs", href: "/docs" },
@@ -31,49 +46,55 @@ const navLinks = [
 ];
 
 const navIcon =
-  "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "chamfer inline-flex size-8 items-center justify-center text-muted-foreground [--cut:5px] transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function Navbar() {
   const isDark = useAppTheme() === "dark";
 
   return (
-    <header className="shrink-0">
+    <header className="shrink-0 font-display">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link
-          href="/"
-          className="flex items-center gap-2 transition-opacity hover:opacity-80"
-        >
-          <Image
-            src="/logo.png"
-            alt=""
-            width={288}
-            height={192}
-            className="h-auto w-7"
-          />
-          <span className="font-pixel-display text-base">
-            Evil Buttons
+        {/* Lab / project, like a breadcrumb: the mark leads to the lab. */}
+        <div className="flex items-center gap-2 whitespace-nowrap sm:gap-2.5">
+          <a
+            href={siteConfig.org.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={siteConfig.org.name}
+            title={siteConfig.org.name}
+            className="transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <BreezyLabsLogo className="size-7" />
+          </a>
+          <span aria-hidden className="text-lg font-light text-muted-foreground/50">
+            /
           </span>
-        </Link>
+          <Link
+            href="/"
+            className="flex items-center gap-2 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Image src={logo} alt="" className="size-7" />
+            <span className="text-base font-semibold tracking-tight">Evil Buttons</span>
+          </Link>
+        </div>
         <div className="flex items-center gap-1">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+              className="chamfer inline-flex h-8 items-center px-2.5 text-sm font-medium text-muted-foreground transition-colors [--cut:5px] hover:bg-foreground/5 hover:text-foreground"
             >
               {link.label}
             </Link>
           ))}
-          <a
+          <Link
             href={siteConfig.gpui}
-            target="_blank"
-            rel="noopener"
             title="Evil Buttons for GPUI (Rust)"
             // No room beside the theme toggle on phones; the footer links it there.
-            className="hidden h-8 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
+            className="chamfer hidden h-8 items-center px-2.5 text-sm font-medium [--cut:5px] text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground sm:inline-flex"
           >
             GPUI
-          </a>
+          </Link>
           <a
             href={siteConfig.github}
             target="_blank"
@@ -97,81 +118,240 @@ export function Navbar() {
   );
 }
 
-/** "Part of Shadcn Labs" chip above the headline: the way into /shadcn-labs. */
-function PartOfShadcnLabs() {
+/**
+ * The shadcn/ui mark on a small graphite keycap, tipped a few degrees inline in
+ * the headline (it echoes the keycap logo), with chamfered corners like Chakra
+ * Petch. Sized in em so it tracks the headline; straightens on hover.
+ */
+function ShadcnChip() {
   return (
-    <Link
-      href="/shadcn-labs"
-      aria-label="Part of Shadcn Labs"
-      className="group mb-6 inline-flex h-8 items-center gap-2 rounded-full border border-foreground/10 bg-background/75 pr-3 pl-3.5 text-[13px] font-medium text-foreground/75 shadow-xs backdrop-blur-md transition-colors hover:border-foreground/20 hover:bg-background/90 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring short:mb-3"
+    // overflow-hidden makes the box's bottom edge its baseline, so align
+    // centers the tile on the capitals instead of hanging off the SVG's baseline.
+    <span
+      aria-hidden
+      className="mr-[0.2em] inline-block size-[0.76em] -rotate-[8deg] overflow-hidden align-[-0.04em] transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] hover:rotate-0 motion-reduce:transition-none"
     >
-      Part of
-      <ShadcnLabsLogotype className="h-3 w-auto text-foreground" />
-      <ArrowRight
-        aria-hidden
-        className="size-3.5 text-foreground/60 transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-foreground"
-        weight="bold"
-      />
-    </Link>
+      <span className="chamfer flex size-full items-center justify-center bg-foreground text-background [--cut:0.18em]">
+        <svg viewBox="0 0 256 256" fill="none" className="size-[0.5em]">
+          <line x1="208" y1="128" x2="128" y2="208" stroke="currentColor" strokeLinecap="round" strokeWidth="30" />
+          <line x1="192" y1="40" x2="40" y2="192" stroke="currentColor" strokeLinecap="round" strokeWidth="30" />
+        </svg>
+      </span>
+    </span>
   );
 }
 
-export function LandingPage({ categories, children }: LandingPageProps) {
+const handleCorners = [
+  "-top-[4px] -left-[4px]",
+  "-top-[4px] -right-[4px]",
+  "-bottom-[4px] -left-[4px]",
+  "-right-[4px] -bottom-[4px]",
+];
+
+type Box = { x: number; y: number; width: number; height: number };
+
+/**
+ * A word in the headline the selection can land on. `data-select` marks it;
+ * the default one is where the selection rests.
+ */
+function Word({ children, rest }: { children: ReactNode; rest?: boolean }) {
+  return (
+    <span data-select={rest ? "rest" : ""} className="inline-block">
+      {children}
+    </span>
+  );
+}
+
+/**
+ * A design-tool selection over the headline: a 1px blue box with a faint
+ * diagonal hatch and square handles on the corners. It rests on "buttons",
+ * springs to whichever word the mouse is over, and returns when the mouse
+ * leaves the headline. Decorative only.
+ */
+function SelectableHeadline({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  // Measures the target word (or the resting one) against the headline. The
+  // box runs a little wider on the right than the left and stops just above
+  // the descender line, which centers it on the glyphs optically.
+  const measure = () => {
+    const root = ref.current;
+    const word = target ?? root?.querySelector<HTMLElement>('[data-select="rest"]');
+    if (!root || !word) return;
+    const outer = root.getBoundingClientRect();
+    const rect = word.getBoundingClientRect();
+    const em = parseFloat(getComputedStyle(root).fontSize);
+    const next = {
+      x: Math.round(rect.left - outer.left - 0.05 * em),
+      y: Math.round(rect.top - outer.top),
+      width: Math.round(rect.width + 0.18 * em),
+      height: Math.round(rect.height - 0.05 * em),
+    };
+    setBox((prev) =>
+      prev &&
+      prev.x === next.x &&
+      prev.y === next.y &&
+      prev.width === next.width &&
+      prev.height === next.height
+        ? prev
+        : next,
+    );
+  };
+  const measureRef = useRef(measure);
+  useLayoutEffect(() => {
+    measureRef.current = measure;
+  });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measure reads target
+  useLayoutEffect(() => measure(), [target]);
+
+  // Re-measure when the headline reflows: resizes and the webfont arriving.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const observer = new ResizeObserver(() => measureRef.current());
+    observer.observe(root);
+    document.fonts?.ready.then(() => measureRef.current());
+    return () => observer.disconnect();
+  }, []);
+
+  const onPointerOver = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    const word = (event.target as Element).closest<HTMLElement>("[data-select]");
+    if (word) setTarget(word);
+  };
+
+  return (
+    <h1
+      ref={ref}
+      onPointerOver={onPointerOver}
+      onPointerLeave={() => setTarget(null)}
+      className={`relative ${className ?? ""}`}
+    >
+      {box ? (
+        <motion.span
+          aria-hidden
+          initial={false}
+          animate={box}
+          transition={
+            reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 40, mass: 0.7 }
+          }
+          className="select-box pointer-events-none absolute top-0 left-0 border border-(--select) bg-[repeating-linear-gradient(135deg,color-mix(in_oklch,var(--select)_28%,transparent)_0_1px,transparent_1px_7px)]"
+        >
+          {handleCorners.map((position) => (
+            <span
+              key={position}
+              className={`absolute size-[7px] border border-(--select) bg-background ${position}`}
+            />
+          ))}
+        </motion.span>
+      ) : null}
+      <span className="relative">{children}</span>
+    </h1>
+  );
+}
+
+// Square 2px dots every 6px in a faint foreground: rough-draft guide lines.
+// Written out in full so Tailwind can find the classes.
+const guideX =
+  "h-px bg-[linear-gradient(to_right,color-mix(in_oklch,var(--foreground)_26%,transparent)_2px,transparent_2px)] bg-[length:6px_1px] bg-repeat-x";
+const guideY =
+  "w-px bg-[linear-gradient(to_bottom,color-mix(in_oklch,var(--foreground)_26%,transparent)_2px,transparent_2px)] bg-[length:1px_6px] bg-repeat-y";
+
+/**
+ * Dotted construction lines around the hero buttons, like a design-tool draft:
+ * horizontals along their top and bottom edges running out across the hero,
+ * verticals along each button's sides. They sit behind the buttons, so only
+ * the extensions show, and fade out at the ends.
+ */
+function DraftGuides() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {["top-0", "bottom-0"].map((edge) => (
+        <span
+          key={edge}
+          className={`absolute ${edge} left-1/2 w-[min(100vw,72rem)] -translate-x-1/2 ${guideX} mask-[linear-gradient(to_right,transparent,black_30%,black_70%,transparent)]`}
+        />
+      ))}
+      {["left-0", "left-[calc(50%-7px)]", "left-[calc(50%+6px)]", "right-0"].map((edge) => (
+        <span
+          key={edge}
+          className={`absolute ${edge} -top-12 -bottom-12 ${guideY} mask-[linear-gradient(to_bottom,transparent,black_35%,black_65%,transparent)]`}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function LandingPage({ children, stars }: LandingPageProps) {
   return (
     // <body> never scrolls, so the page is its own scroll container. Its
     // scrollbar is hidden like the docs', since a native one reads as a
     // grey rail beside the rounded frames.
-    <div className="docs-scroll h-full overflow-y-auto bg-background text-foreground">
-      {/* First screen: an inset, rounded frame that also clips the carousel. */}
-      <div className="relative isolate m-1 flex h-[calc(100dvh-0.5rem)] flex-col overflow-hidden rounded-2xl border border-border sm:m-1.5 sm:h-[calc(100dvh-0.75rem)] sm:rounded-3xl">
-        <div className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit] landing-bg">
-          <ShaderBackdrop />
-          <TopScrim />
-        </div>
+    <div className="docs-scroll h-full overflow-y-auto bg-background font-display text-foreground">
+      {/* First screen: full-bleed, and clips the carousel. */}
+      <div className="relative isolate flex h-dvh flex-col overflow-hidden">
+        <HeroShader className="pointer-events-none absolute inset-0 -z-10 size-full" />
         <SponsorRibbon />
         <Navbar />
 
-        <section className="mx-auto flex max-w-3xl shrink-0 flex-col items-center px-4 pt-[clamp(0.75rem,5dvh,4rem)] text-center">
-          <PartOfShadcnLabs />
-          <h1 className="text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-6xl short:text-3xl short:sm:text-5xl">
-            Animated buttons, built with an{" "}
-            {/* Easter egg: "evil" is a quiet link into the /drop trap. It reads as
-                plain text; the only tell is the glow heating up on hover. */}
-            <Link
-              href="/drop"
-              className="cursor-default rounded-sm font-pixel-display font-normal text-brand transition-[text-shadow] duration-500 [text-shadow:0_0_24px_color-mix(in_oklch,var(--brand)_45%,transparent)] hover:[text-shadow:0_0_32px_color-mix(in_oklch,var(--brand)_80%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              evil
-            </Link>{" "}
-            touch.
-          </h1>
+        <section className="mx-auto flex max-w-4xl shrink-0 flex-col items-center px-4 pt-[clamp(0.75rem,5dvh,4rem)] text-center">
+          <SelectableHeadline className="text-[2.6rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-6xl lg:text-7xl short:text-4xl short:sm:text-5xl short:lg:text-6xl">
+            {/* Always exactly two lines; the chip and "shadcn/ui" never wrap apart. */}
+            <span className="block">
+              <Word>Animated</Word> <Word rest>buttons</Word>
+            </span>
+            <span className="block whitespace-nowrap">
+              <Word>for</Word> <ShadcnChip />
+              <Word>shadcn/ui</Word>
+            </span>
+          </SelectableHeadline>
           <p className="mt-5 max-w-xl text-base text-balance text-muted-foreground sm:text-lg short:mt-3 short:text-sm short:sm:text-base">
-            Hold, slide, doubt, glitch and detonate. Every button below is live
-            — play with it, pick a variant, and install it with one command.
+            {showcase.length} interactive buttons with live previews and one-command installs.
           </p>
 
-          <div className="mt-8 grid w-full max-w-md grid-cols-2 gap-3 short:mt-5">
-            <Link
-              href="/docs"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg short:h-10 bg-primary px-3 text-sm whitespace-nowrap sm:px-5 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              Browse docs
-              <ArrowRight className="size-4" weight="bold" />
-            </Link>
-            <a
-              href={siteConfig.github}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg short:h-10 border border-border bg-background px-3 text-sm whitespace-nowrap sm:px-5 font-medium text-foreground shadow-xs transition-colors hover:bg-muted"
-            >
-              <GithubLogo className="size-4" weight="bold" />
-              GitHub
-            </a>
+          <div className="relative mt-8 w-full max-w-md short:mt-5">
+            <DraftGuides />
+            <div className="relative grid grid-cols-2 gap-3">
+              <Link
+                href="/docs"
+                className="inline-flex h-11 items-center justify-center gap-2 bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90 sm:px-5 short:h-10"
+              >
+                Browse components
+                <ArrowRight className="size-4 max-[380px]:hidden" weight="bold" />
+              </Link>
+              {/* No border or fill: the dotted guides behind it draw its outline. */}
+                <a
+                  href={siteConfig.github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-11 items-center justify-center gap-2 px-3 text-sm font-medium whitespace-nowrap text-foreground transition-colors hover:bg-foreground/5 sm:px-5 short:h-10"
+              >
+                <GithubLogo className="size-4" weight="bold" />
+                View on GitHub
+                {stars != null ? (
+                  <span
+                    aria-label={`${stars} stars`}
+                    className="ml-1 inline-flex items-center gap-1 border-l border-foreground/15 pl-2.5 font-mono text-xs text-muted-foreground tabular-nums max-[380px]:hidden"
+                  >
+                    <Star aria-hidden className="size-3" weight="fill" />
+                    {compact.format(stars)}
+                  </span>
+                ) : null}
+              </a>
+            </div>
+          </div>
+          {/* Same two columns as the buttons, so the draft guides divide the credits. */}
+          <div className="mt-4 grid w-full max-w-md grid-cols-2 items-center justify-items-center gap-3 text-xs whitespace-nowrap text-muted-foreground short:mt-3">
+            <BackedByShadcnLabs />
+            <span>Apache 2.0 license</span>
           </div>
         </section>
 
         <section className="flex min-h-0 flex-1 pt-[clamp(1rem,5dvh,3.5rem)] pb-[clamp(0.75rem,3dvh,2rem)]">
-          <ShowcaseCarousel categories={categories} />
+          <ShowcaseCarousel />
         </section>
       </div>
       {children}

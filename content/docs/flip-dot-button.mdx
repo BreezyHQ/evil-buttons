@@ -1,0 +1,52 @@
+---
+title: FlipDotButton
+description: "An old bus display made of little flipping discs. They turn under your cursor, and a click sends a wave with a message."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <FlipDotButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/flip-dot-button</Cmd>
+
+## Usage
+
+```tsx
+import { FlipDotButton } from "@/components/evil-buttons/flip-dot-button";
+
+export function ButtonDemo() {
+  return <FlipDotButton label="Don't" pressedLabel="☠boo☠" />;
+}
+```
+
+## Variants
+
+### Bigger discs
+
+Change `dotSize`.
+
+<PreviewCard>
+  <FlipDotButton label="Bus 13" pressedLabel="Missed" dotSize={5} />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Don't"` | Text on the board. |
+| `pressedLabel` | `string` | `"☠boo☠"` | Text shown for a moment after a click. |
+| `dotSize` | `number` | `4` | Size of one disc and its gap, in pixels. |
+| `holdFor` | `number` | `1500` | Milliseconds `pressedLabel` stays up. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- It knows A to Z, digits, `! ? . , ' - + :` and `☠`. Anything else shows as `?`.
+- It draws only while discs are moving.

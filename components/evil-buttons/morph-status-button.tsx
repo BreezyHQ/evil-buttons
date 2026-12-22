@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export type MorphStatus = "idle" | "loading" | "success" | "error";
@@ -138,9 +139,9 @@ export const MorphStatusButton = React.forwardRef<
       }, resetAfter);
     };
 
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleClick = (e: React.MouseEvent<HTMLElement>): void => {
       if (status === "loading") return;
-      const result = onClick?.(e);
+      const result = onClick?.(e as React.MouseEvent<HTMLButtonElement>);
 
       if (isControlled || !(result instanceof Promise)) return;
 
@@ -190,28 +191,30 @@ export const MorphStatusButton = React.forwardRef<
       "",
     );
 
+    // While loading it's `aria-disabled`, because `disabled` would drop keyboard focus.
     return (
-      <button
+      <Button
         ref={ref}
         type="button"
         onClick={handleClick}
-        disabled={disabled || status === "loading"}
+        disabled={disabled}
+        aria-disabled={status === "loading" || undefined}
         aria-live="polite"
         aria-busy={status === "loading"}
         data-state={status}
         className={cn(
-          "relative inline-flex h-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none",
-          // Graded dark surface matching MinimalButton: dark outer hairline, faint inner ring, top highlight, soft drop.
-          "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
-          "transition-[scale,filter,box-shadow,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
-          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out active:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.2),0_1px_3px_-2px_rgb(0_0_0/0.3)] motion-reduce:active:scale-100",
+          "relative inline-flex h-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none dark:text-neutral-900",
+          // Dark graded surface on light pages, light on dark ones, with one hairline.
+          "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
+          "transition-[scale,filter,box-shadow,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
+          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
           // In flight, not disabled: stay solid with a dimmed label.
           status === "loading" &&
-            "text-neutral-50/70 hover:brightness-100 disabled:opacity-100",
+            "cursor-not-allowed text-neutral-50/70 hover:brightness-100 active:scale-100 active:brightness-100 disabled:opacity-100 dark:text-neutral-900/70 dark:hover:brightness-100 dark:active:brightness-100",
           // Error keeps the dark face; a red label and inner ring carry the blame.
           status === "error" &&
-            "text-red-300 shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(248_113_113/0.35),inset_0_1px_0_rgb(255_255_255/0.1),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(185_28_28/0.45)]",
+            "text-red-300 shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(248_113_113/0.35)] dark:text-red-600 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9),inset_0_0_0_1px_rgb(220_38_38/0.4)]",
           className,
         )}
         {...props}
@@ -222,39 +225,36 @@ export const MorphStatusButton = React.forwardRef<
           {widest}
         </span>
 
-        <span className="absolute inset-0 flex items-center justify-center gap-2">
-          {icon ? (
-            <span className="relative inline-flex size-4 items-center justify-center">
-              <AnimatePresence initial={false} mode="wait">
+        {/* Icon and label swap as one, so neither slides when the other leaves. */}
+        <span className="absolute inset-0 flex items-center justify-center">
+          <AnimatePresence initial={false} mode="wait">
+            <motion.span
+              key={status}
+              initial={reduceMotion ? false : { y: 8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={
+                reduceMotion
+                  ? undefined
+                  : { y: -8, opacity: 0, transition: { duration: 0.12 } }
+              }
+              transition={{ duration: 0.16 }}
+              className="inline-flex items-center gap-2 whitespace-nowrap"
+            >
+              {icon ? (
                 <motion.span
-                  key={status}
-                  initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={reduceMotion ? undefined : { scale: 0.4, opacity: 0 }}
+                  initial={reduceMotion ? false : { scale: 0.4 }}
+                  animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 380, damping: 22 }}
-                  className="inline-flex"
+                  className="inline-flex size-4 items-center justify-center"
                 >
                   {icon}
                 </motion.span>
-              </AnimatePresence>
-            </span>
-          ) : null}
-          <span className="relative inline-block">
-            <AnimatePresence initial={false} mode="wait">
-              <motion.span
-                key={status}
-                initial={reduceMotion ? false : { y: 8, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={reduceMotion ? undefined : { y: -8, opacity: 0 }}
-                transition={{ duration: 0.16 }}
-                className="inline-block whitespace-nowrap"
-              >
-                {currentLabel}
-              </motion.span>
-            </AnimatePresence>
-          </span>
+              ) : null}
+              {currentLabel}
+            </motion.span>
+          </AnimatePresence>
         </span>
-      </button>
+      </Button>
     );
   },
 );

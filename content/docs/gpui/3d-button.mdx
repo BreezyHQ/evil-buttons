@@ -1,0 +1,63 @@
+---
+title: ThreeDButton
+description: A minimal 3D button with a clean deck-style press and sliding click sheen.
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live title="ThreeDButton" note="Click to press">
+  <GpuiPreview demo="3d-button" eager />
+</PreviewCard>
+
+### Custom Label
+
+<PreviewCard title="Custom Label" note="Interactive">
+  <GpuiPreview demo="3d-button" variant="custom-label" />
+</PreviewCard>
+
+```rust
+ThreeDButton::new("open-panel", "Open Panel").dark(is_dark)
+```
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::ThreeDButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let is_dark = matches!(
+            window.appearance(),
+            gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark
+        );
+        div().child(
+            ThreeDButton::new("continue", "Continue")
+                .dark(is_dark)
+                .on_click(|_, _, _| println!("Continue")),
+        )
+    }
+}
+```
+
+## Props
+
+`ThreeDButton` is a GPUI `RenderOnce` builder; its press state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id, label)` | `impl Into<ElementId>, impl Into<SharedString>` | - | Unique id and the visible button label. |
+| `dark(bool)` | `bool` | `false` | Use the dark palette (zinc-900 face, white rim and deck) instead of the light one. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click, and on Space/Enter while focused. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- The palette is only set by hand, so pass `dark(true)` on dark backgrounds.

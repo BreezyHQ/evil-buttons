@@ -44,3 +44,5 @@ next-env.d.ts
 
 # rust (GPUI port in gpui/)
 /gpui/target/
+# GPUI demo bundle, built from gpui/crates/gallery (pnpm demo:build)
+/public/demo/

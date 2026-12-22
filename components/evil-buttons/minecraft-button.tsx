@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 /** One texture pixel, in CSS pixels. Everything snaps to this grid. */
@@ -312,6 +313,9 @@ export const MinecraftButton = React.forwardRef<
     const cursorRef = React.useRef<HTMLDivElement | null>(null);
     const swingRef = React.useRef<HTMLDivElement | null>(null);
     const swingAnim = React.useRef<Animation | undefined>(undefined);
+    // The drop can't be picked up until it lands, so mashing doesn't skip it.
+    const landedRef = React.useRef(false);
+    const wasBrokenRef = React.useRef(false);
 
     const placeCursor = React.useCallback((node: HTMLDivElement | null) => {
       cursorRef.current = node;
@@ -389,7 +393,6 @@ export const MinecraftButton = React.forwardRef<
       requestAnimationFrame(() => {
         const button = buttonRef.current;
         if (!button) return;
-        button.focus({ preventScroll: true });
         if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           button.animate(
             [{ transform: "scale(0.9)" }, { transform: "scale(1)" }],
@@ -400,14 +403,17 @@ export const MinecraftButton = React.forwardRef<
     }, [onRespawn]);
 
     const pickUp = () => {
+      if (!landedRef.current) return;
+      landedRef.current = false;
       if (sound) sounds.pop();
       const item = itemRef.current;
       if (item && !reduceMotion()) {
         item
           .animate(
             [
-              { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
-              { transform: "translate(-50%, -110%) scale(0.4)", opacity: 0 },
+              // Centring lives in the separate `translate` property, so it isn't repeated here.
+              { transform: "translateY(0) scale(1)", opacity: 1 },
+              { transform: "translateY(-60%) scale(0.4)", opacity: 0 },
             ],
             { duration: 140, easing: "ease-in", fill: "forwards" },
           )
@@ -416,6 +422,14 @@ export const MinecraftButton = React.forwardRef<
         respawn();
       }
     };
+
+    // The item takes focus with it when it goes; hand it back to the button.
+    React.useEffect(() => {
+      if (wasBrokenRef.current && !broken && document.activeElement === document.body) {
+        buttonRef.current?.focus({ preventScroll: true });
+      }
+      wasBrokenRef.current = broken;
+    }, [broken]);
 
     // Dropped item: pops out, then bobs and spins like an item entity.
     React.useEffect(() => {
@@ -435,6 +449,7 @@ export const MinecraftButton = React.forwardRef<
         );
         drop.finished.then(
           () => {
+            landedRef.current = true;
             loop = body.animate(
               [
                 { transform: "translateY(0) rotateY(0deg)" },
@@ -446,6 +461,8 @@ export const MinecraftButton = React.forwardRef<
           },
           () => {},
         );
+      } else {
+        landedRef.current = true;
       }
       const timer =
         respawnAfter !== undefined
@@ -454,12 +471,13 @@ export const MinecraftButton = React.forwardRef<
       return () => {
         drop?.cancel();
         loop?.cancel();
+        landedRef.current = false;
         window.clearTimeout(timer);
       };
     }, [broken, respawnAfter, respawn]);
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (disabled || broken || event.defaultPrevented) return;
 
       // Strike from wherever the pointer-down wind-up left the pickaxe.
@@ -543,10 +561,10 @@ export const MinecraftButton = React.forwardRef<
         onPointerLeave={() => setAiming(false)}
         onPointerDown={(event) => {
           trackPointer(event);
-          if (aiming) swing([{ transform: WIND_UP }], 90);
+          if (aiming && event.button === 0) swing([{ transform: WIND_UP }], 90);
         }}
       >
-        <button
+        <Button
           ref={setButtonRef}
           type={type}
           disabled={disabled || broken}
@@ -593,7 +611,7 @@ export const MinecraftButton = React.forwardRef<
             </svg>
           ) : null}
           <span className="relative">{content}</span>
-        </button>
+        </Button>
 
         <span
           ref={layerRef}
@@ -620,7 +638,7 @@ export const MinecraftButton = React.forwardRef<
           : null}
 
         {broken ? (
-          <button
+          <Button
             ref={itemRef}
             type="button"
             onClick={pickUp}
@@ -639,7 +657,7 @@ export const MinecraftButton = React.forwardRef<
               className="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 border-2 border-[#100010]/95 bg-[#100010]/95 px-1.5 py-1 text-sm leading-none whitespace-nowrap text-white opacity-0 shadow-[inset_0_0_0_1px_#5000ff80] [text-shadow:2px_2px_0_#3f3f3f] group-hover/item:opacity-100 group-focus-visible/item:opacity-100">
               {content}
             </span>
-          </button>
+          </Button>
         ) : null}
       </span>
     );

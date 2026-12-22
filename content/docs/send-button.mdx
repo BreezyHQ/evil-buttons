@@ -1,0 +1,56 @@
+---
+title: SendButton
+description: "A send button whose paper plane flies off. Your message is delivered, seen, almost answered, and then left on read."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <SendButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/send-button</Cmd>
+
+## Usage
+
+```tsx
+import { SendButton } from "@/components/evil-buttons/send-button";
+
+export function ButtonDemo() {
+  return <SendButton onSend={() => console.log("Sent")} />;
+}
+```
+
+## Variants
+
+### Happy ending
+
+Turn off `leaveOnRead` to stop at delivered.
+
+<PreviewCard>
+  <SendButton leaveOnRead={false} />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Button label. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Send"` | Label used when no children are provided. |
+| `deliveredLabel` | `React.ReactNode` | `"Delivered"` | Label once the message has landed. |
+| `seenLabel` | `React.ReactNode` | `"Seen"` | Label once it has been read. |
+| `ghostedLabel` | `React.ReactNode` | `"Left on read"` | Label once the reply doesn't come. |
+| `leaveOnRead` | `boolean` | `true` | Play the whole sad story. Turn it off to stop at `deliveredLabel`. |
+| `resetAfter` | `number` | `2000` | Milliseconds the last label stays up. |
+| `onSend` | `() => void` | - | Fired on click, as the plane takes off. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Clicks are ignored until it resets, so a message is never sent twice.
+- The plane leaves the button, so avoid `overflow-hidden` on a tight parent.

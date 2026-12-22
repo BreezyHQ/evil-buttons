@@ -10,8 +10,9 @@ type DocsFrameProps = {
 };
 
 /**
- * Double-bezel container shared by docs blocks: a tinted outer shell with an
- * optional header row, wrapping a bordered inner card that holds the content.
+ * Double-bezel container shared by docs blocks: a tinted chamfered shell with
+ * an optional header row, wrapping a framed inner card that holds the content.
+ * Same cut corners as the landing page.
  */
 export function DocsFrame({
   header,
@@ -22,7 +23,7 @@ export function DocsFrame({
   return (
     <div
       className={cn(
-        "mt-5 rounded-xl bg-muted/50 p-1 dark:bg-muted/25",
+        "chamfer mt-5 bg-muted/60 p-1 [--cut:14px] dark:bg-muted/30",
         className,
       )}
     >
@@ -33,7 +34,7 @@ export function DocsFrame({
       ) : null}
       <div
         className={cn(
-          "relative overflow-hidden rounded-lg border border-border bg-background",
+          "chamfer-frame overflow-hidden [--cut:10px]",
           innerClassName,
         )}
       >

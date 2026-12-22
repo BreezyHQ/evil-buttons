@@ -9,19 +9,19 @@
 //! the button is the plain graded surface Minimal, Hold and Copy use.
 
 use gpui::{
-    App, Bounds, BoxShadow, ClickEvent, Context, Corners, CursorStyle, DispatchPhase, ElementId,
-    FillOptions, FillRule, FocusHandle, FontWeight, Hsla, InteractiveElement, IntoElement,
-    MouseButton, MouseMoveEvent, MouseUpEvent, ParentElement, PathBuilder, PathStyle, Pixels,
-    Point, RenderOnce, Rgba, SharedString, StatefulInteractiveElement, Styled, Task, Window,
-    canvas, div, linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px,
+    App, Bounds, ClickEvent, Context, CursorStyle, DispatchPhase, ElementId, FillOptions, FillRule,
+    FocusHandle, FontWeight, Hsla, InteractiveElement, IntoElement, MouseButton, MouseMoveEvent,
+    MouseUpEvent, ParentElement, PathBuilder, PathStyle, Pixels, Point, RenderOnce, Rgba,
+    SharedString, StatefulInteractiveElement, Styled, Task, Window, canvas, div, linear_color_stop,
+    linear_gradient, point, prelude::FluentBuilder, px,
 };
 use std::{cell::Cell, rc::Rc};
 
 use crate::interaction::{ClickHandler, is_activation_key};
 use crate::motion::{Duration, Easing, Instant, Transition};
 use crate::surface::{
-    PressFrame, PressMotion, brighten, ms, paint_focus_ring, paint_graded_surface, rgb_a,
-    scaled_content, surface_text,
+    PressFrame, PressMotion, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scaled_content,
 };
 
 type TearHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -909,30 +909,15 @@ struct Paint {
     frame: PressFrame,
     heat: f32,
     accent: Hsla,
+    page: Hsla,
     focus_visible: bool,
-}
-
-fn shadow(y: f32, blur: f32, spread: f32, alpha: f32) -> BoxShadow {
-    BoxShadow {
-        color: rgb_a(0x000000, alpha),
-        offset: point(px(0.0), px(y)),
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset: false,
-    }
 }
 
 fn paint_goo(bounds: Bounds<Pixels>, p: &Paint, window: &mut Window) {
     let radius = px(RADIUS);
     if !p.pose.deformed() {
         if p.focus_visible {
-            paint_focus_ring(
-                bounds,
-                radius,
-                rgb_a(0xa1a1a1, 1.0),
-                rgb_a(0x0a0a0a, 1.0),
-                window,
-            );
+            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), p.page, window);
         }
         paint_graded_surface(bounds, p.frame, radius, window);
         return;
@@ -956,39 +941,10 @@ fn paint_goo(bounds: Bounds<Pixels>, p: &Paint, window: &mut Window) {
         origin: bounds.origin,
     };
     let body = goo.body;
-    let b = p.frame.brightness;
-    let settle = p.frame.settle;
 
     if p.focus_visible {
         outline.stroke(3.0, 2.0, rgb_a(0xa1a1a1, 1.0), window);
-        outline.stroke(1.0, 2.0, rgb_a(0x0a0a0a, 1.0), window);
-    }
-
-    // The slab's soft shadows, plus a cheap one under the strand.
-    let corner = Bounds {
-        origin: bounds.origin
-            + point(
-                px(body.center.0 - body.half.0),
-                px(body.center.1 - body.half.1),
-            ),
-        size: gpui::size(px(body.half.0 * 2.0), px(body.half.1 * 2.0)),
-    };
-    let lerp = |a: f32, b: f32| a + (b - a) * settle;
-    window.paint_drop_shadows(
-        corner,
-        Corners::all(px(body.radius)),
-        &[
-            shadow(
-                lerp(4.0, 1.0),
-                lerp(12.0, 3.0),
-                lerp(-4.0, -2.0),
-                lerp(0.4, 0.3),
-            ),
-            shadow(lerp(1.0, 0.0), lerp(2.0, 1.0), 0.0, lerp(0.25, 0.2)),
-        ],
-    );
-    for (dy, alpha) in [(1.0, 0.10), (2.0, 0.07), (3.5, 0.04)] {
-        outline.fill(0.0, (0.0, dy), rgb_a(0x000000, alpha), window);
+        outline.stroke(1.0, 2.0, p.page, window);
     }
 
     // Heat bleeding out of the strand (the slab's fill covers the rest).
@@ -1008,22 +964,15 @@ fn paint_goo(bounds: Bounds<Pixels>, p: &Paint, window: &mut Window) {
         halo.stroke(2.0, 3.0, with_alpha(p.accent, 0.14 * p.heat), window);
     }
 
-    // Fill: a 1px highlight on top, then the graded body shifted down by 1px.
-    let top = brighten(gpui::rgb(0x353535), b);
-    let bottom = brighten(gpui::rgb(0x272727), b);
-    outline.fill(
-        0.0,
-        (0.0, 0.0),
-        mix(top, gpui::white(), lerp(0.14, 0.08)),
-        window,
-    );
-    let (y0, y1) = outline.y_range(0.0, (0.0, 1.0));
+    // Fill: the graded body.
+    let (top, bottom) = p.frame.face();
+    let (y0, y1) = outline.y_range(0.0, (0.0, 0.0));
     let span = (y1 - y0).max(1.0);
     let body_top = body.center.1 - body.half.1;
     let body_bottom = body.center.1 + body.half.1;
     outline.fill(
         0.0,
-        (0.0, 1.0),
+        (0.0, 0.0),
         linear_gradient(
             180.0,
             linear_color_stop(top, (body_top - y0) / span),
@@ -1077,12 +1026,12 @@ fn paint_goo(bounds: Bounds<Pixels>, p: &Paint, window: &mut Window) {
         }
     }
 
-    outline.stroke(-0.5, 1.0, rgb_a(0xffffff, lerp(0.06, 0.05)), window);
-    outline.stroke(0.5, 1.0, rgb_a(0x000000, 0.9), window);
+    outline.stroke(0.5, 1.0, p.frame.hairline(), window);
 }
 
 impl RenderOnce for StretchyButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let page = page_background(window, cx);
         let state =
             window.use_keyed_state(self.id.clone(), cx, |_, cx: &mut Context<StretchState>| {
                 let now = Instant::now();
@@ -1127,6 +1076,7 @@ impl RenderOnce for StretchyButton {
                     frame,
                     heat: s.heat.value(now).clamp(0.0, 1.0),
                     accent: self.accent,
+                    page,
                     focus_visible: false,
                 };
                 (
@@ -1178,7 +1128,7 @@ impl RenderOnce for StretchyButton {
             .unwrap_or((0.0, 0.0));
         // The label warms up with the goo.
         let text = mix(
-            surface_text(paint.frame.brightness),
+            paint.frame.text(),
             mix(gpui::white(), self.accent, 0.35),
             paint.heat * 0.7,
         );

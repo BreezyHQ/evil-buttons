@@ -21,7 +21,7 @@ npx shadcn@latest add @evilbuttons/<component-name>
 - [ThrusterButton](https://www.evilbuttons.com/docs/thruster-button): A magnetic button that rests on the floor of its container, then flies to the cursor anywhere inside it on compressed-air jets, trailing WebGL smoke, and lands where it is when the cursor leaves.
 - [ShinyButton](https://www.evilbuttons.com/docs/shiny-button): A glossy, gradient-styled button with a layered inner glow and a glint that sweeps across on every click.
 - [MoviePassButton](https://www.evilbuttons.com/docs/movie-pass): A cinema ticket button that tears along its perforation on click, hinging open or snapping apart.
-- [MinimalButton](https://www.evilbuttons.com/docs/minimal-button): A quiet dark button with a hairline ring, inner highlight, soft drop shadow, and a chevron that nudges on hover.
+- [MinimalButton](https://www.evilbuttons.com/docs/minimal-button): A quiet dark button with a hairline border and a chevron that nudges on hover.
 - [DitherButton](https://www.evilbuttons.com/docs/dither-button): A button with an animated 4x4 ordered-dither wave background and a knockout label.
 - [EvilEyeButton](https://www.evilbuttons.com/docs/evil-eye-button): An obsidian pill with a burning evil eye behind its label that tracks the cursor across the page, focuses on hover, and blinks.
 - [TrollButton](https://www.evilbuttons.com/docs/troll-button): A button that dodges the cursor until it runs out of stamina, then gives up and lets you click it.
@@ -45,6 +45,28 @@ npx shadcn@latest add @evilbuttons/<component-name>
 - [ConfettiButton](https://www.evilbuttons.com/docs/confetti-button): A ringed dark button with a sparkle icon that fires a restrained confetti burst on click.
 - [AshBurstButton](https://www.evilbuttons.com/docs/ash-burst-button): A ringed dark button that glows like an ember on click and erupts ash that collides with it via Matter.js physics, piling onto its surface.
 - [MinecraftButton](https://www.evilbuttons.com/docs/minecraft-button): A pixel stone menu button that cracks every few taps, shatters into chips, and drops itself as a bobbing item you pick up to respawn it.
+- [TamperSealButton](https://www.evilbuttons.com/docs/tamper-seal-button): A dark action button sealed under a tamper-evident security label. Drag the dog-eared corner to peel it off, its adhesive side reads VOID, and a fresh seal is pressed on after every use.
+- [StarThiefButton](https://www.evilbuttons.com/docs/star-thief-button): A black Star on GitHub button with a star in its counter. Click, and the GitHub cat leaps over the label, steals the star, and wears it as the icon.
+- [LikeButton](https://www.evilbuttons.com/docs/like-button): A YouTube-style like and dislike pill on a seesaw. Like it and the thumb swings and sparks. Dislike it and the pill tips over, knocking the other thumb into the air.
+- [HeartButton](https://www.evilbuttons.com/docs/heart-button): An X-style like. The heart pops with a ring and confetti dots, and taking the like back cracks it in two.
+- [SubscribeButton](https://www.evilbuttons.com/docs/subscribe-button): A YouTube-style subscribe button. A red glow sweeps across and the bell rings. Unsubscribe and the bell falls off.
+- [UpvoteButton](https://www.evilbuttons.com/docs/upvote-button): A Reddit-style vote pill. The arrow shoots out of the pill, comes back in from the other side, and rolls the score.
+- [AddToCartButton](https://www.evilbuttons.com/docs/add-to-cart-button): An add to cart button with a real trip to the shop: a cart rolls in on one bad wheel, catches the box, and leaves on two.
+- [GetButton](https://www.evilbuttons.com/docs/get-button): An App Store-style download button. The pill folds into a progress ring that almost finishes, slips back, and then opens up again.
+- [SkipAdButton](https://www.evilbuttons.com/docs/skip-ad-button): A YouTube-style skip button with a countdown. Click it, and there is one more ad.
+- [SendButton](https://www.evilbuttons.com/docs/send-button): A send button whose paper plane flies off. Your message is delivered, seen, almost answered, and then left on read.
+- [CookieButton](https://www.evilbuttons.com/docs/cookie-button): A cookie consent button that eats the cookie in three bites. Something behind it starts watching you.
+- [ClapButton](https://www.evilbuttons.com/docs/clap-button): A Medium-style clap. Click or hold to keep clapping, until your hands turn red and hurt.
+- [MimicButton](https://www.evilbuttons.com/docs/mimic-button): It says it's just a button. Come close and it opens its eyes and its mouth, and a click gets you bitten.
+- [VoodooButton](https://www.evilbuttons.com/docs/voodoo-button): A stitched doll of a button. Pins stay where you click, it flinches from each one, and the last pin sets off the curse.
+- [PossessedButton](https://www.evilbuttons.com/docs/possessed-button): A perfectly normal label until you hover. Then the letters drift, one hangs upside down, and a click turns the whole thing backwards.
+- [BlackHoleButton](https://www.evilbuttons.com/docs/black-hole-button): A button with a black hole for an icon. Click, and it swallows the label letter by letter, then the button itself.
+- [NeonButton](https://www.evilbuttons.com/docs/neon-button): A neon sign that hums on the wall. Come close and its last letter dies, so HELLO says something else. Click to short the power.
+- [RansomButton](https://www.evilbuttons.com/docs/ransom-button): A label cut out of newspapers, letter by letter. Hover to unsettle it, and click to glue a new note.
+- [SlimeButton](https://www.evilbuttons.com/docs/slime-button): A wet blob of slime. The drips stretch while you hover, and a click squashes it and shakes the drops loose.
+- [FlipDotButton](https://www.evilbuttons.com/docs/flip-dot-button): An old bus display made of little flipping discs. They turn under your cursor, and a click sends a wave with a message.
+- [HoloButton](https://www.evilbuttons.com/docs/holo-button): Holographic security foil. The rainbow follows your cursor, and a click sends the light all the way around.
+- [RetroButton](https://www.evilbuttons.com/docs/retro-button): A grey 1995 desktop button. Press it, and it stops responding, crashes to a blue screen and reboots.
 
 ## Source
 

@@ -42,7 +42,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     h2: ({ className, ...props }: ComponentPropsWithoutRef<"h2">) => (
       <h2
         className={cn(
-          "mt-14 mb-1 font-heading text-[1.375rem] leading-8 font-semibold tracking-[-0.02em] text-foreground first:mt-0",
+          "mt-16 mb-1 font-heading text-[1.375rem] leading-8 font-semibold tracking-[-0.02em] text-foreground first:mt-0",
           className,
         )}
         {...props}
@@ -63,7 +63,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     a: ({ className, children, ...props }: ComponentPropsWithoutRef<"a">) => (
       <a
         className={cn(
-          "font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground",
+          "font-medium text-foreground underline decoration-brand/50 underline-offset-4 transition-colors hover:text-brand hover:decoration-brand",
           className,
         )}
         {...props}

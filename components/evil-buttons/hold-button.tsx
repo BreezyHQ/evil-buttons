@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
+
+/** How long the fill takes to drain after an early release. */
+const DRAIN_MS = 260;
 
 type HoldState = "idle" | "holding" | "success";
 
@@ -51,6 +55,7 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       successLabel = "Deleted",
       onConfirm,
       onAbort,
+      onBlur,
       resetAfter = 1400,
       className,
       disabled,
@@ -67,6 +72,8 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
     const rafRef = React.useRef<number | null>(null);
     const startRef = React.useRef(0);
     const progressRef = React.useRef(0);
+    const drainFromRef = React.useRef(0);
+    const shakeRef = React.useRef<Animation | null>(null);
     const resetTimeoutRef = React.useRef<number | null>(null);
 
     const setButtonRef = (node: HTMLButtonElement | null) => {
@@ -103,12 +110,12 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       }
     };
 
-    const setFill = (value: number, animated: boolean) => {
+    const setFill = (value: number, animated: boolean, shown = value) => {
       progressRef.current = value;
       const node = fillRef.current;
       if (!node) return;
-      node.style.transition = animated ? "width 260ms ease-out" : "none";
-      node.style.width = `${value * 100}%`;
+      node.style.transition = animated ? `width ${DRAIN_MS}ms ease-out` : "none";
+      node.style.width = `${shown * 100}%`;
     };
 
     const complete = () => {
@@ -125,8 +132,12 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
     };
 
     const tick = (now: number) => {
-      const value = Math.min((now - startRef.current) / duration, 1);
-      setFill(value, false);
+      const elapsed = Math.max(0, now - startRef.current);
+      const value = Math.min(elapsed / duration, 1);
+      // Pressed again mid-drain: what's left keeps draining until the new hold
+      // overtakes it, so the fill never jumps. The hold still takes full time.
+      const left = drainFromRef.current * Math.max(0, 1 - elapsed / DRAIN_MS);
+      setFill(value, false, Math.max(value, left));
       if (value >= 1) {
         complete();
         return;
@@ -141,7 +152,11 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       }
       setState("holding");
       startRef.current = performance.now();
-      setFill(0, false);
+      const fill = fillRef.current;
+      const track = fill?.parentElement?.clientWidth;
+      drainFromRef.current = fill && track ? fill.offsetWidth / track : 0;
+      setFill(0, false, drainFromRef.current);
+      shakeRef.current?.cancel();
       stopLoop();
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -152,7 +167,11 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
       const reached = progressRef.current;
       setState("idle");
       setFill(0, true);
-      buttonRef.current?.animate?.(
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        onAbort?.(reached);
+        return;
+      }
+      shakeRef.current = buttonRef.current?.animate?.(
         [
           { transform: "translateX(0)" },
           { transform: "translateX(-4px)" },
@@ -162,7 +181,7 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
           { transform: "translateX(0)" },
         ],
         { duration: 300, easing: "ease-in-out" },
-      );
+      ) ?? null;
       onAbort?.(reached);
     };
 
@@ -179,7 +198,7 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
     );
 
     return (
-      <button
+      <Button
         ref={setButtonRef}
         type={type}
         disabled={disabled}
@@ -193,6 +212,11 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
         onPointerUp={cancelHold}
         onPointerCancel={cancelHold}
         onLostPointerCapture={cancelHold}
+        onBlur={(e) => {
+          // Focus left mid-hold, so the key release will never arrive.
+          cancelHold();
+          onBlur?.(e);
+        }}
         onKeyDown={(e) => {
           if ((e.key === " " || e.key === "Enter") && !e.repeat) {
             e.preventDefault();
@@ -207,11 +231,11 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
         }}
         onContextMenu={(e) => e.preventDefault()}
         className={cn(
-          "relative inline-flex h-9 min-w-44 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none",
-          // Graded dark surface matching MinimalButton: dark outer hairline, faint inner ring, top highlight, soft drop.
-          "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
-          "transition-[scale,filter,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
-          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out active:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.2),0_1px_3px_-2px_rgb(0_0_0/0.3)] motion-reduce:active:scale-100",
+          "relative inline-flex h-9 min-w-44 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none dark:text-neutral-900",
+          // Dark graded surface on light pages, light on dark ones, with one hairline.
+          "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
+          "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
+          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
           "touch-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
@@ -226,16 +250,16 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
         <span
           ref={fillRef}
           aria-hidden
-          className="absolute inset-y-0 left-0 z-20 w-0 overflow-hidden bg-linear-to-b from-neutral-50 to-neutral-200"
+          className="absolute inset-y-0 left-0 z-20 w-0 overflow-hidden bg-linear-to-b from-neutral-50 to-neutral-200 dark:from-neutral-700 dark:to-neutral-900"
         >
           <span
-            className="absolute inset-y-0 left-0 inline-flex items-center justify-center gap-1.5 text-neutral-900"
+            className="absolute inset-y-0 left-0 inline-flex items-center justify-center gap-1.5 text-neutral-900 dark:text-neutral-50"
             style={{ width: width ? `${width}px` : "100%" }}
           >
             {content}
           </span>
         </span>
-      </button>
+      </Button>
     );
   },
 );

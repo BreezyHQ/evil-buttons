@@ -10,21 +10,6 @@ category: Interactive
   <CooldownButton>Send it</CooldownButton>
 </PreviewCard>
 
-## Variants
-
-### Longer leash
-
-Tune `cooldown` and supply your own taunts.
-
-<PreviewCard title="Five second penalty" note="No spamming the API">
-  <CooldownButton
-    cooldown={5000}
-    taunts={["Nope.", "Still waiting.", "Touch grass."]}
-  >
-    {"Refresh"}
-  </CooldownButton>
-</PreviewCard>
-
 ## Install
 
 <Cmd>@evilbuttons/cooldown-button</Cmd>
@@ -42,6 +27,21 @@ export function ButtonDemo() {
   );
 }
 ```
+
+## Variants
+
+### Longer leash
+
+Tune `cooldown` and supply your own taunts.
+
+<PreviewCard title="Five second penalty" note="No spamming the API">
+  <CooldownButton
+    cooldown={5000}
+    taunts={["Nope.", "Still waiting.", "Touch grass."]}
+  >
+    {"Refresh"}
+  </CooldownButton>
+</PreviewCard>
 
 ## Props
 

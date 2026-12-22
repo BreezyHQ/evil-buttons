@@ -1,0 +1,63 @@
+---
+title: RansomButton
+description: "A label cut out of newspapers, letter by letter. Hover to unsettle it, and click to glue a new note."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="ransom-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::RansomButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            RansomButton::new("ransom").on_click(|_, _, _| println!("no cops")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Longer demands
+
+Every letter keeps its width, so new notes never move the page.
+
+<PreviewCard>
+  <GpuiPreview demo="ransom-button" variant="longer-demands" />
+</PreviewCard>
+
+```rust
+RansomButton::new("cat").label("We have the cat")
+```
+
+## Props
+
+`RansomButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Pay up"` | The demand. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click. Call `window.prevent_default()` to keep the same note. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- It uses fonts most computers already have, then free lookalikes.
+- A browser build has no system fonts. Call `add_fonts` before the first window opens.
+- Screen readers get the plain label.

@@ -32,7 +32,7 @@ export function ButtonDemo() {
 
 ### Light
 
-`variant="light"` swaps the dark groove for a light one with a white handle.
+The groove follows the page by default: dark on light pages, light on dark ones. `variant="light"` or `variant="dark"` keeps one everywhere.
 
 <PreviewCard>
   <SlideToDetonate variant="light">Slide to detonate</SlideToDetonate>
@@ -74,7 +74,7 @@ The component spreads native `button` props onto the handle, except `onClick` an
 | `threshold` | `number` | `0.9` | Fraction of the track (0-1) the handle must cross to arm the action. |
 | `resistance` | `number` | `0.35` | How hard the fuse pushes back (0-1). `0` tracks the pointer one to one; higher values make the handle lag further behind toward the end. |
 | `smoothness` | `number` | `0.4` | How softly the handle follows the pointer (0-1). `0` locks it to the pointer; higher values glide behind on a looser spring. |
-| `variant` | `"dark" \| "light"` | `"dark"` | Surface style: a recessed dark groove or a light one. |
+| `variant` | `"auto" \| "dark" \| "light"` | `"auto"` | Surface style. `auto` is a dark groove on light pages and a light one on dark pages. |
 | `resetAfter` | `number` | `1600` | Milliseconds to stay in the success state before resetting. Set to `0` to stay. |
 | `disabled` | `boolean` | `false` | Locks the handle and dims the track. |
 | `className` | `string` | - | Extra classes passed to the track. |

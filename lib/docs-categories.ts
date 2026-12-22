@@ -1,6 +1,7 @@
 /** Sidebar sections for the docs, in display order. */
 export const DOCS_CATEGORIES = [
   "Interactive",
+  "Real world",
   "Mischief",
   "Effects",
   "Styles",

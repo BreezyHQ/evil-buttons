@@ -1,0 +1,82 @@
+---
+title: RetroButton
+description: "A grey 1995 desktop button. Press it, and it stops responding, crashes to a blue screen and reboots."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="retro-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::RetroButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            RetroButton::new("shutdown").on_run(|_, _| println!("it is now safe")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Stable release
+
+Turn off `crashes` for a plain old button.
+
+<PreviewCard>
+  <GpuiPreview demo="retro-button" variant="stable-release" />
+</PreviewCard>
+
+```rust
+RetroButton::new("ok")
+    .label("OK")
+    .crashes(false)
+```
+
+### Disabled
+
+Greyed out the old way.
+
+<PreviewCard>
+  <GpuiPreview demo="retro-button" variant="disabled" />
+</PreviewCard>
+
+```rust
+RetroButton::new("cancel")
+    .label("Cancel")
+    .disabled(true)
+```
+
+## Props
+
+`RetroButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Shut down..."` | Button label. |
+| `hung_label(s)` | `impl Into<SharedString>` | `"Not responding"` | Label while it hangs. |
+| `crash_label(s)` | `impl Into<SharedString>` | `"Fatal exception 0E"` | Label on the blue screen. |
+| `crashes(bool)` | `bool` | `true` | Let it hang and crash after a click. |
+| `on_run(f)` | `Fn(&mut Window, &mut App)` | - | Fired on click, before it hangs. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before `on_run`. Call `window.prevent_default()` to stop the crash. |
+| `disabled(bool)` | `bool` | `false` | Greys the button out and ignores input. |
+
+## Good to know
+
+- Clicks are ignored until it has rebooted, which takes about four seconds.
+- It uses Tahoma and Lucida Console, then DejaVu fonts, if they are installed.

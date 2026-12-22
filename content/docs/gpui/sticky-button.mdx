@@ -1,0 +1,84 @@
+---
+title: StickyButton
+description: A magnetic button whose body and label are pulled toward the cursor from a wide field, with parallax depth and tilt.
+category: Mischief
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="sticky-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::StickyButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(StickyButton::new("launch", "Launch"))
+    }
+}
+```
+
+## Variants
+
+### Clingy
+
+A wider field and a stronger pull make the button chase the cursor from far away.
+
+<PreviewCard>
+  <GpuiPreview demo="sticky-button" variant="clingy" />
+</PreviewCard>
+
+```rust
+StickyButton::new("clingy", "Can't Escape")
+    .radius(220.0)
+    .strength(0.7)
+    .parallax(0.6)
+```
+
+### Subtle
+
+A tight field with no tilt, for a gentle magnetic nudge.
+
+<PreviewCard>
+  <GpuiPreview demo="sticky-button" variant="subtle" />
+</PreviewCard>
+
+```rust
+StickyButton::new("subtle", "Barely Sticky")
+    .radius(60.0)
+    .strength(0.25)
+    .parallax(0.2)
+    .tilt(0.0)
+```
+
+## Props
+
+`StickyButton` is a GPUI `RenderOnce` builder; its springs are keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id, label)` | `impl Into<ElementId>, impl Into<SharedString>` | - | Unique id and the button label. |
+| `radius(px)` | `f32` | `120.0` | Distance in px beyond the button's edge where the pull starts. |
+| `strength(f)` | `f32` | `0.45` | How far the body follows the cursor, as a fraction of the cursor offset. |
+| `parallax(f)` | `f32` | `0.35` | How far the label drifts inside the body, from `0` (fixed to the body) to `1` (the edge of its padding). |
+| `tilt(deg)` | `f32` | `8.0` | Maximum tilt in degrees while the body is pulled. |
+| `background(c)` | `impl Into<Hsla>` | theme background | Face color. Defaults to shadcn's `--background` for a light or dark page. |
+| `foreground(c)` | `impl Into<Hsla>` | theme foreground | Label and spotlight color. |
+| `border_color(c)` | `impl Into<Hsla>` | theme border | Dashed border color. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click, and on Space/Enter while focused. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and turns the pull off. |
+
+## Good to know
+
+- The pull releases when the pointer leaves the window.

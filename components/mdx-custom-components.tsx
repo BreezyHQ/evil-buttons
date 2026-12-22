@@ -1,4 +1,5 @@
-import { CliBlock } from "@/components/cli-block";
+import { CargoBlock, CliBlock } from "@/components/cli-block";
+import { GpuiPreview } from "@/components/gpui-preview";
 import { ClickPowerUp } from "@/components/evil-buttons/click-powerup";
 import MinimalButton from "@/components/evil-buttons/minimal";
 import StickyButton from "@/components/evil-buttons/sticky";
@@ -6,6 +7,7 @@ import ThrusterButton from "@/components/evil-buttons/thruster-button";
 import { PreviewCard } from "@/components/preview-card";
 import type { MDXComponents } from "mdx/types";
 import { isValidElement, type ReactNode } from "react";
+import registry from "@/registry.components.json";
 import MoviePassButton from "./evil-buttons/movie-pass";
 import ShinyButton from "./evil-buttons/shiny-button";
 import DitherButton from "./evil-buttons/dither-button";
@@ -18,7 +20,7 @@ import { CommandButton } from "./evil-buttons/command-button";
 import { CopyButton } from "./evil-buttons/copy-button";
 import { RevealButton } from "./evil-buttons/reveal-button";
 import { HoldButton } from "./evil-buttons/hold-button";
-import { SlideToDetonate } from "./detonation/slide-to-detonate";
+import { SlideToDetonate } from "./evil-buttons/slide-to-detonate";
 import { BrutalButton } from "./evil-buttons/brutal-button";
 import { ConfettiButton } from "./evil-buttons/confetti-button";
 import { DemonicButton } from "./evil-buttons/demonic-button";
@@ -31,6 +33,28 @@ import TrollButton from "./evil-buttons/troll-button";
 import { MorphStatusButton } from "./evil-buttons/morph-status-button";
 import { CooldownButton } from "./evil-buttons/cooldown-button";
 import { AshBurstButton } from "./evil-buttons/ash-burst-button";
+import { TamperSealButton } from "./evil-buttons/tamper-seal-button";
+import { StarThiefButton } from "./evil-buttons/star-thief-button";
+import { LikeButton } from "./evil-buttons/like-button";
+import { HeartButton } from "./evil-buttons/heart-button";
+import { SubscribeButton } from "./evil-buttons/subscribe-button";
+import { UpvoteButton } from "./evil-buttons/upvote-button";
+import { AddToCartButton } from "./evil-buttons/add-to-cart-button";
+import { GetButton } from "./evil-buttons/get-button";
+import { SkipAdButton } from "./evil-buttons/skip-ad-button";
+import { SendButton } from "./evil-buttons/send-button";
+import { CookieButton } from "./evil-buttons/cookie-button";
+import { ClapButton } from "./evil-buttons/clap-button";
+import { MimicButton } from "./evil-buttons/mimic-button";
+import { VoodooButton } from "./evil-buttons/voodoo-button";
+import { PossessedButton } from "./evil-buttons/possessed-button";
+import { BlackHoleButton } from "./evil-buttons/black-hole-button";
+import { NeonButton } from "./evil-buttons/neon-button";
+import { RansomButton } from "./evil-buttons/ransom-button";
+import { SlimeButton } from "./evil-buttons/slime-button";
+import { FlipDotButton } from "./evil-buttons/flip-dot-button";
+import { HoloButton } from "./evil-buttons/holo-button";
+import { RetroButton } from "./evil-buttons/retro-button";
 import {
   MorphStatusButtonDemo,
   MorphStatusButtonFailDemo,
@@ -68,7 +92,17 @@ function Cmd({ children }: CmdProps) {
     .map((line) => line.trim())
     .filter(Boolean);
 
-  return <CliBlock commands={commands} />;
+  // Only components built on UI SDK get the UI SDK | Plain choice;
+  // SlideToDetonate isn't one.
+  const usesUiSdk = commands.some((command) =>
+    registry.some(
+      (item) =>
+        command.includes(`@evilbuttons/${item.name}`) &&
+        item.dependencies.includes("@ui-sdk/react"),
+    ),
+  );
+
+  return <CliBlock commands={commands} uiSdk={usesUiSdk} />;
 }
 
 function Link({ children, href, _blank }: LinkProps) {
@@ -98,6 +132,8 @@ export function getCustomMDXComponents(): MDXComponents {
   return {
     PreviewCard,
     Cmd,
+    GpuiPreview,
+    Cargo: CargoBlock,
     ClickPowerUp,
     StickyButton,
     ThrusterButton,
@@ -131,5 +167,27 @@ export function getCustomMDXComponents(): MDXComponents {
     ConfettiButton,
     AshBurstButton,
     MinecraftButton,
+    TamperSealButton,
+    StarThiefButton,
+    LikeButton,
+    HeartButton,
+    SubscribeButton,
+    UpvoteButton,
+    AddToCartButton,
+    GetButton,
+    SkipAdButton,
+    SendButton,
+    CookieButton,
+    ClapButton,
+    MimicButton,
+    VoodooButton,
+    PossessedButton,
+    BlackHoleButton,
+    NeonButton,
+    RansomButton,
+    SlimeButton,
+    FlipDotButton,
+    HoloButton,
+    RetroButton,
   };
 }

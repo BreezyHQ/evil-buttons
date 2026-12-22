@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evil Buttons GPUI demo</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+      body.dark { background: #0a0a0a; }
+      body.light { background: #ffffff; }
+      canvas { display: block; outline: none; }
+      #fallback { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+        font: 13px/1.4 ui-sans-serif, system-ui, sans-serif; color: #888; text-align: center; padding: 16px; }
+    </style>
+  </head>
+  <body>
+    <div id="fallback">This live demo needs WebGPU or WebGL2.</div>
+    <script type="module">
+      const theme = new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark";
+      document.body.className = theme;
+      // GPUI reads keys from a hidden textarea it focuses on pointer-down. When the
+      // demo is reached with Tab from the docs page instead, hand focus to it so
+      // Tab / Space / Enter drive the button. Never steals focus on load.
+      // Real Tab presses skip GPUI so the browser moves focus on out of the iframe
+      // as usual, and keyboard users aren't trapped.
+      addEventListener("keydown", (e) => {
+        if (e.key === "Tab" && e.isTrusted) e.stopImmediatePropagation();
+      }, true);
+      // A click focuses the demo too, but must not Tab: that would swallow the click.
+      let pointing = false;
+      addEventListener("pointerdown", () => {
+        pointing = true;
+        setTimeout(() => (pointing = false));
+      }, true);
+      addEventListener("focus", () => {
+        const input = document.querySelector("textarea");
+        if (pointing || !input || document.activeElement !== document.body) return;
+        input.focus();
+        const init = { key: "Tab", code: "Tab", keyCode: 9, bubbles: true, cancelable: true };
+        input.dispatchEvent(new KeyboardEvent("keydown", init));
+        input.dispatchEvent(new KeyboardEvent("keyup", init));
+      });
+      import("./gallery.js")
+        .then((m) => m.default())
+        .then(() => parent.postMessage({ type: "evil-buttons-gpui:ready" }, "*"))
+        .catch((error) => {
+          console.error(error);
+          document.getElementById("fallback").style.display = "flex";
+        });
+    </script>
+  </body>
+</html>

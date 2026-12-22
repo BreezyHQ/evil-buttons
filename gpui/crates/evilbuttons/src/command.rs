@@ -12,7 +12,8 @@ use std::rc::Rc;
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scaled_content,
+    PressFrame, PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface,
+    rgb_a, scaled_content,
 };
 
 type CommandHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -41,6 +42,7 @@ pub struct CommandButton {
     prevent_default: bool,
     show_shortcut: bool,
     apple: Option<bool>,
+    tone: Tone,
     disabled: bool,
     on_click: Option<ClickHandler>,
     on_command: Option<CommandHandler>,
@@ -55,6 +57,7 @@ impl CommandButton {
             prevent_default: true,
             show_shortcut: true,
             apple: None,
+            tone: Tone::Auto,
             disabled: false,
             on_click: None,
             on_command: None,
@@ -92,6 +95,12 @@ impl CommandButton {
     /// Defaults to whether the app was built for macOS.
     pub fn apple(mut self, apple: bool) -> Self {
         self.apple = Some(apple);
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -364,6 +373,9 @@ impl RenderOnce for CommandButton {
 
         let apple = self.apple.unwrap_or(cfg!(target_os = "macos"));
         let parts = parse_shortcut(&self.shortcut);
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let (frame, caps, focus, focus_visible, animating) = state.update(cx, |s, _| {
             s.parts = parts.clone();
@@ -409,7 +421,7 @@ impl RenderOnce for CommandButton {
         }
 
         let radius = px(10.0);
-        let text = filtered_text(frame.brightness);
+        let text = frame.text();
         let (label, show_shortcut) = (self.label.clone(), self.show_shortcut);
         let button = div()
             .id(self.id.clone())
@@ -430,13 +442,7 @@ impl RenderOnce for CommandButton {
                     |_, _, _| {},
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                     },
@@ -458,7 +464,7 @@ impl RenderOnce for CommandButton {
                         el.child(
                             div().flex().items_center().gap(px(2.0 * s)).children(
                                 caps.iter()
-                                    .map(|(label, v, _)| keycap(label.clone(), *v, s)),
+                                    .map(|(label, v, _)| keycap(label.clone(), *v, frame, s)),
                             ),
                         )
                     })
@@ -473,9 +479,14 @@ impl RenderOnce for CommandButton {
     }
 }
 
-/// One keycap; `pressed` (0–1) sinks it 1px and lights it up.
-fn keycap(label: SharedString, pressed: f32, s: f32) -> impl IntoElement {
+/// One keycap; `pressed` (0–1) sinks it 1px and makes it stand out.
+fn keycap(label: SharedString, pressed: f32, frame: PressFrame, s: f32) -> impl IntoElement {
     let mix = |a: f32, b: f32| a + (b - a) * pressed;
+    let (cap, rim) = if frame.light {
+        (rgb_a(0x000000, mix(0.06, 0.15)), rgb_a(0x000000, 0.08))
+    } else {
+        (rgb_a(0xffffff, mix(0.08, 0.20)), rgb_a(0xffffff, 0.06))
+    };
     div()
         .relative()
         .top(px(pressed * s))
@@ -486,9 +497,9 @@ fn keycap(label: SharedString, pressed: f32, s: f32) -> impl IntoElement {
         .items_center()
         .justify_center()
         .rounded(px(4.0 * s))
-        .bg(rgb_a(0xffffff, mix(0.08, 0.20)))
+        .bg(cap)
         .shadow(vec![BoxShadow {
-            color: rgb_a(0xffffff, 0.06),
+            color: rim,
             offset: point(px(0.0), px(0.0)),
             blur_radius: px(0.0),
             spread_radius: px(s),
@@ -497,14 +508,8 @@ fn keycap(label: SharedString, pressed: f32, s: f32) -> impl IntoElement {
         .text_size(px(11.0 * s))
         .line_height(px(11.0 * s))
         .font_weight(FontWeight::MEDIUM)
-        .text_color(rgb_a(0xfafafa, mix(0.55, 1.0)))
+        .text_color(rgb_a(frame.ink(), mix(0.55, 1.0)))
         .child(label)
-}
-
-/// `text-neutral-50` under the button's CSS `filter: brightness()`, which dims
-/// the label too while pressed.
-fn filtered_text(brightness: f32) -> gpui::Hsla {
-    crate::surface::brighten(gpui::rgb(0xfafafa), brightness)
 }
 
 #[cfg(test)]

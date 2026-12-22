@@ -1,5 +1,5 @@
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
-import Link from "next/link";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { cn } from "@/lib/utils";
 
 // Shadcn Labs marks from https://www.shadcn-labs.com/brand, recolored to
 // currentColor so they follow the active theme.
@@ -34,22 +34,45 @@ export function ShadcnLabsLogotype({ className }: { className?: string }) {
   );
 }
 
-/** "Part of Shadcn Labs" credit, the docs counterpart of TracwellCard. */
+/** Quiet "Backed by Shadcn Labs" credit for the line under the hero buttons. */
+export function BackedByShadcnLabs({ className }: { className?: string }) {
+  return (
+    <a
+      href={SHADCN_LABS_URL}
+      target="_blank"
+      // noopener only: noreferrer would hide the visit from their analytics.
+      rel="noopener"
+      aria-label="Backed by Shadcn Labs"
+      className={cn(
+        "group inline-flex items-center justify-center gap-2 text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className,
+      )}
+    >
+      Backed by
+      <ShadcnLabsLogotype className="h-[11px] w-auto text-foreground transition-colors duration-200 group-hover:text-[#f06292]" />
+    </a>
+  );
+}
+
+/** "Sponsored by Shadcn Labs" credit beside Breeze UI and Tracwell in the docs. */
 export function ShadcnLabsCard() {
   return (
-    <Link
-      href="/shadcn-labs"
-      aria-label="Part of Shadcn Labs"
+    <a
+      href={SHADCN_LABS_URL}
+      target="_blank"
+      // noopener only: noreferrer would hide the visit from their analytics.
+      rel="noopener"
+      aria-label="Sponsored by Shadcn Labs"
       className="group flex items-center gap-2 rounded-lg border border-border bg-linear-to-br from-[#f06292]/10 via-[#f06292]/4 to-transparent px-3 py-2.5 text-xs text-muted-foreground transition-colors hover:border-[#f06292]/35 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:from-[#f06292]/15 dark:via-[#f06292]/6"
     >
       <span className="flex min-w-0 flex-1 items-center gap-1.5">
-        <span className="shrink-0">Part of</span>
+        <span className="shrink-0">Sponsored by</span>
         <ShadcnLabsLogotype className="h-2.5 w-auto shrink-0 text-foreground" />
       </span>
-      <ArrowRightIcon
+      <ArrowUpRightIcon
         size={12}
-        className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+        className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
       />
-    </Link>
+    </a>
   );
 }

@@ -12,8 +12,8 @@ use std::{cell::Cell, rc::Rc};
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Instant, keyframes};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scale_bounds, scaled_content,
-    surface_text,
+    PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scale_bounds, scaled_content,
 };
 
 /// When the glitch fires.
@@ -48,6 +48,7 @@ pub struct GlitchButton {
     scanlines: bool,
     radius: f32,
     font_family: Option<SharedString>,
+    tone: Tone,
     disabled: bool,
     on_click: Option<ClickHandler>,
 }
@@ -65,6 +66,7 @@ impl GlitchButton {
             scanlines: true,
             radius: 10.0,
             font_family: None,
+            tone: Tone::Auto,
             disabled: false,
             on_click: None,
         }
@@ -116,6 +118,12 @@ impl GlitchButton {
     /// Font family for the label, e.g. your monospace font. Inherits by default.
     pub fn font_family(mut self, family: impl Into<SharedString>) -> Self {
         self.font_family = Some(family.into());
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -389,6 +397,9 @@ impl RenderOnce for GlitchButton {
                 }
             });
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let (trigger, interval, duration) =
             (self.trigger, self.glitch_interval, self.glitch_duration);
@@ -489,6 +500,7 @@ impl RenderOnce for GlitchButton {
                                     paint_scanlines(
                                         scale_bounds(bounds, frame.scale),
                                         radius * frame.scale,
+                                        if light { 0.045 } else { 0.1 },
                                         window,
                                     );
                                 }
@@ -519,20 +531,14 @@ impl RenderOnce for GlitchButton {
             .justify_center()
             .font_weight(FontWeight::SEMIBOLD)
             .when_some(self.font_family, |el, family| el.font_family(family))
-            .text_color(surface_text(frame.brightness))
+            .text_color(frame.text())
             .when(self.disabled, |el| el.opacity(0.5).cursor_not_allowed())
             .child(
                 canvas(
                     move |bounds, _, _| surface_for_prepaint.set(Some(bounds)),
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                     },
@@ -553,12 +559,12 @@ impl RenderOnce for GlitchButton {
 }
 
 /// `repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / 0.1) 2px 4px)`,
-/// clipped to the rounded surface.
-fn paint_scanlines(bounds: Bounds<Pixels>, radius: Pixels, window: &mut Window) {
+/// clipped to the rounded surface. `alpha` is the darkness of the lines.
+fn paint_scanlines(bounds: Bounds<Pixels>, radius: Pixels, alpha: f32, window: &mut Window) {
     let (x0, y0) = (bounds.origin.x.as_f32(), bounds.origin.y.as_f32());
     let (w, h) = (bounds.size.width.as_f32(), bounds.size.height.as_f32());
     let r = radius.as_f32().min(w * 0.5).min(h * 0.5);
-    let color = rgb_a(0x000000, 0.1);
+    let color = rgb_a(0x000000, alpha);
     // Rows run up from the bottom edge: 2px clear, then 2px dark.
     let mut bottom = h - 2.0;
     while bottom > 0.0 {

@@ -1,6 +1,8 @@
 import { readFile, readdir } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { toPlainSource } from "./plain-source.mjs";
+import { PLAIN_SUFFIX } from "./plain-item.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -79,7 +81,9 @@ for (const name of indexNames) {
 }
 
 for (const name of jsonFiles) {
-  if (!indexNames.includes(name)) {
+  // `<name>-plain` builds sit beside their item and stay out of the index.
+  const base = name.endsWith(PLAIN_SUFFIX) ? name.slice(0, -PLAIN_SUFFIX.length) : name;
+  if (!indexNames.includes(base)) {
     fail(`Orphan registry file not listed in index.json: public/r/${name}.json`);
   }
 }
@@ -152,6 +156,54 @@ for (const name of indexNames) {
 
   if (!hasDoc) {
     fail(`No docs page references @evilbuttons/${name}`);
+  }
+}
+
+// Buttons on UI SDK ship a `-plain` build too; it must exist, be current,
+// and carry no @ui-sdk dependency.
+for (const component of manifest) {
+  if (!component.dependencies?.includes("@ui-sdk/react")) continue;
+  const name = `${component.name}${PLAIN_SUFFIX}`;
+  let item;
+  try {
+    item = JSON.parse(await readFile(resolve(registryDir, `${name}.json`), "utf8"));
+  } catch {
+    fail(`Missing public/r/${name}.json. Run pnpm registry:build`);
+    continue;
+  }
+  const source = await readFile(resolve(root, component.file), "utf8");
+  const expected = normalizeNewlines(toPlainSource(source.replace(/\r\n/g, "\n")));
+  if (normalizeNewlines(item.files?.[0]?.content ?? "") !== expected) {
+    fail(`public/r/${name}.json is stale. Run pnpm registry:build`);
+  }
+  if (item.dependencies?.some((dep) => dep.startsWith("@ui-sdk/"))) {
+    fail(`public/r/${name}.json still depends on UI SDK`);
+  }
+  if (/@ui-sdk\//.test(expected)) {
+    fail(`public/r/${name}.json still imports UI SDK`);
+  }
+}
+
+// Every docs page, React and GPUI, reads Preview → Install → Usage before
+// any Variants: people come to copy the button first, explore it second.
+const DOC_ORDER = ["Preview", "Install", "Usage", "Variants"];
+const gpuiDir = resolve(docsDir, "gpui");
+const gpuiDocs = await Promise.all(
+  (await readdir(gpuiDir))
+    .filter((file) => file.endsWith(".mdx"))
+    .map(async (file) => ({
+      file: `gpui/${file}`,
+      content: await readFile(resolve(gpuiDir, file), "utf8"),
+    })),
+);
+for (const { file, content } of [...docContents, ...gpuiDocs]) {
+  const headings = [...content.matchAll(/^## (.+?)\s*$/gm)].map((m) => m[1]);
+  const order = headings.filter((heading) => DOC_ORDER.includes(heading));
+  const expected = DOC_ORDER.filter((heading) => order.includes(heading));
+  if (order.join() !== expected.join()) {
+    fail(
+      `${file}: sections must go ${DOC_ORDER.join(" → ")} (found ${order.join(" → ")})`,
+    );
   }
 }
 

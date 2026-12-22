@@ -1,0 +1,68 @@
+---
+title: VoodooButton
+description: "A stitched doll of a button. Pins stay where you click, it flinches from each one, and the last pin sets off the curse."
+category: Mischief
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="voodoo-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::VoodooButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            VoodooButton::new("doll").on_curse(|_, _| println!("cursed")),
+        )
+    }
+}
+```
+
+## Variants
+
+### One pin per label
+
+Pass more labels for a longer ritual.
+
+<PreviewCard>
+  <GpuiPreview demo="voodoo-button" variant="one-pin-per-label" />
+</PreviewCard>
+
+```rust
+VoodooButton::new("ritual")
+    .labels(["Do it", "Harder", "Again", "One more", "Last one"])
+    .cursed_label("It is done")
+```
+
+## Props
+
+`VoodooButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `labels(list)` | `impl IntoIterator<Item = impl Into<SharedString>>` | `["Stick a pin in it", ...]` | One label per pin. The last pin fires `on_curse`. |
+| `cursed_label(s)` | `impl Into<SharedString>` | `"Cursed"` | Label once the curse is on. |
+| `reset_after(d)` | `Duration` | `1800ms` | Time before the pins fall out. |
+| `on_pin(f)` | `Fn(usize, &mut Window, &mut App)` | - | Fired with the number of pins after each one that isn't the last. |
+| `on_curse(f)` | `Fn(&mut Window, &mut App)` | - | Fired by the last pin. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired for every pin, first. Call `window.prevent_default()` to stop it. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Put the real action in `on_curse`. `on_click` fires for every pin.
+- From the keyboard, the pins pick their own spots.

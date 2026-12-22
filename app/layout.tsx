@@ -1,4 +1,10 @@
-import { Geist, Geist_Mono, Geist_Pixel, Pixelify_Sans } from "next/font/google";
+import {
+  Chakra_Petch,
+  Geist,
+  Geist_Mono,
+  JetBrains_Mono,
+  Pixelify_Sans,
+} from "next/font/google";
 import type { Metadata } from "next";
 import "./globals.css";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -14,7 +20,6 @@ import {
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { TracwellAnalytics } from "@/components/tracwell-analytics";
-import { PageDetonation } from "@/components/detonation/page-detonation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,8 +31,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const geistPixel = Geist_Pixel({
-  variable: "--font-geist-pixel",
+// Boxy display face for the site chrome: landing, navbar and docs. Live
+// button previews stay on Geist (see .button-stage in globals.css).
+const chakraPetch = Chakra_Petch({
+  variable: "--font-chakra-petch",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+// Site monospace: labels, code blocks and install commands.
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -42,11 +56,11 @@ const pixelVar = Pixelify_Sans({
 export const metadata: Metadata = {
   ...rootMetadata,
   title: {
-    default: "Evil Buttons — Animated shadcn/ui components with Motion",
+    default: "Evil Buttons — Animated button components for shadcn/ui",
     template: "%s | Evil Buttons",
   },
   description:
-    "A shadcn/ui registry of animated buttons built With an Evil Touch. Live previews, copy-paste docs, and one-command CLI installs.",
+    "Interactive, animated button components for shadcn/ui, built with React, Tailwind CSS and Motion. Live previews, documented props and one-command installs. Open source.",
 };
 
 // Runs before paint so the persisted/system theme is applied without a flash of
@@ -68,7 +82,8 @@ export default function RootLayout({
       className={cn(
         geistSans.variable,
         geistMono.variable,
-        geistPixel.variable,
+        chakraPetch.variable,
+        jetbrainsMono.variable,
         "h-full font-sans antialiased",
         pixelVar.variable,
       )}
@@ -92,7 +107,6 @@ export default function RootLayout({
           add an unused toaster solely for audit score.
         */}
         <ThemeProvider>{children}</ThemeProvider>
-        <PageDetonation />
       </body>
     </html>
   );

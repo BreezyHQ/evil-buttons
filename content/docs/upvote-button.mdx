@@ -1,0 +1,53 @@
+---
+title: UpvoteButton
+description: "A Reddit-style vote pill. The arrow shoots out of the pill, comes back in from the other side, and rolls the score."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <UpvoteButton score={665} />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/upvote-button</Cmd>
+
+## Usage
+
+```tsx
+import { UpvoteButton } from "@/components/evil-buttons/upvote-button";
+
+export function ButtonDemo() {
+  return <UpvoteButton score={665} onVoteChange={(vote) => console.log(vote)} />;
+}
+```
+
+## Variants
+
+### Already downvoted
+
+Set `defaultVote` to start on either side.
+
+<PreviewCard>
+  <UpvoteButton score={13} defaultVote="down" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `div` props and forwards its ref to the wrapper.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `score` | `number` | `665` | Score before the visitor's own vote. |
+| `vote` | `"up" \| "down" \| null` | - | The current vote (controlled). |
+| `defaultVote` | `"up" \| "down" \| null` | `null` | The starting vote (uncontrolled). |
+| `onVoteChange` | `(vote) => void` | - | Fired with the next vote. Clicking the same arrow again clears it. |
+| `disabled` | `boolean` | `false` | Turns both arrows off. |
+| `className` | `string` | - | Extra classes merged onto the component. |
+
+## Good to know
+
+- The width never changes.
+- The arrow leaves the pill, so avoid `overflow-hidden` on a tight parent.

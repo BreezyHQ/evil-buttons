@@ -1,0 +1,61 @@
+---
+title: RetroButton
+description: "A grey 1995 desktop button. Press it, and it stops responding, crashes to a blue screen and reboots."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <RetroButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/retro-button</Cmd>
+
+## Usage
+
+```tsx
+import { RetroButton } from "@/components/evil-buttons/retro-button";
+
+export function ButtonDemo() {
+  return <RetroButton onRun={() => console.log("Good luck")} />;
+}
+```
+
+## Variants
+
+### Stable release
+
+Turn off `crashes` for a plain old button.
+
+<PreviewCard>
+  <RetroButton crashes={false}>OK</RetroButton>
+</PreviewCard>
+
+### Disabled
+
+Greyed out the old way.
+
+<PreviewCard>
+  <RetroButton disabled>Cancel</RetroButton>
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Button label. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Shut down..."` | Label used when no children are provided. |
+| `hungLabel` | `React.ReactNode` | `"Not responding"` | Label while it hangs. |
+| `crashLabel` | `React.ReactNode` | `"Fatal exception 0E"` | Label on the blue screen. |
+| `crashes` | `boolean` | `true` | Let it hang and crash after a click. |
+| `onRun` | `() => void` | - | Fired on click, before it hangs. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Clicks are ignored until it has rebooted, which takes about four seconds.

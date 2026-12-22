@@ -8,18 +8,21 @@
 //! hover speed-up and the time integration all follow the original.
 
 use gpui::{
-    AnyElement, App, Bounds, BoxShadow, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
+    AnyElement, App, Bounds, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, ParentElement,
     PathBuilder, PathStyle, Pixels, Point, RenderOnce, Rgba, SharedString,
-    StatefulInteractiveElement, Styled, TextAlign, TextRun, Window, WindowAppearance, canvas, div,
-    linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, quad, transparent_black,
+    StatefulInteractiveElement, Styled, TextAlign, TextRun, Window, canvas, div, linear_color_stop,
+    linear_gradient, point, prelude::FluentBuilder, px, quad, transparent_black,
 };
 use lyon::tessellation::{FillOptions, FillRule};
 use std::{cell::Cell, f32::consts::PI, rc::Rc};
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
-use crate::surface::{brighten, ms, paint_focus_ring, rgb_a, scale_bounds, scaled_content};
+use crate::surface::{
+    brighten, ms, page_background, page_is_dark, paint_focus_ring, rgb_a, scale_bounds,
+    scaled_content, shadow,
+};
 
 /// The release curve, `cubic-bezier(0.34, 1.4, 0.64, 1)`.
 const SPRINGY: Easing = Easing::CubicBezier(0.34, 1.4, 0.64, 1.0);
@@ -29,7 +32,7 @@ const LEVELS: usize = 96;
 /// Which face the button shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ChromeButtonTone {
-    /// Follow the window's light or dark appearance.
+    /// Match the page: a light face on a light page, a dark one on a dark page.
     #[default]
     Auto,
     Dark,
@@ -95,7 +98,7 @@ impl ChromeButton {
         self
     }
 
-    /// Follow the window appearance, or force a dark or light face. Defaults to `Auto`.
+    /// Follow the page, or force a dark or light face. Defaults to `Auto`.
     pub fn tone(mut self, tone: ChromeButtonTone) -> Self {
         self.tone = tone;
         self
@@ -474,51 +477,31 @@ fn letter_spaced(
         )
 }
 
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        // CSS blur radius is 2σ; GPUI takes σ.
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset,
-    }
-}
-
 #[derive(Clone, Copy)]
 struct Face {
     light: bool,
     ring: f32,
     brightness: f32,
     focus_visible: bool,
+    page: Hsla,
 }
 
 fn paint_chrome(bounds: Bounds<Pixels>, face: Face, metal: Metal, window: &mut Window) {
     let black = |a: f32| rgb_a(0x000000, a);
-    let white = |a: f32| rgb_a(0xffffff, a);
     let radius = bounds.size.height / 2.0;
     let radii = Corners::all(radius);
     let b = face.brightness;
 
     if face.focus_visible {
-        let offset = rgb_a(if face.light { 0xffffff } else { 0x0a0a0a }, 1.0);
-        paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), offset, window);
+        paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), face.page, window);
     }
-    // Shell shadows.
-    let shell = if face.light {
-        [
-            shadow(0.0, 10.0, 24.0, -8.0, black(0.3), false),
-            shadow(0.0, 2.0, 4.0, 0.0, black(0.12), false),
-            shadow(0.0, 0.0, 0.0, 1.0, black(0.18), false),
-        ]
-    } else {
-        [
-            shadow(0.0, 8.0, 20.0, -8.0, black(0.7), false),
-            shadow(0.0, 2.0, 4.0, 0.0, black(0.5), false),
-            shadow(0.0, 0.0, 0.0, 1.0, black(0.7), false),
-        ]
-    };
-    window.paint_drop_shadows(bounds, radii, &shell);
+    // The shell's hairline.
+    let edge = if face.light { 0.18 } else { 0.7 };
+    window.paint_drop_shadows(
+        bounds,
+        radii,
+        &[shadow(0.0, 0.0, 0.0, 1.0, black(edge), false)],
+    );
 
     // The static silver the React shell shows before the shader paints; here it
     // only fills sub-pixel seams under the ring.
@@ -537,15 +520,6 @@ fn paint_chrome(bounds: Bounds<Pixels>, face: Face, metal: Metal, window: &mut W
     // On a white face the ring sits a little darker so it still frames the button.
     let tint = if face.light { 0.9 } else { 1.0 };
     paint_ring(bounds, face.ring, metal, tint, b, window);
-    // Tube shading on the ring: a lit top lip and a shadowed underside.
-    window.paint_inset_shadows(
-        bounds,
-        radii,
-        &[
-            shadow(0.0, 1.0, 0.0, 0.0, white(0.55), true),
-            shadow(0.0, -1.0, 1.0, 0.0, black(0.45), true),
-        ],
-    );
 
     // Face.
     let inner = bounds.dilate(px(-face.ring));
@@ -555,11 +529,7 @@ fn paint_chrome(bounds: Bounds<Pixels>, face: Face, metal: Metal, window: &mut W
     } else {
         (0x1d1d1d, 0x111111, 0x0d0d0d)
     };
-    let (ring, ring_alpha) = if face.light {
-        (0.25, 0.28)
-    } else {
-        (0.55, 0.9)
-    };
+    let ring = if face.light { 0.25 } else { 0.55 };
     window.paint_drop_shadows(
         inner,
         inner_radii,
@@ -596,15 +566,6 @@ fn paint_chrome(bounds: Bounds<Pixels>, face: Face, metal: Metal, window: &mut W
         transparent_black(),
         Default::default(),
     ));
-    let lip = if face.light { white(0.9) } else { white(0.05) };
-    window.paint_inset_shadows(
-        inner,
-        inner_radii,
-        &[
-            shadow(0.0, 1.0, 3.0, 0.0, black(ring_alpha), true),
-            shadow(0.0, -1.0, 0.0, 0.0, lip, true),
-        ],
-    );
 }
 
 impl RenderOnce for ChromeButton {
@@ -612,11 +573,9 @@ impl RenderOnce for ChromeButton {
         let light = match self.tone {
             ChromeButtonTone::Light => true,
             ChromeButtonTone::Dark => false,
-            ChromeButtonTone::Auto => !matches!(
-                window.appearance(),
-                WindowAppearance::Dark | WindowAppearance::VibrantDark
-            ),
+            ChromeButtonTone::Auto => !page_is_dark(window, cx),
         };
+        let page = page_background(window, cx);
         let state =
             window.use_keyed_state(self.id.clone(), cx, |_, cx: &mut Context<ChromeState>| {
                 ChromeState {
@@ -673,6 +632,7 @@ impl RenderOnce for ChromeButton {
             ring: ring * scale,
             brightness,
             focus_visible,
+            page,
         };
         let text = brighten(
             gpui::rgb(if light { 0x171717 } else { 0xfafafa }),

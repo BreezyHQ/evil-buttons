@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
-use crate::surface::{ms, paint_focus_ring, rgb_a, scaled_content};
+use crate::surface::{ms, page_background, paint_focus_ring, rgb_a, scaled_content};
 
 /// 4×4 Bayer matrix (values 1–16, compared against `/ 17`).
 const BAYER: [[f32; 4]; 4] = [
@@ -243,6 +243,7 @@ fn spaced(label: &SharedString, advances: &[f32], spacing: f32, s: f32) -> Div {
 }
 impl RenderOnce for DitherButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let page = page_background(window, cx);
         let state =
             window.use_keyed_state(self.id.clone(), cx, |_, cx: &mut Context<DitherState>| {
                 DitherState {
@@ -311,13 +312,7 @@ impl RenderOnce for DitherButton {
                         let b = crate::surface::scale_bounds(bounds, scale);
                         let r = radius.min(b.size.height.as_f32() * 0.5);
                         if focus_visible {
-                            paint_focus_ring(
-                                b,
-                                px(r),
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(b, px(r), rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         window.paint_quad(quad(
                             b,

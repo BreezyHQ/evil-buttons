@@ -1,0 +1,88 @@
+---
+title: SkipAdButton
+description: "A YouTube-style skip button with a countdown. Click it, and there is one more ad."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="skip-ad-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::SkipAdButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            SkipAdButton::new("skip").on_skip(|_, _| println!("finally")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Merciful
+
+One short ad, and it really skips.
+
+<PreviewCard>
+  <GpuiPreview demo="skip-ad-button" variant="merciful" />
+</PreviewCard>
+
+```rust
+SkipAdButton::new("skip")
+    .seconds(3)
+    .ads(1)
+    .reset_after(Duration::from_millis(2000))
+```
+
+### Cruel
+
+Five ads in a row.
+
+<PreviewCard>
+  <GpuiPreview demo="skip-ad-button" variant="cruel" />
+</PreviewCard>
+
+```rust
+SkipAdButton::new("skip")
+    .seconds(2)
+    .ads(5)
+    .more_label("Just one more")
+    .reset_after(Duration::from_millis(2000))
+```
+
+## Props
+
+`SkipAdButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `seconds(n)` | `u32` | `5` | Seconds to wait before each ad can be skipped. |
+| `ads(n)` | `u32` | `2` | How many ads there really are. |
+| `label(s)` | `impl Into<SharedString>` | `"Skip ad"` | Label once the ad can be skipped. |
+| `wait_label(s)` | `impl Into<SharedString>` | `"Skip in"` | Label in front of the countdown. |
+| `more_label(s)` | `impl Into<SharedString>` | `"One more ad"` | Label shown when there is another ad. |
+| `skipped_label(s)` | `impl Into<SharedString>` | `"Skipped"` | Label once the last ad is gone. |
+| `reset_after(d)` | `Duration` | - | Time before it starts over. Leave it out to stay skipped. |
+| `on_skip(f)` | `Fn(&mut Window, &mut App)` | - | Fired when the last ad is skipped. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on every click, first. Call `window.prevent_default()` to stop the rest. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- The countdown starts as soon as the button is rendered.
+- `on_click` fires on every click, and `on_skip` only when it really skips.

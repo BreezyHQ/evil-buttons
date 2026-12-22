@@ -4,15 +4,15 @@
 use gpui::{
     AnyElement, App, Bounds, BoxShadow, ClickEvent, ContentMask, Context, Corners, ElementId,
     FocusHandle, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels,
-    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, WindowAppearance, canvas,
-    div, linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, quad, size,
+    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window, canvas, div,
+    linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, quad, size,
     transparent_black,
 };
 use std::rc::Rc;
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
-use crate::surface::{ms, rgb_a, scaled_content};
+use crate::surface::{ms, page_is_dark, rgb_a, scaled_content};
 
 type IconBuilder = Rc<dyn Fn(f32) -> AnyElement>;
 
@@ -71,8 +71,8 @@ impl AquaButton {
         self
     }
 
-    /// Use the dark-mode palette for the secondary variant. Defaults to the
-    /// window's appearance.
+    /// Use the dark-mode palette for the secondary variant. Defaults to
+    /// the [`PageTheme`](crate::PageTheme) or the window's appearance.
     pub fn dark(mut self, dark: bool) -> Self {
         self.dark = Some(dark);
         self
@@ -162,29 +162,21 @@ struct Palette {
     /// `linear-gradient(top, mid 55%, bottom)`.
     bg: [u32; 3],
     text: Hsla,
-    /// `text-shadow: 0 1px <blur> <color>`.
-    text_shadow: Hsla,
     // The original sets `box-shadow` inline, which beats its own `hover:` and
-    // `active:` shadow classes, so the live button keeps these at rest.
-    drop: Shade,
+    // `active:` shadow classes, so the live button keeps its border at rest.
     ring: Shade,
-    inner: Shade,
     focus: [Shade; 3],
     top_highlight: (f32, f32),
     bottom_highlight: (f32, f32),
 }
 
 fn palette(variant: AquaButtonVariant, dark: bool) -> Palette {
-    let black = |a| rgb_a(0x000000, a);
     let white = |a| rgb_a(0xffffff, a);
     match (variant, dark) {
         (AquaButtonVariant::Primary, _) => Palette {
             bg: [0x5fa0e6, 0x3273cd, 0x5fa0e6],
             text: rgb_a(0x141e37, 1.0),
-            text_shadow: white(0.35),
-            drop: shade(4.0, 6.0, 0.0, black(0.25)),
             ring: shade(0.0, 0.0, 1.0, rgb_a(0x001e5f, 0.55)),
-            inner: shade(2.0, 4.0, 0.0, rgb_a(0x001450, 0.3)),
             focus: [
                 shade(0.0, 0.0, 2.0, white(0.95)),
                 shade(0.0, 0.0, 5.0, rgb_a(0x2896ff, 0.95)),
@@ -196,10 +188,7 @@ fn palette(variant: AquaButtonVariant, dark: bool) -> Palette {
         (AquaButtonVariant::Secondary, false) => Palette {
             bg: [0xe1e2e4, 0xf5f6f8, 0xe6e6e8],
             text: rgb_a(0x232328, 1.0),
-            text_shadow: white(0.7),
-            drop: shade(4.0, 6.0, 0.0, black(0.18)),
             ring: shade(0.0, 0.0, 1.0, rgb_a(0x787a82, 0.5)),
-            inner: shade(2.0, 4.0, 0.0, black(0.15)),
             focus: [
                 shade(0.0, 0.0, 2.0, white(0.95)),
                 shade(0.0, 0.0, 5.0, rgb_a(0x2896ff, 0.95)),
@@ -211,10 +200,7 @@ fn palette(variant: AquaButtonVariant, dark: bool) -> Palette {
         (AquaButtonVariant::Secondary, true) => Palette {
             bg: [0x28282d, 0x16161c, 0x28282d],
             text: white(1.0),
-            text_shadow: black(0.35),
-            drop: shade(4.0, 6.0, 0.0, black(0.4)),
             ring: shade(0.0, 0.0, 1.0, white(0.08)),
-            inner: shade(2.0, 4.0, 0.0, black(0.3)),
             focus: [
                 shade(0.0, 0.0, 2.0, white(0.95)),
                 shade(0.0, 0.0, 5.0, rgb_a(0x6478ff, 0.8)),
@@ -284,13 +270,9 @@ impl RenderOnce for AquaButton {
             window.request_animation_frame();
         }
 
-        let dark = self.dark.unwrap_or(matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        ));
+        let dark = self.dark.unwrap_or_else(|| page_is_dark(window, cx));
         let palette = palette(self.variant, dark);
         let text = palette.text;
-        let text_shadow = palette.text_shadow;
 
         // `hover:-translate-y-px`, `focus-visible:-translate-y-px`, `active:translate-y-0 scale-[0.97]`.
         let lift = hover.max(ring) * (1.0 - press);
@@ -304,7 +286,7 @@ impl RenderOnce for AquaButton {
 
         // Keyboard focus keeps the original's focus halo (`--aqua-shadow-focus`).
         let focus_shades = palette.focus.map(|s| s.fade(ring * (1.0 - press)));
-        let (drop, ring_shade, inner) = (palette.drop, palette.ring, palette.inner);
+        let ring_shade = palette.ring;
         let (bg, top_hl, bottom_hl) = (palette.bg, palette.top_highlight, palette.bottom_highlight);
         let radius_override = self.radius;
 
@@ -342,14 +324,13 @@ impl RenderOnce for AquaButton {
                         .min(px(h * 0.5));
                     let radii = Corners::all(radius);
 
-                    // Outer shadows: focus halo and hover glow under the drop shadow.
-                    let mut outer: Vec<BoxShadow> = focus_shades
+                    // Focus halo.
+                    let halo: Vec<BoxShadow> = focus_shades
                         .iter()
                         .rev()
                         .map(|s| s.shadow(scale, false))
                         .collect();
-                    outer.push(drop.shadow(scale, false));
-                    window.paint_drop_shadows(b, radii, &outer);
+                    window.paint_drop_shadows(b, radii, &halo);
 
                     // Three-stop gel: top → mid at 55% → bottom, as two clipped halves.
                     let split = b.origin.y + b.size.height * 0.55;
@@ -386,11 +367,7 @@ impl RenderOnce for AquaButton {
                         });
                     }
 
-                    window.paint_inset_shadows(
-                        b,
-                        radii,
-                        &[ring_shade.shadow(scale, true), inner.shadow(scale, true)],
-                    );
+                    window.paint_inset_shadows(b, radii, &[ring_shade.shadow(scale, true)]);
 
                     let em = 16.0 * scale;
                     let w = b.size.width.as_f32();
@@ -423,28 +400,16 @@ impl RenderOnce for AquaButton {
         button = button.child(div().relative().top(px(label_y)).child(scaled_content(
             scale,
             move |s| {
-                let content = |color: Hsla| {
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap(px(6.0 * s))
-                        .text_size(px(16.0 * s))
-                        .line_height(px(24.0 * s))
-                        .text_color(color)
-                        .whitespace_nowrap()
-                        .when_some(label.clone(), |el, label| el.child(label))
-                };
                 div()
-                    .relative()
-                    // `text-shadow: 0 1px …`, as an offset copy behind the label.
-                    .when(label.is_some(), |el| {
-                        el.child(content(text_shadow).absolute().top(px(s)).left_0())
-                    })
-                    .child(
-                        content(text)
-                            .relative()
-                            .when_some(icon.as_ref(), |el, icon| el.child(icon(s))),
-                    )
+                    .flex()
+                    .items_center()
+                    .gap(px(6.0 * s))
+                    .text_size(px(16.0 * s))
+                    .line_height(px(24.0 * s))
+                    .text_color(text)
+                    .whitespace_nowrap()
+                    .when_some(label.clone(), |el, label| el.child(label))
+                    .when_some(icon.as_ref(), |el, icon| el.child(icon(s)))
                     .into_any_element()
             },
         )));

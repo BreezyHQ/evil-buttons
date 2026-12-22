@@ -1,0 +1,65 @@
+---
+title: HoloButton
+description: "Holographic security foil. The rainbow follows your cursor, and a click sends the light all the way around."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="holo-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::HoloButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            HoloButton::new("seal").on_click(|_, _, _| println!("certified")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Lying flat
+
+Set `tilt` to 0.
+
+<PreviewCard>
+  <GpuiPreview demo="holo-button" variant="lying-flat" />
+</PreviewCard>
+
+```rust
+HoloButton::new("certified")
+    .label("Certified")
+    .tilt(0.0)
+```
+
+## Props
+
+`HoloButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Authentic"` | Button label. |
+| `tilt(degrees)` | `f32` | `14.0` | How far the foil tilts towards the cursor. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click. Call `window.prevent_default()` to stop the light. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Black foil on light pages, silver foil on dark ones.
+- The foil is computed on the CPU while the light moves, and drawn once at rest.

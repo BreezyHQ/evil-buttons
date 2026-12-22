@@ -17,7 +17,8 @@ use std::{cell::Cell, f32::consts::PI, rc::Rc};
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scaled_content, surface_text,
+    PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scaled_content,
 };
 
 type CelebrateHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -50,6 +51,7 @@ pub struct ConfettiButton {
     start_velocity: f32,
     colors: Vec<Hsla>,
     icon: bool,
+    tone: Tone,
     disabled: bool,
     on_click: Option<ClickHandler>,
     on_celebrate: Option<CelebrateHandler>,
@@ -65,6 +67,7 @@ impl ConfettiButton {
             start_velocity: 32.0,
             colors: CONFETTI_COLORS.iter().map(|&c| rgb_a(c, 1.0)).collect(),
             icon: true,
+            tone: Tone::Auto,
             disabled: false,
             on_click: None,
             on_celebrate: None,
@@ -107,6 +110,12 @@ impl ConfettiButton {
     /// Show the leading sparkle icon. Defaults to `true`.
     pub fn icon(mut self, icon: bool) -> Self {
         self.icon = icon;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -349,6 +358,9 @@ impl RenderOnce for ConfettiButton {
                 }
             });
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let (frame, icon, pieces, bounds_cell, focus, animating) = state.update(cx, |s, _| {
             s.advance(now);
@@ -392,13 +404,14 @@ impl RenderOnce for ConfettiButton {
         }
 
         let radius = px(10.0);
-        let text = surface_text(frame.brightness);
+        let text = frame.text();
         let (rotate, scale, hover_mix, fire_mix) = icon;
-        // text-neutral-50/45 → hover /75 → firing amber-200.
-        let rest = rgb_a(0xfafafa, 0.45);
+        // The label colour at 45% → hover 75% → firing amber-200 (amber-500 on the light face).
+        let rest = rgb_a(frame.ink(), 0.45);
+        let fired = if light { 0xfe9a00 } else { 0xfde68a };
         let icon_color = mix(
-            mix(rest, rgb_a(0xfafafa, 0.75), hover_mix),
-            rgb_a(0xfde68a, 1.0),
+            mix(rest, rgb_a(frame.ink(), 0.75), hover_mix),
+            rgb_a(fired, 1.0),
             fire_mix,
         );
 
@@ -423,13 +436,7 @@ impl RenderOnce for ConfettiButton {
                     move |bounds, _, _| bounds_cell.set(Some(bounds)),
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                     },

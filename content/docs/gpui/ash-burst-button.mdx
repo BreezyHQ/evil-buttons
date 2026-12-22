@@ -1,0 +1,58 @@
+---
+title: AshBurstButton
+description: A ringed button that glows like an ember on click and erupts ash that collides with it via a small physics simulation, piling onto its surface.
+category: Effects
+---
+
+## Preview
+
+<PreviewCard live title="AshBurstButton" note="Click — ash piles on the button">
+  <GpuiPreview demo="ash-burst-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::AshBurstButton;
+use gpui::{div, prelude::*, rgb, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            AshBurstButton::new("incinerate")
+                .label("Incinerate")
+                .colors([rgb(0x171717), rgb(0x404040), rgb(0x737373), rgb(0xf97316)])
+                .particle_count(120)
+                .on_destroy(|_, _| println!("Burned.")),
+        )
+    }
+}
+```
+
+## Props
+
+`AshBurstButton` is a GPUI `RenderOnce` builder; its simulation state is keyed by `id`. `on_click` still fires before the burst.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Delete"` | Button label. |
+| `particle_count(n)` | `usize` | `80` | Physics particles per burst (at least 12). |
+| `spread(deg)` | `f32` | `110.0` | Explosion spread in degrees. |
+| `start_velocity(v)` | `f32` | `42.0` | Launch velocity, in Matter.js units (px per 60Hz step). |
+| `colors(iter)` | `IntoIterator<Item = impl Into<Hsla>>` | charcoal/ember palette | Custom particle colors. Warm reds and oranges get a soft glow. |
+| `icon(bool)` | `bool` | `true` | Show the leading flame icon. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on every click, before the burst. |
+| `on_destroy(f)` | `Fn(&mut Window, &mut App)` | - | Fired after each ash burst. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Ash is painted above everything else in the window, so it isn't clipped by parents.

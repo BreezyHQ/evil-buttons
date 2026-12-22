@@ -3,10 +3,30 @@ import { SponsorDialog } from "@/components/landing/sponsor-dialog";
 import { sponsorTiers, type TierId } from "@/components/landing/sponsor-tiers";
 import { SHADCN_LABS_URL, ShadcnLabsLogotype } from "@/components/shadcn-labs";
 import { TracwellLogo, tracwellUrl } from "@/components/tracwell-card";
+import type React from "react";
 import { cn } from "@/lib/utils";
 
+/** Chamfered 1px frames, the same as the testimonial cards. */
 const cardBase =
-  "group flex items-center justify-center rounded-2xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "group chamfer-frame flex items-center justify-center transition-colors [--cut:12px] [--fill:var(--background)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/** Filled slots: a quiet frame that firms up on hover. */
+const filled =
+  "flex-col gap-2 hover:[--frame:color-mix(in_oklch,var(--foreground)_30%,transparent)]";
+
+/** Empty slots: a fainter frame on a muted fill, so they read as space to take. */
+const open =
+  "gap-2 px-4 text-center text-sm text-muted-foreground [--fill:color-mix(in_oklch,var(--muted)_45%,var(--background))] [--frame:color-mix(in_oklch,var(--foreground)_8%,transparent)] hover:text-foreground hover:[--frame:color-mix(in_oklch,var(--foreground)_30%,transparent)]";
+
+
+/** A small chamfered plate for the open slots' icon. */
+function SlotIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="chamfer-frame flex size-6 shrink-0 items-center justify-center text-foreground/70 transition-colors [--cut:5px] [--fill:var(--background)] group-hover:text-foreground">
+      {children}
+    </span>
+  );
+}
 
 type Slot = "open" | "shadcn-labs";
 
@@ -22,14 +42,18 @@ const layout: Record<TierId, { size: string; slots: Slot[] }> = {
 };
 
 /** Platform sponsors give a service rather than money, so they sit outside the paid tiers. */
-const PLATFORM_ACCENT = "oklch(0.62 0.19 260)";
+const PLATFORM_ACCENT = "var(--muted-foreground)";
 const CONTACT_URL = "https://x.com/radiumcoders";
 
 function TierLabel({ label, accent }: { label: string; accent: string }) {
   return (
-    <h3 className="mt-12 mb-4 flex items-center justify-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
-      <span aria-hidden className="size-1.5 rounded-full" style={{ background: accent }} />
-      {label}
+    <h3 className="mt-12 mb-4 flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
+      <span aria-hidden className="h-px flex-1 bg-foreground/10" />
+      <span aria-hidden className="size-1.5 rotate-45" style={{ background: accent }} />
+      {/* Cancels the tracking after the last letter, so both diamonds sit equally far out. */}
+      <span className="-mr-[0.18em]">{label}</span>
+      <span aria-hidden className="size-1.5 rotate-45" style={{ background: accent }} />
+      <span aria-hidden className="h-px flex-1 bg-foreground/10" />
     </h3>
   );
 }
@@ -49,12 +73,14 @@ function OpenSlot({
         type="button"
         className={cn(
           cardBase,
-          "gap-2 border-dashed border-border bg-foreground/[0.015] px-4 text-center text-sm text-muted-foreground hover:border-foreground/25 hover:bg-foreground/[0.04] hover:text-foreground",
+          open,
           className,
         )}
       >
-        <PlusIcon className="size-3.5 shrink-0" />
-        DM me if you&apos;re interested
+        <SlotIcon>
+          <PlusIcon className="size-3" weight="bold" />
+        </SlotIcon>
+        Become a sponsor
       </button>
     </SponsorDialog>
   );
@@ -71,7 +97,7 @@ function ShadcnLabsSlot({ className }: { className: string }) {
       aria-label="Shadcn Labs, founding sponsor"
       className={cn(
         cardBase,
-        "flex-col gap-2 border-border bg-foreground/[0.025] hover:border-foreground/15 hover:bg-foreground/[0.05]",
+        filled,
         className,
       )}
     >
@@ -93,7 +119,7 @@ function TracwellSlot({ className }: { className: string }) {
       aria-label="Tracwell, analytics sponsor"
       className={cn(
         cardBase,
-        "flex-col gap-2 border-border bg-foreground/[0.025] hover:border-foreground/15 hover:bg-foreground/[0.05]",
+        filled,
         className,
       )}
     >
@@ -117,11 +143,13 @@ function PlatformOpenSlot({ className }: { className: string }) {
       rel="noreferrer"
       className={cn(
         cardBase,
-        "gap-2 border-dashed border-border bg-foreground/[0.015] px-4 text-center text-sm text-muted-foreground hover:border-foreground/25 hover:bg-foreground/[0.04] hover:text-foreground",
+        open,
         className,
       )}
     >
-      <XLogoIcon className="size-3.5 shrink-0" />
+      <SlotIcon>
+        <XLogoIcon className="size-3" />
+      </SlotIcon>
       Offer your platform
     </a>
   );
@@ -132,7 +160,7 @@ export function SponsorsSection({ pageViews }: { pageViews: number | null }) {
     <section className="bg-background px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto max-w-5xl">
         <h2 className="mx-auto max-w-md text-center text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Evil Buttons is backed and supported by the finest
+          Supported by our sponsors
         </h2>
 
         {sponsorTiers.map((tier) => {

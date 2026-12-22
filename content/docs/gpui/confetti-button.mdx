@@ -1,0 +1,57 @@
+---
+title: ConfettiButton
+description: A ringed button with a sparkle icon that fires a restrained confetti burst on click.
+category: Effects
+---
+
+## Preview
+
+<PreviewCard live title="ConfettiButton" note="Click for confetti">
+  <GpuiPreview demo="confetti-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::ConfettiButton;
+use gpui::{div, prelude::*, rgb, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            ConfettiButton::new("celebrate")
+                .label("Celebrate")
+                .colors([rgb(0xfafafa), rgb(0xa3a3a3), rgb(0x93c5fd)])
+                .on_celebrate(|_, _| println!("Celebrated!")),
+        )
+    }
+}
+```
+
+## Props
+
+`ConfettiButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`. `on_click` still fires before the burst.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Continue"` | Button label. |
+| `particle_count(n)` | `usize` | `80` | Confetti particles per burst. |
+| `spread(deg)` | `f32` | `64.0` | Confetti spread in degrees. |
+| `start_velocity(v)` | `f32` | `32.0` | Launch velocity of the burst (`canvas-confetti` units). |
+| `colors(iter)` | `IntoIterator<Item = impl Into<Hsla>>` | muted neutrals + soft accents | Custom confetti colors. |
+| `icon(bool)` | `bool` | `true` | Show the leading sparkle icon. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on every click, before the burst. |
+| `on_celebrate(f)` | `Fn(&mut Window, &mut App)` | - | Fired after each confetti burst. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Confetti is painted above everything else in the window, so it isn't clipped by parents.

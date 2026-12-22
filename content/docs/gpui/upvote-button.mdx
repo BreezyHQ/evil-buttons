@@ -1,0 +1,68 @@
+---
+title: UpvoteButton
+description: "A Reddit-style vote pill. The arrow shoots out of the pill, comes back in from the other side, and rolls the score."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="upvote-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::UpvoteButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            UpvoteButton::new("vote")
+                .score(665)
+                .on_vote_change(|vote, _, _| println!("{vote:?}")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Already downvoted
+
+Set `default_vote` to start on either side.
+
+<PreviewCard>
+  <GpuiPreview demo="upvote-button" variant="already-downvoted" />
+</PreviewCard>
+
+```rust
+UpvoteButton::new("vote")
+    .score(13)
+    .default_vote(Vote::Down)
+```
+
+## Props
+
+`UpvoteButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `score(n)` | `i64` | `665` | Score before the visitor's own vote. |
+| `vote(v)` | `impl Into<Option<Vote>>` | - | The current vote (controlled): `Vote::Up`, `Vote::Down` or `None`. |
+| `default_vote(v)` | `impl Into<Option<Vote>>` | `None` | The starting vote (uncontrolled). |
+| `on_vote_change(f)` | `Fn(Option<Vote>, &mut Window, &mut App)` | - | Fired with the next vote. Clicking the same arrow again clears it. |
+| `disabled(bool)` | `bool` | `false` | Turns both arrows off. |
+
+## Good to know
+
+- The width never changes.
+- The arrow leaves the pill, so avoid `overflow_hidden()` on a tight parent.

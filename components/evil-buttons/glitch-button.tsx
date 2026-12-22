@@ -8,7 +8,9 @@ import {
     type ButtonHTMLAttributes,
     type CSSProperties,
     type MouseEvent,
+    type PointerEvent,
 } from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 const STYLES = `
@@ -97,14 +99,18 @@ export function GlitchButton({
     trigger = "hover",
     scanlines = true,
     style,
-    onMouseEnter,
-    onMouseLeave,
+    onPointerEnter,
+    onPointerLeave,
+    onClick,
     ...props
 }: GlitchButtonProps) {
     const reduceMotion = usePrefersReducedMotion();
     const [bursting, setBursting] = useState(false);
     const [hovered, setHovered] = useState(false);
     const hoverRef = useRef(false);
+    const tapTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+    useEffect(() => () => clearTimeout(tapTimerRef.current), []);
 
     useEffect(() => {
         injectKeyframes();
@@ -138,30 +144,35 @@ export function GlitchButton({
 
     const hoverDriven = trigger !== "always";
 
-    const handleMouseEnter = (event: MouseEvent<HTMLButtonElement>) => {
-        if (hoverDriven && !reduceMotion) {
+    const handlePointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === "touch") {
+            // A finger never "leaves", so a tap plays one burst instead.
+            if (hoverDriven && !reduceMotion) {
+                setBursting(true);
+                clearTimeout(tapTimerRef.current);
+                tapTimerRef.current = setTimeout(() => setBursting(false), glitchDuration);
+            }
+        } else if (hoverDriven && !reduceMotion) {
             hoverRef.current = true;
             setHovered(true);
         }
-        onMouseEnter?.(event);
+        onPointerEnter?.(event);
     };
 
-    const handleMouseLeave = (event: MouseEvent<HTMLButtonElement>) => {
-        if (hoverDriven && !reduceMotion) {
+    const handlePointerLeave = (event: PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType !== "touch" && hoverDriven && !reduceMotion) {
             hoverRef.current = false;
             setHovered(false);
             setBursting(false);
         }
-        onMouseLeave?.(event);
+        onPointerLeave?.(event);
     };
 
     const active = reduceMotion
         ? false
         : trigger === "always"
             ? true
-            : trigger === "hover"
-                ? hovered
-                : bursting || hovered;
+            : bursting || hovered;
 
     const burst = `${Math.round(glitchDuration * 0.7)}ms`;
     const [channelA, channelB] = colors;
@@ -174,18 +185,23 @@ export function GlitchButton({
     } as CSSProperties;
 
     return (
-        <button
+        <Button
             {...props}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
+            onClick={
+                onClick
+                    ? (event) => onClick(event as MouseEvent<HTMLButtonElement>)
+                    : undefined
+            }
+            onPointerEnter={handlePointerEnter}
+            onPointerLeave={handlePointerLeave}
             className={cn(
-                "relative inline-flex h-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-6 font-mono text-xs font-semibold tracking-widest text-neutral-50 uppercase select-none",
-                // Graded dark surface: dark outer hairline, faint inner ring, top highlight, soft drop.
-                "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
+                "relative inline-flex h-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-6 font-mono text-xs font-semibold tracking-widest text-neutral-50 uppercase select-none dark:text-neutral-900",
+                // Dark graded surface on light pages, light on dark ones, with one hairline.
+                "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
                 // The glitch shake keyframes own `transform`, so the press animates the separate `scale` property.
-                "transition-[scale,filter,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
-                // Press eases in fast and settles the shadow; release springs back on the slower base curve.
-                "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out active:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.2),0_1px_3px_-2px_rgb(0_0_0/0.3)] motion-reduce:active:scale-100",
+                "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
+                // Press eases in fast; release springs back on the slower base curve.
+                "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
                 "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
                 className,
             )}
@@ -196,9 +212,10 @@ export function GlitchButton({
                 className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 font-mono text-xs font-semibold tracking-widest uppercase"
             >
                 <span
+                    // Channels add up on the dark face and soak in on the light one.
+                    className="mix-blend-screen dark:mix-blend-multiply"
                     style={{
                         color: channelA,
-                        mixBlendMode: "screen",
                         animation: active ? `eb-glitch-1 ${burst} steps(1) infinite` : undefined,
                     }}
                 >
@@ -211,9 +228,10 @@ export function GlitchButton({
                 className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 font-mono text-xs font-semibold tracking-widest uppercase"
             >
                 <span
+                    // Channels add up on the dark face and soak in on the light one.
+                    className="mix-blend-screen dark:mix-blend-multiply"
                     style={{
                         color: channelB,
-                        mixBlendMode: "screen",
                         animation: active ? `eb-glitch-2 ${burst} steps(1) infinite` : undefined,
                     }}
                 >
@@ -224,7 +242,7 @@ export function GlitchButton({
             {scanlines ? (
                 <span
                     aria-hidden
-                    className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(0,0,0,0.1)_2px,rgba(0,0,0,0.1)_4px)]"
+                    className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(0,0,0,0.1)_2px,rgba(0,0,0,0.1)_4px)] dark:opacity-45"
                 />
             ) : null}
 
@@ -236,7 +254,7 @@ export function GlitchButton({
             >
                 {children}
             </span>
-        </button>
+        </Button>
     );
 }
 

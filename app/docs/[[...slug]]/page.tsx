@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import type { ComponentProps } from "react";
 import { notFound } from "next/navigation";
 import { CounterpartChip } from "@/components/counterpart-chip";
-import { DocsHeaderShader } from "@/components/docs-header-shader";
 import { DocsPageActions } from "@/components/docs-page-actions";
+import { DocsPager } from "@/components/docs-pager";
+import { HeroShader } from "@/components/landing/hero-shader";
 import { getMDXComponents } from "@/components/mdx";
 import { PreviewCard } from "@/components/preview-card";
 import { PageToc } from "@/components/page-toc";
@@ -15,6 +16,8 @@ import { TracwellCard } from "@/components/tracwell-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getPageMarkdown } from "@/lib/markdown";
 import { DEFAULT_DOCS_SLUG } from "@/lib/docs-categories";
+import { getPager } from "@/lib/docs-nav";
+import { frameworkOf, GPUI_SEGMENT } from "@/lib/framework";
 import { source } from "@/lib/source";
 import {
   absoluteUrl,
@@ -65,10 +68,11 @@ export default async function DocsPage({ params }: DocsPageProps) {
         }
       : undefined;
 
+  const { prev, next } = getPager(page.url);
+
   return (
-    <div className="flex w-full justify-center gap-10">
-      <div className="relative min-h-dvh w-full max-w-4xl min-w-0 bg-background px-6 pt-16 pb-24 md:my-1.5 md:min-h-[calc(100dvh-0.75rem)] md:rounded-2xl md:border md:border-border md:px-10 md:pt-12">
-        <DocsHeaderShader className="absolute inset-x-0 top-0 h-[28rem] md:h-[36rem] md:rounded-t-[15px]" />
+    <div className="flex w-full">
+      <div className="min-w-0 flex-1 px-6 pb-24 md:px-12">
         <JsonLd
           data={[
             createTechArticleJsonLd({
@@ -79,29 +83,33 @@ export default async function DocsPage({ params }: DocsPageProps) {
             createBreadcrumbJsonLd(breadcrumbs),
           ]}
         />
-        <header className="relative mb-10 flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-            <h1 className="font-heading text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.03em] text-foreground">
-              {page.data.title}
-            </h1>
-            <div className="flex flex-wrap items-center gap-2">
-              <CounterpartChip pathname={page.url} />
-              <DocsPageActions
-                markdown={markdown}
-                githubUrl={`${siteConfig.github}/blob/main/content/docs/${page.path}`}
-                markdownUrl={rawPath}
-                markdownAbsoluteUrl={absoluteUrl(rawPath)}
-                v0Url={v0Url}
-              />
+        <header className="relative -mx-6 mb-10 overflow-hidden border-b border-border px-6 pt-16 pb-8 md:-mx-12 md:px-12 md:pt-14">
+          {/* The landing's pixel smoke, flipped to hang down from the top edge. */}
+          <HeroShader className="pointer-events-none absolute inset-x-0 top-0 h-full w-full -scale-y-100 opacity-70 [mask-image:linear-gradient(to_top,black,rgb(0_0_0/0.4)_35%,transparent_75%)]" />
+          <div className="relative mx-auto flex max-w-3xl flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <h1 className="font-heading text-[2.5rem] leading-[1.1] font-semibold tracking-[-0.035em] text-foreground">
+                {page.data.title}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <CounterpartChip pathname={page.url} />
+                <DocsPageActions
+                  markdown={markdown}
+                  githubUrl={`${siteConfig.github}/blob/main/content/docs/${page.path}`}
+                  markdownUrl={rawPath}
+                  markdownAbsoluteUrl={absoluteUrl(rawPath)}
+                  v0Url={v0Url}
+                />
+              </div>
             </div>
+            {page.data.description ? (
+              <p className="max-w-2xl text-[15px] leading-7 text-muted-foreground">
+                {page.data.description}
+              </p>
+            ) : null}
           </div>
-          {page.data.description ? (
-            <p className="max-w-2xl text-[15px] leading-7 font-medium text-foreground">
-              {page.data.description}
-            </p>
-          ) : null}
         </header>
-        <article className="docs-content relative min-w-0">
+        <article className="docs-content relative mx-auto max-w-3xl min-w-0">
           <MDX
             components={getMDXComponents({
               PreviewCard: (props: ComponentProps<typeof PreviewCard>) => (
@@ -110,12 +118,15 @@ export default async function DocsPage({ params }: DocsPageProps) {
             })}
           />
         </article>
+        <DocsPager prev={prev} next={next} />
       </div>
-      <aside className="sticky top-3 hidden h-fit w-52 shrink-0 self-start pt-12 xl:block">
-        <div className="docs-scroll flex max-h-[calc(100dvh-6rem)] flex-col gap-3 overflow-y-auto pr-2">
-          <p className="text-xs font-medium text-muted-foreground">On this page</p>
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 self-start border-l border-border xl:block">
+        <div className="docs-scroll flex h-full flex-col gap-3 overflow-y-auto px-5 pt-14 pb-6">
+          <p className="font-mono text-[10.5px] tracking-[0.18em] text-muted-foreground/70 uppercase">
+            On this page
+          </p>
           <PageToc />
-          <div className="mt-6 flex flex-col gap-2">
+          <div className="mt-auto flex flex-col gap-2 pt-8">
             <BreezeUiCard />
             <ShadcnLabsCard />
             <TracwellCard />
@@ -127,7 +138,8 @@ export default async function DocsPage({ params }: DocsPageProps) {
 }
 
 export async function generateStaticParams() {
-  return source.generateParams();
+  // /docs/gpui has no page of its own; it shows the default GPUI button.
+  return [...source.generateParams(), { slug: [GPUI_SEGMENT] }];
 }
 
 export async function generateMetadata({
@@ -141,7 +153,10 @@ export async function generateMetadata({
   }
 
   return createDocsPageMetadata({
-    title: page.data.title,
+    title:
+      frameworkOf(page.url) === "GPUI"
+        ? `${page.data.title} for GPUI`
+        : page.data.title,
     description: page.data.description,
     path: page.url,
   });
@@ -189,6 +204,10 @@ function getUsageImport(mdxPath: string): string | null {
 }
 
 function getDocsPage(slug?: string[]) {
+  if (slug?.length === 1 && slug[0] === GPUI_SEGMENT) {
+    return source.getPage([GPUI_SEGMENT, DEFAULT_DOCS_SLUG]) ?? null;
+  }
+
   if (slug && slug.length > 0) {
     return source.getPage(slug);
   }

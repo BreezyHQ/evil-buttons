@@ -1,0 +1,58 @@
+---
+title: GetButton
+description: "An App Store-style download button. The pill folds into a progress ring that almost finishes, slips back, and then opens up again."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GetButton resetAfter={2500} />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/get-button</Cmd>
+
+## Usage
+
+```tsx
+import { GetButton } from "@/components/evil-buttons/get-button";
+
+export function ButtonDemo() {
+  return <GetButton onReady={() => console.log("Downloaded")} onOpen={() => console.log("Open")} />;
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <GetButton label="Install" openLabel="Launch" resetAfter={2500} />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Label before the download. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"GET"` | Label before the download. |
+| `openLabel` | `React.ReactNode` | `"OPEN"` | Label once it has finished. |
+| `progress` | `number` | - | Real progress from 0 to 1. Leave it out to play a pretend download. |
+| `duration` | `number` | `3200` | Length of the pretend download in milliseconds. |
+| `resetAfter` | `number` | - | Milliseconds before it goes back to the start. Leave it out to stay on `openLabel`. |
+| `onGet` | `() => void` | - | Fired when the download starts. |
+| `onCancel` | `() => void` | - | Fired when a click cancels the download. |
+| `onReady` | `() => void` | - | Fired when the download has finished. |
+| `onOpen` | `() => void` | - | Fired on click once it has finished. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Pass `progress` for a real download. Then the ring only shows the truth.
+- Clicking the ring cancels the download.

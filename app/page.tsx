@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/landing/landing-page";
 import { SponsorsSection } from "@/components/landing/sponsors-section";
-import { source } from "@/lib/source";
+import { TestimonialsSection } from "@/components/landing/testimonials-section";
 import { getStats } from "@/lib/stats";
 
 export const metadata: Metadata = {
@@ -29,14 +29,11 @@ export const metadata: Metadata = {
 export const revalidate = 600;
 
 export default async function HomePage() {
-  const categories = Object.fromEntries(
-    source.getPages().map((page) => [page.url, page.data.category]),
-  );
-
-  const { pageViews } = await getStats();
+  const { pageViews, stars } = await getStats();
 
   return (
-    <LandingPage categories={categories}>
+    <LandingPage stars={stars}>
+      <TestimonialsSection />
       <SponsorsSection pageViews={pageViews} />
     </LandingPage>
   );

@@ -31,7 +31,7 @@ export function LiveProps({ children }: { children: ReactElement }) {
 
 function formatValue(value: unknown): string {
   if (typeof value === "string") {
-    return /["{}\n]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
+    return /["{}&\n]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
   }
   return `{${JSON.stringify(value)}}`;
 }

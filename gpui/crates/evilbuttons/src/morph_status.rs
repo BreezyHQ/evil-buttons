@@ -3,10 +3,10 @@
 //! changes because the widest label reserves it.
 
 use gpui::{
-    App, Bounds, BoxShadow, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
+    App, Bounds, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, ParentElement, PathBuilder, PathStyle, Pixels, RenderOnce,
     SharedString, StatefulInteractiveElement, StrokeOptions, Styled, Task, Window, canvas, div,
-    linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, quad, transparent_black,
+    point, prelude::FluentBuilder, px,
 };
 use lyon::tessellation::{LineCap, LineJoin};
 use std::{future::Future, pin::Pin, rc::Rc};
@@ -15,7 +15,8 @@ use crate::icons::{Icon, paint_icon};
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Transition};
 use crate::surface::{
-    PressFrame, PressMotion, brighten, ms, paint_focus_ring, rgb_a, scale_bounds,
+    PressFrame, PressMotion, Tone, brighten, ms, page_background, paint_focus_ring,
+    paint_graded_surface, rgb_a, scale_bounds, shadow,
 };
 
 /// The four states a [`MorphStatusButton`] morphs between.
@@ -54,6 +55,7 @@ pub struct MorphStatusButton {
     error_label: SharedString,
     status: Option<MorphStatusButtonStatus>,
     reset_after: Duration,
+    tone: Tone,
     disabled: bool,
     on_click: Option<ClickHandler>,
     on_click_async: Option<AsyncClickHandler>,
@@ -69,6 +71,7 @@ impl MorphStatusButton {
             error_label: "It broke. Your fault.".into(),
             status: None,
             reset_after: ms(1800),
+            tone: Tone::Auto,
             disabled: false,
             on_click: None,
             on_click_async: None,
@@ -109,6 +112,12 @@ impl MorphStatusButton {
     /// How long to stay in success/error before resetting. `Duration::ZERO` stays. Defaults to 1.8s.
     pub fn reset_after(mut self, reset_after: Duration) -> Self {
         self.reset_after = reset_after;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -329,19 +338,7 @@ fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     .into()
 }
 
-/// A CSS box-shadow. GPUI's blur radius is the gaussian sigma, half of CSS's.
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset,
-    }
-}
-
-/// The graded MinimalButton surface, with the error state's red inner ring and
-/// red-tinted drop blended in by `error`.
+/// The graded surface, with the error state's red inner ring blended in by `error`.
 fn paint_surface(
     bounds: Bounds<Pixels>,
     frame: PressFrame,
@@ -349,72 +346,16 @@ fn paint_surface(
     radius: Pixels,
     window: &mut Window,
 ) {
-    let bounds = scale_bounds(bounds, frame.scale);
-    let radii = Corners::all(radius * frame.scale);
-    let s = frame.settle;
-    let e = error * (1.0 - s);
-    let black = |a: f32| rgb_a(0x000000, a);
-    let white = |a: f32| rgb_a(0xffffff, a);
-
-    window.paint_drop_shadows(
-        bounds,
-        radii,
-        &[
-            shadow(
-                0.0,
-                lerp(4.0, 1.0, s),
-                lerp(12.0, 3.0, s),
-                lerp(-4.0, -2.0, s),
-                mix(black(lerp(0.4, 0.3, s)), rgb_a(0xb91c1c, 0.45), e),
-                false,
-            ),
-            shadow(
-                0.0,
-                lerp(1.0, 0.0, s),
-                lerp(2.0, 1.0, s),
-                0.0,
-                black(lerp(0.25, 0.2, s)),
-                false,
-            ),
-            shadow(0.0, 0.0, 0.0, 1.0, black(0.9), false),
-        ],
-    );
-
-    let b = frame.brightness;
-    window.paint_quad(quad(
-        bounds,
-        radii,
-        linear_gradient(
-            180.0,
-            linear_color_stop(brighten(gpui::rgb(0x353535), b), 0.0),
-            linear_color_stop(brighten(gpui::rgb(0x272727), b), 1.0),
-        ),
-        px(0.0),
-        transparent_black(),
-        Default::default(),
-    ));
-
+    paint_graded_surface(bounds, frame, radius, window);
+    let ring = if frame.light {
+        rgb_a(0xdc2626, 0.4 * error)
+    } else {
+        rgb_a(0xf87171, 0.35 * error)
+    };
     window.paint_inset_shadows(
-        bounds,
-        radii,
-        &[
-            shadow(
-                0.0,
-                0.0,
-                0.0,
-                1.0,
-                mix(white(lerp(0.06, 0.05, s)), rgb_a(0xf87171, 0.35), e),
-                true,
-            ),
-            shadow(
-                0.0,
-                1.0,
-                0.0,
-                0.0,
-                white(lerp(lerp(0.14, 0.1, e), 0.08, s)),
-                true,
-            ),
-        ],
+        scale_bounds(bounds, frame.scale),
+        Corners::all(radius * frame.scale),
+        &[shadow(0.0, 0.0, 0.0, 1.0, ring, true)],
     );
 }
 
@@ -493,6 +434,9 @@ impl RenderOnce for MorphStatusButton {
                 }
             });
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let controlled = self.status;
         let (
@@ -592,9 +536,11 @@ impl RenderOnce for MorphStatusButton {
             }
         });
 
-        // text-neutral-50, dimmed to /70 while loading, red-300 on error.
-        let base = mix(rgb_a(0xfafafa, 1.0), rgb_a(0xfafafa, 0.7), dim);
-        let base = mix(base, rgb_a(0xfca5a5, 1.0), error);
+        // The label dims to 70% while loading, and turns red-300 on error (red-600
+        // on the light face).
+        let failed = if light { 0xe7000b } else { 0xfca5a5 };
+        let base = rgb_a(frame.ink(), 1.0 - 0.3 * dim);
+        let base = mix(base, rgb_a(failed, 1.0), error);
         let text = brighten(base, frame.brightness.max(1.0));
 
         let radius = px(10.0);
@@ -628,13 +574,7 @@ impl RenderOnce for MorphStatusButton {
                     |_, _, _| {},
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_surface(bounds, frame, error, radius, window);
                     },

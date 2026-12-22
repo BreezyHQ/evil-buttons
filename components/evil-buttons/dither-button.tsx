@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 import { ButtonHTMLAttributes, useEffect, useRef } from "react";
 
@@ -53,14 +54,18 @@ function DitherButton({
   ditherColor = "#999999",
   ditherOpacity = 1,
   ditherSize = PIXEL_SIZE,
+  onClick,
   ...props
 }: DitherButtonProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const colorOverrideRef = useRef<[number, number, number] | null>(null);
   const pixelSizeRef = useRef<number>(PIXEL_SIZE);
+  // Set when the pattern is still, so anything that clears the canvas can repaint it.
+  const redrawRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     colorOverrideRef.current = ditherColor ? parseHex(ditherColor) : null;
+    redrawRef.current?.();
   }, [ditherColor]);
 
   useEffect(() => {
@@ -76,6 +81,7 @@ function DitherButton({
     const h = Math.max(1, Math.floor(rect.height / clamped));
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
+    redrawRef.current?.();
   }, [ditherSize]);
 
   useEffect(() => {
@@ -98,6 +104,7 @@ function DitherButton({
       const h = Math.max(1, Math.floor(rect.height / ps));
       if (canvas.width !== w) canvas.width = w;
       if (canvas.height !== h) canvas.height = h;
+      redrawRef.current?.();
     };
     resize();
 
@@ -152,25 +159,40 @@ function DitherButton({
     };
 
     if (reduceMotion) {
+      redrawRef.current = () => draw(0);
       draw(0);
-      return () => ro.disconnect();
+      return () => {
+        redrawRef.current = null;
+        ro.disconnect();
+      };
     }
 
     const loop = (now: number) => {
       draw((now - start) / 1000);
       rafId = requestAnimationFrame(loop);
     };
-    rafId = requestAnimationFrame(loop);
+    // Only runs while it can be seen.
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(rafId);
+      if (entry?.isIntersecting) rafId = requestAnimationFrame(loop);
+    });
+    io.observe(canvas);
 
     return () => {
       cancelAnimationFrame(rafId);
+      io.disconnect();
       ro.disconnect();
     };
   }, []);
 
   return (
-    <button
+    <Button
       {...props}
+      onClick={
+        onClick
+          ? (e) => onClick(e as React.MouseEvent<HTMLButtonElement>)
+          : undefined
+      }
       className={cn(
         "group relative inline-flex items-center justify-center overflow-hidden rounded-md border-2 border-foreground bg-background px-7 py-3 font-mono text-sm font-bold uppercase tracking-wider text-foreground transition-transform active:translate-y-0.5 active:scale-[0.99]",
         className,
@@ -185,7 +207,7 @@ function DitherButton({
       <span className="relative z-10 [text-shadow:1px_1px_0_var(--color-background),-1px_1px_0_var(--color-background),1px_-1px_0_var(--color-background),-1px_-1px_0_var(--color-background),0_2px_0_var(--color-background),0_-2px_0_var(--color-background),2px_0_0_var(--color-background),-2px_0_0_var(--color-background)]">
         {children}
       </span>
-    </button>
+    </Button>
   );
 }
 

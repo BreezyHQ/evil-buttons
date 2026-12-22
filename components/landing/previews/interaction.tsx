@@ -4,10 +4,12 @@ import { useDialKit } from "dialkit";
 import { fromFolder, listFolder } from "./theme";
 import { RevealButton } from "@/components/evil-buttons/reveal-button";
 import { HoldButton } from "@/components/evil-buttons/hold-button";
-import { SlideToDetonate } from "@/components/detonation/slide-to-detonate";
+import { SlideToDetonate } from "@/components/evil-buttons/slide-to-detonate";
 import { DoubtButton } from "@/components/evil-buttons/doubt-button";
 import { CooldownButton } from "@/components/evil-buttons/cooldown-button";
 import { MorphStatusButton } from "@/components/evil-buttons/morph-status-button";
+import { TamperSealButton } from "@/components/evil-buttons/tamper-seal-button";
+import { StarThiefButton } from "@/components/evil-buttons/star-thief-button";
 import { LiveProps } from "./live-props";
 
 export function RevealButtonPreview() {
@@ -25,8 +27,8 @@ export function RevealButtonPreview() {
       },
       variant: {
         type: "select",
-        options: ["dark", "light"],
-        default: "dark",
+        options: ["auto", "dark", "light"],
+        default: "auto",
       },
     },
     { id: "reveal-button" },
@@ -40,7 +42,7 @@ export function RevealButtonPreview() {
         maskedValue={p.maskedValue}
         secret={p.secret}
         revealMode={p.revealMode as "hold" | "toggle"}
-        variant={p.variant as "dark" | "light"}
+        variant={p.variant as "auto" | "dark" | "light"}
       />
     </LiveProps>
   );
@@ -82,8 +84,8 @@ export function SlideToDetonatePreview() {
       smoothness: [0.4, 0, 1, 0.05],
       variant: {
         type: "select",
-        options: ["dark", "light"],
-        default: "dark",
+        options: ["auto", "dark", "light"],
+        default: "auto",
       },
       resetAfter: [1600, 0, 5000],
     },
@@ -97,7 +99,7 @@ export function SlideToDetonatePreview() {
         threshold={p.threshold}
         resistance={p.resistance}
         smoothness={p.smoothness}
-        variant={p.variant as "dark" | "light"}
+        variant={p.variant as "auto" | "dark" | "light"}
         resetAfter={p.resetAfter}
       />
     </LiveProps>
@@ -205,6 +207,48 @@ export function MorphStatusButtonPreview() {
         }
         onClick={() => new Promise((resolve) => setTimeout(resolve, 1200))}
       />
+    </LiveProps>
+  );
+}
+
+export function TamperSealButtonPreview() {
+  const p = useDialKit(
+    "TamperSealButton",
+    {
+      label: "Delete project",
+      sealLabel: "Peel to unlock",
+      tearThreshold: [0.4, 0.2, 0.75, 0.05],
+      resealAfter: [1600, 0, 5000],
+    },
+    { id: "tamper-seal-button" },
+  );
+
+  return (
+    <LiveProps>
+      <TamperSealButton
+        sealLabel={p.sealLabel}
+        tearThreshold={p.tearThreshold}
+        resealAfter={p.resealAfter}
+      >
+        {p.label}
+      </TamperSealButton>
+    </LiveProps>
+  );
+}
+
+export function StarThiefButtonPreview() {
+  const p = useDialKit(
+    "StarThiefButton",
+    {
+      label: "Star on GitHub",
+      count: [4269, 0, 99999, 1],
+    },
+    { id: "star-thief-button" },
+  );
+
+  return (
+    <LiveProps>
+      <StarThiefButton label={p.label} count={Math.round(p.count)} />
     </LiveProps>
   );
 }

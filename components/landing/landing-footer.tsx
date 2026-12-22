@@ -1,6 +1,8 @@
 "use client";
 
-import { ShaderBackdrop, TopScrim } from "@/components/landing/shader-backdrop";
+import Link from "next/link";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { HeroShader } from "@/components/landing/hero-shader";
 import { siteConfig } from "@/lib/seo";
 
 const LICENSE_URL = `${siteConfig.github}/blob/main/LICENSE`;
@@ -31,6 +33,101 @@ function LicenseBadge() {
   );
 }
 
+const WORDMARK = "Evil Buttons.";
+/** How much of the glyph height shows above the footer's bottom edge. */
+const VISIBLE = 0.58;
+/** Room above the caps so the shader has a little air to rise into. */
+const HEADROOM = 0.06;
+
+/**
+ * One line of type cut off by the footer's bottom edge. The letters are holes
+ * in a background-colored sheet, so the hero shader shows through them; a
+ * faint outline keeps them readable where the smoke is thin.
+ */
+function ShaderWordmark() {
+  // useId output isn't always a valid url(#...) fragment; keep it plain.
+  const maskId = `wordmark-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const textRef = useRef<SVGTextElement>(null);
+  const [box, setBox] = useState({ width: 1000, ascent: 140 });
+
+  useLayoutEffect(() => {
+    const text = textRef.current;
+    if (!text) return;
+    const measure = () => {
+      // SVG gives the advance width; canvas gives the glyphs' real cap height.
+      const width = text.getComputedTextLength();
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (!ctx || !width) return;
+      const style = getComputedStyle(text);
+      ctx.font = `${style.fontWeight} 200px ${style.fontFamily}`;
+      const ascent = ctx.measureText(WORDMARK).actualBoundingBoxAscent;
+      setBox((prev) =>
+        Math.abs(prev.width - width) < 0.5 && Math.abs(prev.ascent - ascent) < 0.5
+          ? prev
+          : { width, ascent },
+      );
+    };
+    measure();
+    document.fonts.ready.then(measure);
+  }, []);
+
+  const top = box.ascent * (1 + HEADROOM);
+  const viewBox = `0 ${-top} ${box.width} ${top}`;
+  const shown = box.ascent * (VISIBLE + HEADROOM);
+  const glyphs = { x: 0, y: 0, fontSize: 200 } as const;
+
+  return (
+    <div
+      aria-hidden
+      className="relative w-full overflow-hidden select-none"
+      style={{ aspectRatio: `${box.width} / ${shown}` }}
+    >
+      {/* Three times taller than the strip, bottom-aligned: the smoke is densest
+          near its bottom edge, so only that band lands behind the letters. */}
+      <HeroShader className="pointer-events-none absolute inset-x-0 bottom-0 h-[300%] w-full" />
+      <svg
+        viewBox={viewBox}
+        className="absolute top-0 left-0 block w-full overflow-visible font-semibold tracking-[-0.05em]"
+        style={{ aspectRatio: `${box.width} / ${top}` }}
+      >
+        <defs>
+          <mask id={maskId} maskUnits="userSpaceOnUse" x={-50} y={-top - 50} width={box.width + 100} height={top + 400}>
+            <rect x={-50} y={-top - 50} width={box.width + 100} height={top + 400} fill="white" />
+            <text {...glyphs} fill="black">
+              {WORDMARK}
+            </text>
+          </mask>
+        </defs>
+        <rect
+          x={-50}
+          y={-top - 50}
+          width={box.width + 100}
+          height={top + 400}
+          fill="var(--background)"
+          mask={`url(#${maskId})`}
+        />
+        <text
+          ref={textRef}
+          {...glyphs}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.25}
+          className="text-foreground/20"
+          vectorEffect="non-scaling-stroke"
+        >
+          {WORDMARK}
+        </text>
+      </svg>
+      {/* Easter egg: a quiet link into the /drop trap, over "Evil". */}
+      <Link
+        href="/drop"
+        tabIndex={-1}
+        className="absolute inset-y-0 left-0 w-[30%] cursor-default"
+      />
+    </div>
+  );
+}
+
 export function LandingFooter() {
   const year = new Date().getFullYear();
 
@@ -38,22 +135,9 @@ export function LandingFooter() {
     // The same inset frame as the first screen. The gap is padding, not
     // margin: a scroll container drops its last child's bottom margin.
     <div className="p-1 sm:p-1.5">
-      <footer className="relative isolate flex min-h-[30rem] flex-col overflow-hidden rounded-2xl border border-border sm:min-h-[38rem] sm:rounded-3xl">
-        <div className="absolute inset-0 -z-10 overflow-hidden rounded-[inherit] landing-bg">
-          <ShaderBackdrop />
-          <TopScrim />
-        </div>
-
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 sm:px-6">
-          <p
-            aria-hidden
-            className="mt-auto pt-16 text-[clamp(3.5rem,20vw,11.5rem)] leading-[0.86] font-semibold tracking-[-0.05em] text-foreground select-none"
-          >
-            <span className="block font-pixel-display font-normal tracking-[-0.02em]">Evil</span>
-            <span className="block">Buttons.</span>
-          </p>
-
-          <div className="flex flex-col gap-3 pt-10 pb-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <footer className="relative isolate flex min-h-[16rem] flex-col overflow-hidden rounded-2xl border border-border sm:min-h-[22rem] sm:rounded-3xl">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col gap-3 pt-6 text-xs sm:flex-row sm:items-center sm:justify-between sm:pt-8">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-foreground/60">
               <span>Evil Buttons © {year}</span>
               <span aria-hidden>·</span>
@@ -61,14 +145,18 @@ export function LandingFooter() {
                 Built by{" "}
                 <a href={siteConfig.author.url} target="_blank" rel="noreferrer" className={smallText}>
                   {siteConfig.author.name}
+                </a>{" "}
+                at{" "}
+                <a href={siteConfig.org.url} target="_blank" rel="noreferrer" className={smallText}>
+                  {siteConfig.org.name}
                 </a>
               </span>
               <span aria-hidden>·</span>
               <span>
                 Also for{" "}
-                <a href={siteConfig.gpui} target="_blank" rel="noopener" className={smallText}>
+                <Link href={siteConfig.gpui} className={smallText}>
                   GPUI
-                </a>
+                </Link>
               </span>
             </p>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
@@ -85,6 +173,9 @@ export function LandingFooter() {
               </span>
             </div>
           </div>
+        </div>
+        <div className="mt-auto px-4 pt-16 sm:px-6">
+          <ShaderWordmark />
         </div>
       </footer>
     </div>

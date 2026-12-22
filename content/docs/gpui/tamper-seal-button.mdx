@@ -1,0 +1,91 @@
+---
+title: TamperSealButton
+description: A dark action button sealed under a tamper-evident security label. Drag the dog-eared corner to peel it off, its adhesive side reads VOID, and a fresh seal is pressed on after every use.
+category: Interactive
+---
+
+## Preview
+
+<PreviewCard live title="TamperSealButton" note="Drag the top-right corner">
+  <GpuiPreview demo="tamper-seal-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::TamperSealButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            TamperSealButton::new("delete")
+                .label("Delete project")
+                .seal_label("Peel to unlock")
+                .on_seal_break(|_, _| println!("seal broken"))
+                .on_click(|_, _, _| delete_project()),
+        )
+    }
+}
+```
+
+## Variants
+
+### Stays open
+
+`reseal_after(Duration::ZERO)` leaves the button live once the seal is broken.
+
+<PreviewCard title="Stays open" note="No reseal">
+  <GpuiPreview demo="tamper-seal-button" variant="stays-open" />
+</PreviewCard>
+
+```rust
+TamperSealButton::new("deploy")
+    .label("Deploy to production")
+    .seal_label("Break seal to deploy")
+    .reseal_after(Duration::ZERO)
+```
+
+### Stubborn adhesive
+
+A higher `tear_threshold` means the label has to come most of the way off before it lets go.
+
+<PreviewCard title="Stubborn adhesive" note="Tear at 65%">
+  <GpuiPreview demo="tamper-seal-button" variant="stubborn" />
+</PreviewCard>
+
+```rust
+TamperSealButton::new("wipe")
+    .label("Wipe database")
+    .seal_label("Authorized personnel only")
+    .tear_threshold(0.65)
+```
+
+## Props
+
+`TamperSealButton` is a GPUI `RenderOnce` builder; its seal state is keyed by `id`. It is 48px tall and at least 256px wide. <kbd>Escape</kbd> cancels a peel.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the seal state. |
+| `label(s)` | `impl Into<SharedString>` | `"Delete project"` | The action label, revealed once the seal is broken. |
+| `seal_label(s)` | `impl Into<SharedString>` | `"Peel to unlock"` | Text printed on the seal. |
+| `serial(n)` | `u32` | `4213` | Serial number printed on the first seal. Every fresh seal counts up by one. It hides on buttons too narrow to fit it beside the seal label. |
+| `tear_threshold(t)` | `f32` | `0.4` | Share of the seal (0-1) that must be lifted off the button on release for it to tear free. The fold covers about as much again, so 0.4 already looks most of the way off. Lifting past 75% (or past the threshold, if higher) always tears. |
+| `reseal_after(d)` | `Duration` | `1600ms` | How long after a click before a fresh seal goes back on. `Duration::ZERO` stays unsealed. |
+| `serial_font(family)` | `impl Into<SharedString>` | inherited | Font family for the serial number, e.g. your monospace font. |
+| `on_seal_break(f)` | `Fn(&mut Window, &mut App)` | - | Fired the moment the seal tears free and the button becomes live. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired only when the seal is broken. Clicks on a sealed button never reach it. |
+| `disabled(bool)` | `bool` | `false` | Dims the button, lays a half-peeled seal back down and ignores input. |
+
+## Good to know
+
+- Only the folded corner peels, and it hangs past the edge, so leave some room.
+- From the keyboard, <kbd>Enter</kbd> peels the seal, and pressing it again fires the action.
+- Icons are from [Pikaicons](https://pikaicons.com) (MIT).
