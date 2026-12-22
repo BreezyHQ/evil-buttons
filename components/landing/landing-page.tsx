@@ -20,7 +20,7 @@ import {
 } from "react";
 import { HeroShader } from "@/components/landing/hero-shader";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { BreezyLabsMark } from "@/components/breezy-labs";
+import { BreezyLabsLogo } from "@/components/breezy-labs";
 import { ShowcaseCarousel } from "@/components/landing/showcase-carousel";
 import { showcase } from "@/components/landing/showcase";
 import { SponsorRibbon } from "@/components/landing/sponsor-ribbon";
@@ -64,7 +64,7 @@ export function Navbar() {
             title={siteConfig.org.name}
             className="transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <BreezyLabsMark className="size-5" />
+            <BreezyLabsLogo className="size-7" />
           </a>
           <span aria-hidden className="text-lg font-light text-muted-foreground/50">
             /

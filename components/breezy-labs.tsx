@@ -1,19 +1,21 @@
-/** BreezyLabs' mark: three slabs leaning up and to the right, the top one pink. */
-export function BreezyLabsMark({ className }: { className?: string }) {
+/**
+ * BreezyLabs' app icon: three slabs leaning up and to the right on a rounded
+ * tile, the top one pink. Black tile on dark pages, grey tile on light ones.
+ */
+export function BreezyLabsLogo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 -20 900 900" aria-hidden className={className}>
-      <path
-        fill="#f9acba"
-        d="M252 188Q252 145 296 133L845 2Q900 -8 900 48L900 158Q900 197 858 209L312 335Q252 346 252 288Z"
-      />
-      <path
-        fill="currentColor"
-        d="M10 398Q10 362 50 351L206 316Q248 308 248 350L248 390Q248 407 266 403L845 275Q900 266 900 320L900 425Q900 460 862 471L252 591Q218 596 218 560L218 550Q218 532 200 536L66 566Q10 574 10 522Z"
-      />
-      <path
-        fill="currentColor"
-        d="M0 660Q0 622 36 612L118 596Q158 590 158 630L158 652Q158 668 176 665L842 533Q900 524 900 578L900 672Q900 708 858 718L68 857Q0 866 0 802Z"
-      />
+    <svg viewBox="0 0 1760 1750" aria-hidden className={className}>
+      <rect width="1760" height="1750" rx="410" className="fill-[#d4d2d3] dark:fill-[#181918]" />
+      <g transform="translate(365 335)">
+        <path
+          fill="#f1acb4"
+          d="M325 250Q325 208 372 195L930 65Q993 55 993 115L993 245Q993 285 950 300L400 445Q325 455 325 385Z"
+        />
+        <path
+          className="fill-[#191918] dark:fill-[#f6f5f5]"
+          d="M86 520Q86 480 130 470L285 437Q345 430 345 480L345 528L925 382Q992 372 992 440L992 545Q992 590 940 601L330 735Q305 738 303 710L140 746Q86 752 86 700ZM64 825Q64 795 95 787L170 771Q215 767 215 810L215 853L930 687Q992 678 992 740L992 830Q992 880 945 899L120 1088Q64 1094 64 1040Z"
+        />
+      </g>
     </svg>
   );
 }
