@@ -14,7 +14,7 @@ tear like movie tickets, burn to ash and detonate on a slide. Installed with the
 <p>
 <a href="https://www.evilbuttons.com"><strong>Browse the buttons&nbsp;→</strong></a> &nbsp;·&nbsp;
 <a href="https://www.evilbuttons.com/docs">Docs</a> &nbsp;·&nbsp;
-<a href="https://gpui.evilbuttons.com">GPUI</a> &nbsp;·&nbsp;
+<a href="https://www.evilbuttons.com/docs/gpui">GPUI</a> &nbsp;·&nbsp;
 <a href="./CONTRIBUTING.md">Contributing</a>
 </p>
 
@@ -50,14 +50,15 @@ Every button has a live preview, props table and usage example at [evilbuttons.c
 
 ## Buttons
 
-29 buttons, each one a single `npx shadcn@latest add @evilbuttons/<name>` away.
+51 buttons, each one a single `npx shadcn@latest add @evilbuttons/<name>` away.
 
 | Group | Buttons |
 | --- | --- |
-| **Mischief** | [`troll-button`](https://www.evilbuttons.com/docs/troll-button) [`demonic-button`](https://www.evilbuttons.com/docs/demonic-button) [`sticky`](https://www.evilbuttons.com/docs/sticky-button) [`thruster-button`](https://www.evilbuttons.com/docs/thruster-button) |
-| **Effects** | [`ash-burst-button`](https://www.evilbuttons.com/docs/ash-burst-button) [`chrome-button`](https://www.evilbuttons.com/docs/chrome-button) [`confetti-button`](https://www.evilbuttons.com/docs/confetti-button) [`dither-button`](https://www.evilbuttons.com/docs/dither-button) [`evil-eye-button`](https://www.evilbuttons.com/docs/evil-eye-button) [`frame-button`](https://www.evilbuttons.com/docs/frame-button) [`glitch-button`](https://www.evilbuttons.com/docs/glitch-button) [`highlight-button`](https://www.evilbuttons.com/docs/highlight-button) [`minecraft-button`](https://www.evilbuttons.com/docs/minecraft-button) |
-| **Interactive** | [`cooldown-button`](https://www.evilbuttons.com/docs/cooldown-button) [`doubt-button`](https://www.evilbuttons.com/docs/doubt-button) [`hold-button`](https://www.evilbuttons.com/docs/hold-button) [`morph-status-button`](https://www.evilbuttons.com/docs/morph-status-button) [`reveal-button`](https://www.evilbuttons.com/docs/reveal-button) [`slide-to-detonate`](https://www.evilbuttons.com/docs/slide-to-detonate) |
-| **Styles** | [`3d-button`](https://www.evilbuttons.com/docs/3d-button) [`aqua-button`](https://www.evilbuttons.com/docs/aqua-button) [`brutal-button`](https://www.evilbuttons.com/docs/brutal-button) [`minimal`](https://www.evilbuttons.com/docs/minimal-button) [`movie-pass`](https://www.evilbuttons.com/docs/movie-pass) [`shiny-button`](https://www.evilbuttons.com/docs/shiny-button) |
+| **Interactive** | [`cooldown-button`](https://www.evilbuttons.com/docs/cooldown-button) [`doubt-button`](https://www.evilbuttons.com/docs/doubt-button) [`hold-button`](https://www.evilbuttons.com/docs/hold-button) [`morph-status-button`](https://www.evilbuttons.com/docs/morph-status-button) [`reveal-button`](https://www.evilbuttons.com/docs/reveal-button) [`slide-to-detonate`](https://www.evilbuttons.com/docs/slide-to-detonate) [`star-thief-button`](https://www.evilbuttons.com/docs/star-thief-button) [`tamper-seal-button`](https://www.evilbuttons.com/docs/tamper-seal-button) |
+| **Real world** | [`add-to-cart-button`](https://www.evilbuttons.com/docs/add-to-cart-button) [`clap-button`](https://www.evilbuttons.com/docs/clap-button) [`cookie-button`](https://www.evilbuttons.com/docs/cookie-button) [`get-button`](https://www.evilbuttons.com/docs/get-button) [`heart-button`](https://www.evilbuttons.com/docs/heart-button) [`like-button`](https://www.evilbuttons.com/docs/like-button) [`send-button`](https://www.evilbuttons.com/docs/send-button) [`skip-ad-button`](https://www.evilbuttons.com/docs/skip-ad-button) [`subscribe-button`](https://www.evilbuttons.com/docs/subscribe-button) [`upvote-button`](https://www.evilbuttons.com/docs/upvote-button) |
+| **Mischief** | [`demonic-button`](https://www.evilbuttons.com/docs/demonic-button) [`mimic-button`](https://www.evilbuttons.com/docs/mimic-button) [`possessed-button`](https://www.evilbuttons.com/docs/possessed-button) [`sticky`](https://www.evilbuttons.com/docs/sticky-button) [`thruster-button`](https://www.evilbuttons.com/docs/thruster-button) [`troll-button`](https://www.evilbuttons.com/docs/troll-button) [`voodoo-button`](https://www.evilbuttons.com/docs/voodoo-button) |
+| **Effects** | [`ash-burst-button`](https://www.evilbuttons.com/docs/ash-burst-button) [`black-hole-button`](https://www.evilbuttons.com/docs/black-hole-button) [`chrome-button`](https://www.evilbuttons.com/docs/chrome-button) [`confetti-button`](https://www.evilbuttons.com/docs/confetti-button) [`dither-button`](https://www.evilbuttons.com/docs/dither-button) [`evil-eye-button`](https://www.evilbuttons.com/docs/evil-eye-button) [`frame-button`](https://www.evilbuttons.com/docs/frame-button) [`glitch-button`](https://www.evilbuttons.com/docs/glitch-button) [`highlight-button`](https://www.evilbuttons.com/docs/highlight-button) [`minecraft-button`](https://www.evilbuttons.com/docs/minecraft-button) |
+| **Styles** | [`3d-button`](https://www.evilbuttons.com/docs/3d-button) [`aqua-button`](https://www.evilbuttons.com/docs/aqua-button) [`brutal-button`](https://www.evilbuttons.com/docs/brutal-button) [`flip-dot-button`](https://www.evilbuttons.com/docs/flip-dot-button) [`holo-button`](https://www.evilbuttons.com/docs/holo-button) [`minimal`](https://www.evilbuttons.com/docs/minimal-button) [`movie-pass`](https://www.evilbuttons.com/docs/movie-pass) [`neon-button`](https://www.evilbuttons.com/docs/neon-button) [`ransom-button`](https://www.evilbuttons.com/docs/ransom-button) [`retro-button`](https://www.evilbuttons.com/docs/retro-button) [`shiny-button`](https://www.evilbuttons.com/docs/shiny-button) [`slime-button`](https://www.evilbuttons.com/docs/slime-button) |
 | **Utility** | [`click-powerup`](https://www.evilbuttons.com/docs/click-power-up) [`command-button`](https://www.evilbuttons.com/docs/command-button) [`copy-button`](https://www.evilbuttons.com/docs/copy-button) [`realistic-switch`](https://www.evilbuttons.com/docs/realistic-switch) |
 
 ## Why Evil Buttons
@@ -82,7 +83,7 @@ heavy motion that steps aside under `prefers-reduced-motion`.
 ## GPUI
 
 All the buttons are also ported to [GPUI](https://gpui.rs), Zed's Rust UI framework, in [`gpui/`](gpui).
-Live demos and docs: [gpui.evilbuttons.com](https://gpui.evilbuttons.com).
+Live demos and docs: [evilbuttons.com/docs/gpui](https://www.evilbuttons.com/docs/gpui).
 
 ```sh
 cargo add evilbuttons

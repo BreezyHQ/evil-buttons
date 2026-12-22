@@ -4,7 +4,7 @@ Playful, highly animated, slightly evil buttons for [GPUI](https://gpui.rs), Zed
 framework. They're ported from the [Evil Buttons](https://www.evilbuttons.com) React registry,
 which lives at the root of this repo.
 
-**Live demos: [gpui.evilbuttons.com](https://gpui.evilbuttons.com).** Every preview there is the
+**Live demos: [evilbuttons.com/docs/gpui](https://www.evilbuttons.com/docs/gpui).** Every preview there is the
 real Rust component, compiled to WebAssembly and rendered by GPUI's browser platform.
 
 ```sh
