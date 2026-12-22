@@ -281,6 +281,51 @@
       "files": [
         "components/evil-buttons/star-thief-button.tsx"
       ]
+    },
+    {
+      "name": "like-button",
+      "type": "registry:ui",
+      "title": "LikeButton",
+      "description": "A YouTube-style like and dislike pill on a seesaw. Like it and the thumb swings and sparks. Dislike it and the pill tips over, knocking the other thumb into the air.",
+      "files": [
+        "components/evil-buttons/like-button.tsx"
+      ]
+    },
+    {
+      "name": "heart-button",
+      "type": "registry:ui",
+      "title": "HeartButton",
+      "description": "An X-style like. The heart pops with a ring and confetti dots, and taking the like back cracks it in two.",
+      "files": [
+        "components/evil-buttons/heart-button.tsx"
+      ]
+    },
+    {
+      "name": "subscribe-button",
+      "type": "registry:ui",
+      "title": "SubscribeButton",
+      "description": "A YouTube-style subscribe button. A red glow sweeps across and the bell rings. Unsubscribe and the bell falls off.",
+      "files": [
+        "components/evil-buttons/subscribe-button.tsx"
+      ]
+    },
+    {
+      "name": "upvote-button",
+      "type": "registry:ui",
+      "title": "UpvoteButton",
+      "description": "A Reddit-style vote pill. The arrow shoots out of the pill, comes back in from the other side, and rolls the score.",
+      "files": [
+        "components/evil-buttons/upvote-button.tsx"
+      ]
+    },
+    {
+      "name": "add-to-cart-button",
+      "type": "registry:ui",
+      "title": "AddToCartButton",
+      "description": "An add to cart button with a real trip to the shop: a cart rolls in on one bad wheel, catches the box, and leaves on two.",
+      "files": [
+        "components/evil-buttons/add-to-cart-button.tsx"
+      ]
     }
   ]
 }

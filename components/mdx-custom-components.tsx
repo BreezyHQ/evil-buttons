@@ -35,6 +35,11 @@ import { CooldownButton } from "./evil-buttons/cooldown-button";
 import { AshBurstButton } from "./evil-buttons/ash-burst-button";
 import { TamperSealButton } from "./evil-buttons/tamper-seal-button";
 import { StarThiefButton } from "./evil-buttons/star-thief-button";
+import { LikeButton } from "./evil-buttons/like-button";
+import { HeartButton } from "./evil-buttons/heart-button";
+import { SubscribeButton } from "./evil-buttons/subscribe-button";
+import { UpvoteButton } from "./evil-buttons/upvote-button";
+import { AddToCartButton } from "./evil-buttons/add-to-cart-button";
 import {
   MorphStatusButtonDemo,
   MorphStatusButtonFailDemo,
@@ -149,5 +154,10 @@ export function getCustomMDXComponents(): MDXComponents {
     MinecraftButton,
     TamperSealButton,
     StarThiefButton,
+    LikeButton,
+    HeartButton,
+    SubscribeButton,
+    UpvoteButton,
+    AddToCartButton,
   };
 }

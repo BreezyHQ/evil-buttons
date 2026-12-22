@@ -47,6 +47,11 @@ npx shadcn@latest add @evilbuttons/<component-name>
 - [MinecraftButton](https://www.evilbuttons.com/docs/minecraft-button): A pixel stone menu button that cracks every few taps, shatters into chips, and drops itself as a bobbing item you pick up to respawn it.
 - [TamperSealButton](https://www.evilbuttons.com/docs/tamper-seal-button): A dark action button sealed under a tamper-evident security label. Drag the dog-eared corner to peel it off, its adhesive side reads VOID, and a fresh seal is pressed on after every use.
 - [StarThiefButton](https://www.evilbuttons.com/docs/star-thief-button): A black Star on GitHub button with a star in its counter. Click, and the GitHub cat leaps over the label, steals the star, and wears it as the icon.
+- [LikeButton](https://www.evilbuttons.com/docs/like-button): A YouTube-style like and dislike pill on a seesaw. Like it and the thumb swings and sparks. Dislike it and the pill tips over, knocking the other thumb into the air.
+- [HeartButton](https://www.evilbuttons.com/docs/heart-button): An X-style like. The heart pops with a ring and confetti dots, and taking the like back cracks it in two.
+- [SubscribeButton](https://www.evilbuttons.com/docs/subscribe-button): A YouTube-style subscribe button. A red glow sweeps across and the bell rings. Unsubscribe and the bell falls off.
+- [UpvoteButton](https://www.evilbuttons.com/docs/upvote-button): A Reddit-style vote pill. The arrow shoots out of the pill, comes back in from the other side, and rolls the score.
+- [AddToCartButton](https://www.evilbuttons.com/docs/add-to-cart-button): An add to cart button with a real trip to the shop: a cart rolls in on one bad wheel, catches the box, and leaves on two.
 
 ## Source
 

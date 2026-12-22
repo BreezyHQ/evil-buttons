@@ -277,5 +277,50 @@
     "description": "A black Star on GitHub button with a star in its counter. Click, and the GitHub cat leaps over the label, steals the star, and wears it as the icon.",
     "file": "components/evil-buttons/star-thief-button.tsx",
     "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "like-button",
+    "exportName": "LikeButton",
+    "docSlug": "like-button",
+    "title": "LikeButton",
+    "description": "A YouTube-style like and dislike pill on a seesaw. Like it and the thumb swings and sparks. Dislike it and the pill tips over, knocking the other thumb into the air.",
+    "file": "components/evil-buttons/like-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "heart-button",
+    "exportName": "HeartButton",
+    "docSlug": "heart-button",
+    "title": "HeartButton",
+    "description": "An X-style like. The heart pops with a ring and confetti dots, and taking the like back cracks it in two.",
+    "file": "components/evil-buttons/heart-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "subscribe-button",
+    "exportName": "SubscribeButton",
+    "docSlug": "subscribe-button",
+    "title": "SubscribeButton",
+    "description": "A YouTube-style subscribe button. A red glow sweeps across and the bell rings. Unsubscribe and the bell falls off.",
+    "file": "components/evil-buttons/subscribe-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "upvote-button",
+    "exportName": "UpvoteButton",
+    "docSlug": "upvote-button",
+    "title": "UpvoteButton",
+    "description": "A Reddit-style vote pill. The arrow shoots out of the pill, comes back in from the other side, and rolls the score.",
+    "file": "components/evil-buttons/upvote-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
+  },
+  {
+    "name": "add-to-cart-button",
+    "exportName": "AddToCartButton",
+    "docSlug": "add-to-cart-button",
+    "title": "AddToCartButton",
+    "description": "An add to cart button with a real trip to the shop: a cart rolls in on one bad wheel, catches the box, and leaves on two.",
+    "file": "components/evil-buttons/add-to-cart-button.tsx",
+    "dependencies": ["motion", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   }
 ]

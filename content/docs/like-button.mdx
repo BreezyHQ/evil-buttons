@@ -1,0 +1,53 @@
+---
+title: LikeButton
+description: "A YouTube-style like and dislike pill on a seesaw. Like it and the thumb swings and sparks. Dislike it and the pill tips over, knocking the other thumb into the air."
+category: Social
+---
+
+## Preview
+
+<PreviewCard live>
+  <LikeButton count={4269} />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/like-button</Cmd>
+
+## Usage
+
+```tsx
+import { LikeButton } from "@/components/evil-buttons/like-button";
+
+export function ButtonDemo() {
+  return <LikeButton count={4269} onValueChange={(value) => console.log(value)} />;
+}
+```
+
+## Variants
+
+### Already liked
+
+Set `defaultValue` to start on either side.
+
+<PreviewCard>
+  <LikeButton count={128} defaultValue="like" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `div` props and forwards its ref to the wrapper.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `count` | `number` | `4269` | Likes before the visitor's own. One is added while liked. |
+| `value` | `"like" \| "dislike" \| null` | - | The current vote (controlled). |
+| `defaultValue` | `"like" \| "dislike" \| null` | `null` | The starting vote (uncontrolled). |
+| `onValueChange` | `(value) => void` | - | Fired with the next vote. Clicking the same side again clears it. |
+| `disabled` | `boolean` | `false` | Turns both thumbs off. |
+| `className` | `string` | - | Extra classes merged onto the component. |
+
+## Good to know
+
+- The width never changes.
+- The dislike count stays hidden, like on YouTube.

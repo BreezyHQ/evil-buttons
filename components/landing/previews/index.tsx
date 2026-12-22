@@ -12,6 +12,13 @@ import {
   StarThiefButtonPreview,
 } from "./interaction";
 import {
+  LikeButtonPreview,
+  HeartButtonPreview,
+  SubscribeButtonPreview,
+  UpvoteButtonPreview,
+  AddToCartButtonPreview,
+} from "./social";
+import {
   BrutalButtonPreview,
   DitherButtonPreview,
   GlitchButtonPreview,
@@ -72,6 +79,11 @@ import {
   StaticMinecraftButtonPreview,
   StaticTamperSealButtonPreview,
   StaticStarThiefButtonPreview,
+  StaticLikeButtonPreview,
+  StaticHeartButtonPreview,
+  StaticSubscribeButtonPreview,
+  StaticUpvoteButtonPreview,
+  StaticAddToCartButtonPreview,
 } from "./static";
 
 const dialButtonPreviews: Record<string, ComponentType> = {
@@ -106,6 +118,11 @@ const dialButtonPreviews: Record<string, ComponentType> = {
   "minecraft-button": MinecraftButtonPreview,
   "tamper-seal-button": TamperSealButtonPreview,
   "star-thief-button": StarThiefButtonPreview,
+  "like-button": LikeButtonPreview,
+  "heart-button": HeartButtonPreview,
+  "subscribe-button": SubscribeButtonPreview,
+  "upvote-button": UpvoteButtonPreview,
+  "add-to-cart-button": AddToCartButtonPreview,
 };
 
 const staticButtonPreviews: Record<string, ComponentType> = {
@@ -140,6 +157,11 @@ const staticButtonPreviews: Record<string, ComponentType> = {
   "minecraft-button": StaticMinecraftButtonPreview,
   "tamper-seal-button": StaticTamperSealButtonPreview,
   "star-thief-button": StaticStarThiefButtonPreview,
+  "like-button": StaticLikeButtonPreview,
+  "heart-button": StaticHeartButtonPreview,
+  "subscribe-button": StaticSubscribeButtonPreview,
+  "upvote-button": StaticUpvoteButtonPreview,
+  "add-to-cart-button": StaticAddToCartButtonPreview,
 };
 
 export function hasDialPreview(registryName: string) {

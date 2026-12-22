@@ -1,0 +1,60 @@
+---
+title: HeartButton
+description: "An X-style like. The heart pops with a ring and confetti dots, and taking the like back cracks it in two."
+category: Social
+---
+
+## Preview
+
+<PreviewCard live>
+  <HeartButton count={999} />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/heart-button</Cmd>
+
+## Usage
+
+```tsx
+import { HeartButton } from "@/components/evil-buttons/heart-button";
+
+export function ButtonDemo() {
+  return <HeartButton count={999} onLikedChange={(liked) => console.log(liked)} />;
+}
+```
+
+## Variants
+
+### Heart alone
+
+Leave out `count`.
+
+<PreviewCard>
+  <HeartButton />
+</PreviewCard>
+
+### Already liked
+
+Click it to break it.
+
+<PreviewCard>
+  <HeartButton count={42} defaultLiked />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `count` | `number` | - | Likes before the visitor's own. One is added while liked. |
+| `liked` | `boolean` | - | Whether it is liked (controlled). |
+| `defaultLiked` | `boolean` | `false` | Whether it starts out liked (uncontrolled). |
+| `onLikedChange` | `(liked: boolean) => void` | - | Fired with the next state on click. |
+| `className` | `string` | - | Extra classes merged onto the component. |
+
+## Good to know
+
+- The width never changes.
+- The pieces fall below the button, so avoid `overflow-hidden` on a tight parent.

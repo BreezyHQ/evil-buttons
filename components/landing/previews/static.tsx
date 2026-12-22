@@ -13,6 +13,11 @@ import { GlitchButton } from "@/components/evil-buttons/glitch-button";
 import { MinecraftButton } from "@/components/evil-buttons/minecraft-button";
 import { TamperSealButton } from "@/components/evil-buttons/tamper-seal-button";
 import { StarThiefButton } from "@/components/evil-buttons/star-thief-button";
+import { LikeButton } from "@/components/evil-buttons/like-button";
+import { HeartButton } from "@/components/evil-buttons/heart-button";
+import { SubscribeButton } from "@/components/evil-buttons/subscribe-button";
+import { UpvoteButton } from "@/components/evil-buttons/upvote-button";
+import { AddToCartButton } from "@/components/evil-buttons/add-to-cart-button";
 import { RealisticSwitch } from "@/components/evil-buttons/realistic-switch";
 import TrollButton from "@/components/evil-buttons/troll-button";
 import { CooldownButton } from "@/components/evil-buttons/cooldown-button";
@@ -279,4 +284,24 @@ export function StaticTamperSealButtonPreview() {
 
 export function StaticStarThiefButtonPreview() {
   return <StarThiefButton count={4269} />;
+}
+
+export function StaticLikeButtonPreview() {
+  return <LikeButton count={4269} />;
+}
+
+export function StaticHeartButtonPreview() {
+  return <HeartButton count={999} />;
+}
+
+export function StaticSubscribeButtonPreview() {
+  return <SubscribeButton />;
+}
+
+export function StaticUpvoteButtonPreview() {
+  return <UpvoteButton score={665} />;
+}
+
+export function StaticAddToCartButtonPreview() {
+  return <AddToCartButton />;
 }

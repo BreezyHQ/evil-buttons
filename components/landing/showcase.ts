@@ -6,6 +6,11 @@ export type ShowcaseEntry = {
 
 export const showcase: ShowcaseEntry[] = [
   { name: "RevealButton", href: "/docs/reveal-button", registryName: "reveal-button" },
+  { name: "LikeButton", href: "/docs/like-button", registryName: "like-button" },
+  { name: "HeartButton", href: "/docs/heart-button", registryName: "heart-button" },
+  { name: "SubscribeButton", href: "/docs/subscribe-button", registryName: "subscribe-button" },
+  { name: "UpvoteButton", href: "/docs/upvote-button", registryName: "upvote-button" },
+  { name: "AddToCartButton", href: "/docs/add-to-cart-button", registryName: "add-to-cart-button" },
   { name: "CommandButton", href: "/docs/command-button", registryName: "command-button" },
   { name: "CopyButton", href: "/docs/copy-button", registryName: "copy-button" },
   { name: "ClickPowerUp", href: "/docs/click-power-up", registryName: "click-powerup" },
