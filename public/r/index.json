@@ -416,6 +416,60 @@
       "files": [
         "components/evil-buttons/black-hole-button.tsx"
       ]
+    },
+    {
+      "name": "neon-button",
+      "type": "registry:ui",
+      "title": "NeonButton",
+      "description": "A neon sign that hums on the wall. Come close and its last letter dies, so HELLO says something else. Click to short the power.",
+      "files": [
+        "components/evil-buttons/neon-button.tsx"
+      ]
+    },
+    {
+      "name": "ransom-button",
+      "type": "registry:ui",
+      "title": "RansomButton",
+      "description": "A label cut out of newspapers, letter by letter. Hover to unsettle it, and click to glue a new note.",
+      "files": [
+        "components/evil-buttons/ransom-button.tsx"
+      ]
+    },
+    {
+      "name": "slime-button",
+      "type": "registry:ui",
+      "title": "SlimeButton",
+      "description": "A wet blob of slime. The drips stretch while you hover, and a click squashes it and shakes the drops loose.",
+      "files": [
+        "components/evil-buttons/slime-button.tsx"
+      ]
+    },
+    {
+      "name": "flip-dot-button",
+      "type": "registry:ui",
+      "title": "FlipDotButton",
+      "description": "An old bus display made of little flipping discs. They turn under your cursor, and a click sends a wave with a message.",
+      "files": [
+        "components/evil-buttons/flip-dot-button.tsx"
+      ]
+    },
+    {
+      "name": "holo-button",
+      "type": "registry:ui",
+      "title": "HoloButton",
+      "description": "Holographic security foil. The rainbow follows your cursor, and a click sends the light all the way around.",
+      "files": [
+        "components/evil-buttons/holo-button.tsx"
+      ]
+    },
+    {
+      "name": "retro-button",
+      "type": "registry:ui",
+      "title": "RetroButton",
+      "description": "A grey 1995 desktop button. Press it, and it stops responding, crashes to a blue screen and reboots.",
+      "files": [
+        "components/evil-buttons/retro-button.tsx"
+      ]
     }
   ]
 }

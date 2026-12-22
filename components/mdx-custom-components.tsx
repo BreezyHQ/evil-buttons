@@ -50,6 +50,12 @@ import { VoodooButton } from "./evil-buttons/voodoo-button";
 import { FlatlineButton } from "./evil-buttons/flatline-button";
 import { PossessedButton } from "./evil-buttons/possessed-button";
 import { BlackHoleButton } from "./evil-buttons/black-hole-button";
+import { NeonButton } from "./evil-buttons/neon-button";
+import { RansomButton } from "./evil-buttons/ransom-button";
+import { SlimeButton } from "./evil-buttons/slime-button";
+import { FlipDotButton } from "./evil-buttons/flip-dot-button";
+import { HoloButton } from "./evil-buttons/holo-button";
+import { RetroButton } from "./evil-buttons/retro-button";
 import {
   MorphStatusButtonDemo,
   MorphStatusButtonFailDemo,
@@ -179,5 +185,11 @@ export function getCustomMDXComponents(): MDXComponents {
     FlatlineButton,
     PossessedButton,
     BlackHoleButton,
+    NeonButton,
+    RansomButton,
+    SlimeButton,
+    FlipDotButton,
+    HoloButton,
+    RetroButton,
   };
 }

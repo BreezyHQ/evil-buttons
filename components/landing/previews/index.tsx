@@ -31,6 +31,14 @@ import {
   BlackHoleButtonPreview,
 } from "./evil";
 import {
+  NeonButtonPreview,
+  RansomButtonPreview,
+  SlimeButtonPreview,
+  FlipDotButtonPreview,
+  HoloButtonPreview,
+  RetroButtonPreview,
+} from "./styles";
+import {
   BrutalButtonPreview,
   DitherButtonPreview,
   GlitchButtonPreview,
@@ -106,6 +114,12 @@ import {
   StaticFlatlineButtonPreview,
   StaticPossessedButtonPreview,
   StaticBlackHoleButtonPreview,
+  StaticNeonButtonPreview,
+  StaticRansomButtonPreview,
+  StaticSlimeButtonPreview,
+  StaticFlipDotButtonPreview,
+  StaticHoloButtonPreview,
+  StaticRetroButtonPreview,
 } from "./static";
 
 const dialButtonPreviews: Record<string, ComponentType> = {
@@ -155,6 +169,12 @@ const dialButtonPreviews: Record<string, ComponentType> = {
   "flatline-button": FlatlineButtonPreview,
   "possessed-button": PossessedButtonPreview,
   "black-hole-button": BlackHoleButtonPreview,
+  "neon-button": NeonButtonPreview,
+  "ransom-button": RansomButtonPreview,
+  "slime-button": SlimeButtonPreview,
+  "flip-dot-button": FlipDotButtonPreview,
+  "holo-button": HoloButtonPreview,
+  "retro-button": RetroButtonPreview,
 };
 
 const staticButtonPreviews: Record<string, ComponentType> = {
@@ -204,6 +224,12 @@ const staticButtonPreviews: Record<string, ComponentType> = {
   "flatline-button": StaticFlatlineButtonPreview,
   "possessed-button": StaticPossessedButtonPreview,
   "black-hole-button": StaticBlackHoleButtonPreview,
+  "neon-button": StaticNeonButtonPreview,
+  "ransom-button": StaticRansomButtonPreview,
+  "slime-button": StaticSlimeButtonPreview,
+  "flip-dot-button": StaticFlipDotButtonPreview,
+  "holo-button": StaticHoloButtonPreview,
+  "retro-button": StaticRetroButtonPreview,
 };
 
 export function hasDialPreview(registryName: string) {
