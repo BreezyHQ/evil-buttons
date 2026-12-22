@@ -1,269 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"
-     version="1.1"
-     width="730"
-     height="730"
-     viewBox="148 132 730 730">
-  <title>Evil Buttons</title>
-
-  <defs>
-    <linearGradient id="face-shading" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#171717"/>
-      <stop offset="55%" stop-color="#141415"/>
-      <stop offset="100%" stop-color="#101011"/>
-    </linearGradient>
-
-    <linearGradient id="top-bevel" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#c9c9cc"/>
-      <stop offset="50%" stop-color="#bdbdc1"/>
-      <stop offset="100%" stop-color="#afafb3"/>
-    </linearGradient>
-
-    <linearGradient id="upper-left-bevel" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#d0d0d3"/>
-      <stop offset="100%" stop-color="#ceced1"/>
-    </linearGradient>
-
-    <linearGradient id="upper-right-bevel" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#bdbdc1"/>
-      <stop offset="100%" stop-color="#b5b5b9"/>
-    </linearGradient>
-
-    <linearGradient id="left-bevel" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#919195"/>
-      <stop offset="55%" stop-color="#8d8d91"/>
-      <stop offset="100%" stop-color="#929296"/>
-    </linearGradient>
-
-    <linearGradient id="right-bevel" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#747478"/>
-      <stop offset="55%" stop-color="#717175"/>
-      <stop offset="100%" stop-color="#78787c"/>
-    </linearGradient>
-
-    <linearGradient id="lower-left-bevel" x1="0%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#555559"/>
-      <stop offset="100%" stop-color="#737377"/>
-    </linearGradient>
-
-    <linearGradient id="lower-right-bevel" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#69696d"/>
-      <stop offset="100%" stop-color="#505054"/>
-    </linearGradient>
-
-    <linearGradient id="bottom-bevel" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#252527"/>
-      <stop offset="100%" stop-color="#242426"/>
-    </linearGradient>
-
-    <linearGradient id="cyan-flame" gradientUnits="userSpaceOnUse"
-                    x1="514" y1="232" x2="514" y2="700">
-      <stop offset="0%" stop-color="#4cf7ff"/>
-      <stop offset="35%" stop-color="#37efff"/>
-      <stop offset="70%" stop-color="#20e5ff"/>
-      <stop offset="100%" stop-color="#10d7fa"/>
-    </linearGradient>
-
-    <linearGradient id="blue-flame" gradientUnits="userSpaceOnUse"
-                    x1="514" y1="256" x2="514" y2="677">
-      <stop offset="0%" stop-color="#008bff"/>
-      <stop offset="22%" stop-color="#0076ff"/>
-      <stop offset="48%" stop-color="#0082ff"/>
-      <stop offset="75%" stop-color="#0078ff"/>
-      <stop offset="100%" stop-color="#006fff"/>
-    </linearGradient>
-
-    <path id="face" d="
-      M293 178
-      H734
-      L816 263
-      V669
-      L731 758
-      H296
-      L210 669
-      V263
-      Z"/>
-
-    <clipPath id="face-clip" clipPathUnits="userSpaceOnUse">
-      <use xlink:href="#face"/>
-    </clipPath>
-
-    <!-- All flame geometry is aligned to integer pixel coordinates. -->
-    <path id="flame-outline" d="
-      M514 232
-      H609 V373
-      H586 V420
-      H630 V398
-      H652 V376
-      H673 V354
-      H697 V473
-      H673 V496
-      H651 V517
-      H697 V613
-      H673 V637
-      H651 V659
-      H630 V677
-      H606 V700
-      H380 V647
-      H355 V622
-      H331 V419
-      H355 V391
-      H381 V354
-      H408 V420
-      H420 V398
-      H442 V306
-      H465 V281
-      H490 V256
-      H514 V232
-      Z"/>
-
-    <path id="flame-body" d="
-      M514 256
-      H586 V373
-      H567 V442
-      H630 V420
-      H652 V398
-      H673 V473
-      H651 V496
-      H630 V538
-      H673 V613
-      H651 V637
-      H630 V647
-      H606 V677
-      H402 V647
-      H380 V622
-      H355 V419
-      H381 V391
-      H408 V442
-      H420 V420
-      H442 V398
-      H465 V306
-      H490 V281
-      H514 V256
-      Z"/>
-
-    <path id="flame-core" d="
-      M537 354
-      H561 V472
-      H537 V499
-      H514 V547
-      H560 V526
-      H600 V592
-      H577 V619
-      H553 V646
-      H433 V585
-      H408 V500
-      H434 V469
-      H465 V441
-      H490 V415
-      H514 V373
-      H537 V354
-      Z"/>
-
-    <clipPath id="body-clip" clipPathUnits="userSpaceOnUse">
-      <use xlink:href="#flame-body"/>
-    </clipPath>
-
-    <filter id="outer-glow" filterUnits="userSpaceOnUse"
-            x="228" y="156" width="572" height="628"
-            color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="22" result="wide"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="near"/>
-      <feComponentTransfer in="wide" result="wide-soft">
-        <feFuncA type="linear" slope="0.55"/>
-      </feComponentTransfer>
-      <feComponentTransfer in="near" result="near-soft">
-        <feFuncA type="linear" slope="0.35"/>
-      </feComponentTransfer>
-      <feMerge>
-        <feMergeNode in="wide-soft"/>
-        <feMergeNode in="near-soft"/>
-      </feMerge>
-    </filter>
-
-    <filter id="body-depth" filterUnits="userSpaceOnUse"
-            x="290" y="190" width="448" height="552"
-            color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="16"/>
-    </filter>
-
-    <filter id="core-glow" filterUnits="userSpaceOnUse"
-            x="320" y="266" width="368" height="468"
-            color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="wide"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="near"/>
-      <feMerge>
-        <feMergeNode in="wide"/>
-        <feMergeNode in="near"/>
-      </feMerge>
-    </filter>
-  </defs>
-
-  <!-- Graphite keycap -->
-  <g>
-    <path fill="#66666a" d="
-      M272 153
-      H754
-      L847 248
-      V746
-      L756 841
-      H270
-      L179 746
-      V248
-      Z"/>
-
-    <path fill="url(#top-bevel)"
-          d="M272 153 H754 L734 178 H293 Z"/>
-
-    <path fill="url(#upper-left-bevel)"
-          d="M179 248 L272 153 L293 178 L210 263 Z"/>
-
-    <path fill="url(#upper-right-bevel)"
-          d="M754 153 L847 248 L816 263 L734 178 Z"/>
-
-    <path fill="url(#left-bevel)"
-          d="M179 248 L210 263 V669 L179 698 Z"/>
-
-    <path fill="url(#right-bevel)"
-          d="M816 263 L847 248 V698 L816 669 Z"/>
-
-    <path fill="url(#lower-left-bevel)"
-          d="M179 698 L210 669 L296 758 L270 841 L179 746 Z"/>
-
-    <path fill="url(#lower-right-bevel)"
-          d="M816 669 L847 698 V746 L756 841 L731 758 Z"/>
-
-    <path fill="url(#bottom-bevel)"
-          d="M296 758 H731 L756 841 H270 Z"/>
-
-    <use xlink:href="#face" fill="url(#face-shading)"/>
-  </g>
-
-  <!-- Blue light cast onto the keycap face -->
-  <g clip-path="url(#face-clip)">
-    <use xlink:href="#flame-outline"
-         fill="#006dff"
-         filter="url(#outer-glow)"/>
-  </g>
-
-  <!-- Pixel-art flame -->
-  <g shape-rendering="crispEdges">
-    <use xlink:href="#flame-outline" fill="url(#cyan-flame)"/>
-    <use xlink:href="#flame-body" fill="#0098ff"/>
-  </g>
-
-  <!-- Internal blue shading and cyan incandescence -->
-  <g clip-path="url(#body-clip)">
-    <use xlink:href="#flame-body"
-         fill="url(#blue-flame)"
-         filter="url(#body-depth)"/>
-    <use xlink:href="#flame-core"
-         fill="#00eaff"
-         filter="url(#core-glow)"/>
-  </g>
-
-  <!-- White-hot pixel core -->
-  <use xlink:href="#flame-core"
-       fill="#ffffff"
-       shape-rendering="crispEdges"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 38 1186 1186" fill="none">
+<title>Evil Buttons</title>
+<defs>
+<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8a8a8a"/><stop offset=".12" stop-color="#4a4a4a"/><stop offset=".6" stop-color="#383838"/><stop offset="1" stop-color="#2a2a2a"/></linearGradient>
+<linearGradient id="bevel" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0b0b0b"/><stop offset=".45" stop-color="#1f1f1f"/><stop offset=".8" stop-color="#4c4c4c"/><stop offset="1" stop-color="#9a9a9a"/></linearGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1b1b1b"/><stop offset="1" stop-color="#101010"/></linearGradient>
+<linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5e5e5e"/><stop offset=".14" stop-color="#343434"/><stop offset=".8" stop-color="#1e1e1e"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#272727"/><stop offset="1" stop-color="#1a1a1a"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a8a8a8"/><stop offset=".5" stop-color="#4a4a4a"/><stop offset="1" stop-color="#2a2a2a"/></linearGradient>
+<linearGradient id="eye" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#12b4ff"/><stop offset="1" stop-color="#00ccff"/></linearGradient>
+<filter id="glow" x="150" y="480" width="960" height="400" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="30"/></filter>
+<filter id="halo" x="150" y="480" width="960" height="400" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="drop" x="150" y="130" width="960" height="1000" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect x="37" y="71" width="1180" height="1120" rx="138" fill="#050505" stroke="url(#rim)" stroke-width="5"/>
+<rect x="68" y="102" width="1118" height="1056" rx="106" fill="url(#bevel)"/>
+<rect x="95" y="125" width="1067" height="998" rx="80" fill="url(#plate)" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>
+<g fill="#000" fill-opacity=".7" filter="url(#drop)"><rect x="358" y="200" width="128" height="130" rx="24" /><rect x="496" y="200" width="130" height="130" rx="24" /><rect x="634" y="200" width="130" height="130" rx="24" /><rect x="774" y="200" width="128" height="130" rx="24" /><rect x="220" y="340" width="128" height="132" rx="24" /><rect x="358" y="340" width="128" height="132" rx="24" /><rect x="496" y="340" width="130" height="132" rx="24" /><rect x="634" y="340" width="130" height="132" rx="24" /><rect x="774" y="340" width="128" height="132" rx="24" /><rect x="912" y="340" width="128" height="132" rx="24" /><rect x="220" y="483" width="128" height="93" rx="24" /><rect x="912" y="483" width="128" height="93" rx="24" /><rect x="358" y="483" width="128" height="146" rx="24" /><rect x="496" y="483" width="130" height="146" rx="24" /><rect x="634" y="483" width="130" height="146" rx="24" /><rect x="774" y="483" width="128" height="146" rx="24" /><rect x="220" y="653" width="128" height="138" rx="24" /><rect x="912" y="653" width="128" height="138" rx="24" /><rect x="220" y="805" width="128" height="133" rx="24" /><rect x="358" y="805" width="128" height="133" rx="24" /><rect x="496" y="805" width="130" height="133" rx="24" /><rect x="634" y="805" width="130" height="133" rx="24" /><rect x="774" y="805" width="128" height="133" rx="24" /><rect x="912" y="805" width="128" height="133" rx="24" /><rect x="358" y="947" width="128" height="131" rx="24" /><rect x="496" y="947" width="130" height="131" rx="24" /><rect x="634" y="947" width="130" height="131" rx="24" /><rect x="774" y="947" width="128" height="131" rx="24" /></g>
+<g fill="#040404"><rect x="354" y="184" width="138" height="138" rx="28" /><rect x="492" y="184" width="140" height="138" rx="28" /><rect x="630" y="184" width="140" height="138" rx="28" /><rect x="770" y="184" width="138" height="138" rx="28" /><rect x="216" y="324" width="138" height="140" rx="28" /><rect x="354" y="324" width="138" height="140" rx="28" /><rect x="492" y="324" width="140" height="140" rx="28" /><rect x="630" y="324" width="140" height="140" rx="28" /><rect x="770" y="324" width="138" height="140" rx="28" /><rect x="908" y="324" width="138" height="140" rx="28" /><rect x="216" y="467" width="138" height="101" rx="28" /><rect x="908" y="467" width="138" height="101" rx="28" /><rect x="354" y="467" width="138" height="154" rx="28" /><rect x="492" y="467" width="140" height="154" rx="28" /><rect x="630" y="467" width="140" height="154" rx="28" /><rect x="770" y="467" width="138" height="154" rx="28" /><rect x="216" y="637" width="138" height="146" rx="28" /><rect x="908" y="637" width="138" height="146" rx="28" /><rect x="216" y="789" width="138" height="141" rx="28" /><rect x="354" y="789" width="138" height="141" rx="28" /><rect x="492" y="789" width="140" height="141" rx="28" /><rect x="630" y="789" width="140" height="141" rx="28" /><rect x="770" y="789" width="138" height="141" rx="28" /><rect x="908" y="789" width="138" height="141" rx="28" /><rect x="354" y="931" width="138" height="139" rx="28" /><rect x="492" y="931" width="140" height="139" rx="28" /><rect x="630" y="931" width="140" height="139" rx="28" /><rect x="770" y="931" width="138" height="139" rx="28" /><rect x="407" y="640" width="78" height="71" rx="17" /><rect x="490" y="707" width="72" height="68" rx="17" /><rect x="695" y="707" width="72" height="68" rx="17" /><rect x="777" y="640" width="78" height="71" rx="17" /></g>
+<g fill="url(#side)">
+<rect x="362" y="192" width="122" height="122" rx="21" />
+<rect x="500" y="192" width="124" height="122" rx="21" />
+<rect x="638" y="192" width="124" height="122" rx="21" />
+<rect x="778" y="192" width="122" height="122" rx="21" />
+<rect x="224" y="332" width="122" height="124" rx="21" />
+<rect x="362" y="332" width="122" height="124" rx="21" />
+<rect x="500" y="332" width="124" height="124" rx="21" />
+<rect x="638" y="332" width="124" height="124" rx="21" />
+<rect x="778" y="332" width="122" height="124" rx="21" />
+<rect x="916" y="332" width="122" height="124" rx="21" />
+<rect x="224" y="475" width="122" height="85" rx="21" />
+<rect x="916" y="475" width="122" height="85" rx="21" />
+<rect x="362" y="475" width="122" height="138" rx="21" />
+<rect x="500" y="475" width="124" height="138" rx="21" />
+<rect x="638" y="475" width="124" height="138" rx="21" />
+<rect x="778" y="475" width="122" height="138" rx="21" />
+<rect x="224" y="645" width="122" height="130" rx="21" />
+<rect x="916" y="645" width="122" height="130" rx="21" />
+<rect x="224" y="797" width="122" height="125" rx="21" />
+<rect x="362" y="797" width="122" height="125" rx="21" />
+<rect x="500" y="797" width="124" height="125" rx="21" />
+<rect x="638" y="797" width="124" height="125" rx="21" />
+<rect x="778" y="797" width="122" height="125" rx="21" />
+<rect x="916" y="797" width="122" height="125" rx="21" />
+<rect x="362" y="939" width="122" height="123" rx="21" />
+<rect x="500" y="939" width="124" height="123" rx="21" />
+<rect x="638" y="939" width="124" height="123" rx="21" />
+<rect x="778" y="939" width="122" height="123" rx="21" />
+</g><g fill="url(#side)" opacity=".7"><rect x="412" y="645" width="68" height="61" rx="13" /><rect x="495" y="712" width="62" height="58" rx="13" /><rect x="700" y="712" width="62" height="58" rx="13" /><rect x="782" y="645" width="68" height="61" rx="13" /></g>
+<g fill="url(#face)" stroke="url(#edge)" stroke-width="2.5">
+<rect x="374" y="201" width="100" height="99" rx="11" />
+<rect x="512" y="201" width="102" height="99" rx="11" />
+<rect x="650" y="201" width="102" height="99" rx="11" />
+<rect x="790" y="201" width="100" height="99" rx="11" />
+<rect x="236" y="341" width="100" height="101" rx="11" />
+<rect x="374" y="341" width="100" height="101" rx="11" />
+<rect x="512" y="341" width="102" height="101" rx="11" />
+<rect x="650" y="341" width="102" height="101" rx="11" />
+<rect x="790" y="341" width="100" height="101" rx="11" />
+<rect x="928" y="341" width="100" height="101" rx="11" />
+<rect x="236" y="484" width="100" height="62" rx="11" />
+<rect x="928" y="484" width="100" height="62" rx="11" />
+<rect x="374" y="484" width="100" height="115" rx="11" />
+<rect x="512" y="484" width="102" height="115" rx="11" />
+<rect x="650" y="484" width="102" height="115" rx="11" />
+<rect x="790" y="484" width="100" height="115" rx="11" />
+<rect x="236" y="654" width="100" height="107" rx="11" />
+<rect x="928" y="654" width="100" height="107" rx="11" />
+<rect x="236" y="806" width="100" height="102" rx="11" />
+<rect x="374" y="806" width="100" height="102" rx="11" />
+<rect x="512" y="806" width="102" height="102" rx="11" />
+<rect x="650" y="806" width="102" height="102" rx="11" />
+<rect x="790" y="806" width="100" height="102" rx="11" />
+<rect x="928" y="806" width="100" height="102" rx="11" />
+<rect x="374" y="948" width="100" height="100" rx="11" />
+<rect x="512" y="948" width="102" height="100" rx="11" />
+<rect x="650" y="948" width="102" height="100" rx="11" />
+<rect x="790" y="948" width="100" height="100" rx="11" />
+</g><g fill="#1b1b1b" stroke="#444" stroke-width="2"><rect x="421" y="652" width="51" height="45" rx="7" /><rect x="504" y="719" width="45" height="42" rx="7" /><rect x="709" y="719" width="45" height="42" rx="7" /><rect x="791" y="652" width="51" height="45" rx="7" /></g>
+<g fill="#0050ff" filter="url(#glow)"><rect x="252" y="557" width="94" height="89" rx="16" /><rect x="313" y="629" width="106" height="104" rx="16" /><rect x="395" y="695" width="106" height="90" rx="16" /><rect x="915" y="557" width="94" height="89" rx="16" /><rect x="842" y="629" width="106" height="104" rx="16" /><rect x="757" y="695" width="107" height="90" rx="16" /></g>
+<g fill="#0066ff" filter="url(#halo)"><rect x="261" y="566" width="76" height="71" rx="16" /><rect x="322" y="638" width="88" height="86" rx="16" /><rect x="404" y="704" width="88" height="72" rx="16" /><rect x="924" y="566" width="76" height="71" rx="16" /><rect x="851" y="638" width="88" height="86" rx="16" /><rect x="766" y="704" width="89" height="72" rx="16" /></g>
+<g fill="#0a9cff"><rect x="266" y="571" width="66" height="61" rx="12" /><rect x="327" y="643" width="78" height="76" rx="12" /><rect x="409" y="709" width="78" height="62" rx="12" /><rect x="929" y="571" width="66" height="61" rx="12" /><rect x="856" y="643" width="78" height="76" rx="12" /><rect x="771" y="709" width="79" height="62" rx="12" /></g>
+<g fill="url(#eye)" stroke="#6fdcff" stroke-opacity=".7" stroke-width="2"><rect x="272" y="576" width="54" height="49" rx="8" /><rect x="333" y="648" width="66" height="64" rx="8" /><rect x="415" y="714" width="66" height="50" rx="8" /><rect x="935" y="576" width="54" height="49" rx="8" /><rect x="862" y="648" width="66" height="64" rx="8" /><rect x="777" y="714" width="67" height="50" rx="8" /></g>
 </svg>

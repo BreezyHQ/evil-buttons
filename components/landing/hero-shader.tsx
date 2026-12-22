@@ -8,7 +8,7 @@ import { useAppTheme } from "@/hooks/use-app-theme";
  * ordered-dithered onto 4px square pixels. A domain-warped fbm flows upward
  * like heat, ridged noise draws bright filaments through it, and a 4x4 Bayer
  * matrix quantises it to a few blues (navy to ice in dark mode, sky to cobalt
- * in light), so it stays boxy like the type and the pixel-flame logo. Its top edge curves high, low, high: tall at the screen
+ * in light), so it stays boxy like the type and the keycap logo. Its top edge curves high, low, high: tall at the screen
  * edges, thinning out below the hero buttons in the middle.
  *
  * The canvas renders at a quarter of the CSS resolution and is upscaled with

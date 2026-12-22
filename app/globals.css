@@ -111,7 +111,7 @@
   --chrome: oklch(0.967 0 0);
   /* Accent token, kept neutral: the site is monochrome. */
   --brand: oklch(0.145 0 0);
-  /* Design-tool selection blue, matching the logo's flame. */
+  /* Design-tool selection blue, matching the logo's eyes. */
   --select: oklch(0.6 0.2 256);
   --chart-background: oklch(1 0 0);
   --chart-foreground: oklch(0.145 0 0);

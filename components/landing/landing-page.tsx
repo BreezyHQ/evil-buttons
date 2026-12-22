@@ -23,6 +23,7 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { ShowcaseCarousel } from "@/components/landing/showcase-carousel";
 import { showcase } from "@/components/landing/showcase";
 import { SponsorRibbon } from "@/components/landing/sponsor-ribbon";
+import { BackedByShadcnLabs } from "@/components/shadcn-labs";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { siteConfig } from "@/lib/seo";
 import { toggleTheme } from "@/lib/theme-preference";
@@ -333,9 +334,11 @@ export function LandingPage({ categories, children, stars }: LandingPageProps) {
               </a>
             </div>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground short:hidden">
-            Open source under the Apache 2.0 license.
-          </p>
+          {/* Same two columns as the buttons, so the draft guides divide the credits. */}
+          <div className="mt-4 grid w-full max-w-md grid-cols-2 items-center justify-items-center gap-3 text-xs whitespace-nowrap text-muted-foreground short:mt-3">
+            <BackedByShadcnLabs />
+            <span>Apache 2.0 license</span>
+          </div>
         </section>
 
         <section className="flex min-h-0 flex-1 pt-[clamp(1rem,5dvh,3.5rem)] pb-[clamp(0.75rem,3dvh,2rem)]">
