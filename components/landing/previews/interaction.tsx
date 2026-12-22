@@ -9,6 +9,7 @@ import { DoubtButton } from "@/components/evil-buttons/doubt-button";
 import { CooldownButton } from "@/components/evil-buttons/cooldown-button";
 import { MorphStatusButton } from "@/components/evil-buttons/morph-status-button";
 import { TamperSealButton } from "@/components/evil-buttons/tamper-seal-button";
+import { StarThiefButton } from "@/components/evil-buttons/star-thief-button";
 import { LiveProps } from "./live-props";
 
 export function RevealButtonPreview() {
@@ -231,6 +232,23 @@ export function TamperSealButtonPreview() {
       >
         {p.label}
       </TamperSealButton>
+    </LiveProps>
+  );
+}
+
+export function StarThiefButtonPreview() {
+  const p = useDialKit(
+    "StarThiefButton",
+    {
+      label: "Star on GitHub",
+      count: [4269, 0, 99999, 1],
+    },
+    { id: "star-thief-button" },
+  );
+
+  return (
+    <LiveProps>
+      <StarThiefButton label={p.label} count={Math.round(p.count)} />
     </LiveProps>
   );
 }

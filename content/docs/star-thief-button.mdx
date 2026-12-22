@@ -1,0 +1,81 @@
+---
+title: StarThiefButton
+description: A black Star on GitHub button with a star in its counter. Click, and the GitHub cat leaps over the label, steals the star, and wears it as the icon.
+category: Interactive
+---
+
+## Preview
+
+<PreviewCard live title="StarThiefButton" note="Star it, then give it back">
+  <StarThiefButton count={4269} />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/star-thief-button</Cmd>
+
+## Usage
+
+A page can't star a repository for its visitor, so send them to GitHub when they click.
+
+```tsx
+import { StarThiefButton } from "@/components/evil-buttons/star-thief-button";
+
+export function ButtonDemo() {
+  return (
+    <StarThiefButton
+      count={4269}
+      onStarredChange={(starred) => {
+        if (starred) window.open("https://github.com/shadcn-labs/evil-buttons", "_blank", "noopener");
+      }}
+    />
+  );
+}
+```
+
+## Variants
+
+### Without a count
+
+Leave out `count` and the star sits in the window on its own, leaving an outline when it is stolen.
+
+<PreviewCard title="Without a count" note="Label only">
+  <StarThiefButton>Star this repo</StarThiefButton>
+</PreviewCard>
+
+### Already starred
+
+<PreviewCard title="Already starred" note="Starts stolen">
+  <StarThiefButton count={128} defaultStarred>Starred</StarThiefButton>
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Button label. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Star on GitHub"` | Label used when no children are provided. |
+| `count` | `number` | - | Count before the visitor's own star. One is added while starred. Leave it out to show the star alone. |
+| `starred` | `boolean` | - | Whether the star is stolen (controlled). |
+| `defaultStarred` | `boolean` | `false` | Whether the star starts out stolen (uncontrolled). |
+| `onStarredChange` | `(starred: boolean) => void` | - | Fired with the next state on click. |
+| `chargeRadius` | `number` | `90` | How far outside the button the cursor starts to brighten the star, in pixels. |
+| `onClick` | `React.MouseEventHandler` | - | Fired before the star toggles. Call `event.preventDefault()` to stop the toggle. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- The button is plain black until you touch it. Hovering adds a soft sheen under the cursor and tints the star green, and the tint lingers for a moment like phosphor.
+- The button keeps its width when the star is taken, so nothing around it moves.
+- `aria-pressed` and `onStarredChange` update on click. The heist is only for show, and clicking again partway through skips to the end of it.
+- The new count is announced right away, and the visible counter catches up when the cat lands.
+- With reduced motion turned on, the cat and the star swap places without the leap and the star holds still.
+- The dark surface is the same in light and dark mode.
+- The cat clears the top of the button by a few pixels, so avoid `overflow-hidden` on a tight parent.
+- The GitHub mark comes from [Octicons](https://github.com/primer/octicons) (MIT), inlined in the component. The logo itself is GitHub's trademark, so use it to link to GitHub.
+
+## Registry
+
+The registry item includes `components/evil-buttons/star-thief-button.tsx` and installs `motion`, `clsx` and `tailwind-merge`. It uses `cn` from `@/lib/utils`.

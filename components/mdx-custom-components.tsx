@@ -34,6 +34,7 @@ import { MorphStatusButton } from "./evil-buttons/morph-status-button";
 import { CooldownButton } from "./evil-buttons/cooldown-button";
 import { AshBurstButton } from "./evil-buttons/ash-burst-button";
 import { TamperSealButton } from "./evil-buttons/tamper-seal-button";
+import { StarThiefButton } from "./evil-buttons/star-thief-button";
 import {
   MorphStatusButtonDemo,
   MorphStatusButtonFailDemo,
@@ -147,5 +148,6 @@ export function getCustomMDXComponents(): MDXComponents {
     AshBurstButton,
     MinecraftButton,
     TamperSealButton,
+    StarThiefButton,
   };
 }

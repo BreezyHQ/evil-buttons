@@ -21,13 +21,14 @@ div()
     .child(HoldButton::new("delete").on_confirm(|_, _| delete_account()))
 ```
 
-All 30 Evil Buttons are ported: 3DButton (`ThreeDButton`), AquaButton, AshBurstButton,
+30 of the 31 Evil Buttons are ported: 3DButton (`ThreeDButton`), AquaButton, AshBurstButton,
 BrutalButton, ChromeButton, ClickPowerUp, CommandButton, ConfettiButton, CooldownButton,
 CopyButton, DemonicButton, DitherButton, DoubtButton, EvilEyeButton, FrameButton,
 GlitchButton, HighlightButton, HoldButton, MinecraftButton, MinimalButton,
 MorphStatusButton, MoviePassButton, RealisticSwitch, RevealButton, ShinyButton,
 SlideToDetonate, StickyButton, TamperSealButton, ThrusterButton and TrollButton. The crate
 also ships StretchyButton, which has no React version.
+StarThiefButton is React only for now.
 The WebGL, canvas and physics effects of the originals are re-created natively with
 GPUI paint primitives.
 

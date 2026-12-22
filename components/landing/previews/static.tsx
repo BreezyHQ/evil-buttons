@@ -12,6 +12,7 @@ import EvilEyeButton from "@/components/evil-buttons/evil-eye-button";
 import { GlitchButton } from "@/components/evil-buttons/glitch-button";
 import { MinecraftButton } from "@/components/evil-buttons/minecraft-button";
 import { TamperSealButton } from "@/components/evil-buttons/tamper-seal-button";
+import { StarThiefButton } from "@/components/evil-buttons/star-thief-button";
 import { RealisticSwitch } from "@/components/evil-buttons/realistic-switch";
 import TrollButton from "@/components/evil-buttons/troll-button";
 import { CooldownButton } from "@/components/evil-buttons/cooldown-button";
@@ -274,4 +275,8 @@ export function StaticMinecraftButtonPreview() {
 
 export function StaticTamperSealButtonPreview() {
   return <TamperSealButton>Delete project</TamperSealButton>;
+}
+
+export function StaticStarThiefButtonPreview() {
+  return <StarThiefButton count={4269} />;
 }

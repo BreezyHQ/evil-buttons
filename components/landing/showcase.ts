@@ -37,4 +37,5 @@ export const showcase: ShowcaseEntry[] = [
   { name: "AshBurstButton", href: "/docs/ash-burst-button", registryName: "ash-burst-button" },
   { name: "MinecraftButton", href: "/docs/minecraft-button", registryName: "minecraft-button" },
   { name: "TamperSealButton", href: "/docs/tamper-seal-button", registryName: "tamper-seal-button" },
+  { name: "StarThiefButton", href: "/docs/star-thief-button", registryName: "star-thief-button" },
 ];
