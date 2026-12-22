@@ -179,9 +179,9 @@ export const MoviePassButton = React.forwardRef<
         aria-pressed={resetDelay === null ? torn : undefined}
         style={style}
         className={cn(
-          "group relative inline-flex h-11 cursor-pointer items-stretch bg-transparent p-0 text-sm font-medium text-neutral-50 outline-none select-none",
+          "group relative inline-flex h-11 cursor-pointer items-stretch bg-transparent p-0 text-sm font-medium text-neutral-50 outline-none select-none dark:text-neutral-900",
           // The halves are masked for the notches, which clips box-shadow, so the hairline ring is a drop-shadow that follows the ticket's outline.
-          "[filter:drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))_drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))]",
+          "[filter:drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))_drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))] dark:[filter:none]",
           "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]",
           // Press eases in fast and settles the drop; release springs back on the slower base curve.
           "active:scale-[0.97] active:duration-100 active:ease-out motion-reduce:active:scale-100",
@@ -196,7 +196,7 @@ export const MoviePassButton = React.forwardRef<
           animate={pose.main}
           transition={transition}
           style={{ ...notchStyle, transformOrigin: "100% 100%" }}
-          className="flex items-center px-6 bg-linear-to-b from-[#353535] to-[#272727] transition-[filter] duration-300 group-hover:brightness-110 group-active:brightness-95"
+          className="flex items-center px-6 bg-linear-to-b from-[#353535] to-[#272727] transition-[filter] duration-300 group-hover:brightness-110 group-active:brightness-95 dark:from-white dark:to-neutral-200 dark:group-hover:brightness-95 dark:group-active:brightness-90"
         >
           {children}
         </motion.span>
@@ -206,7 +206,7 @@ export const MoviePassButton = React.forwardRef<
           animate={pose.stub}
           transition={transition}
           style={{ ...notchStyle, transformOrigin: "0% 100%" }}
-          className="relative flex min-w-12 items-center justify-center px-3 font-mono text-xs text-neutral-50/70 bg-linear-to-b from-[#353535] to-[#272727] transition-[filter] duration-300 group-hover:brightness-110 group-active:brightness-95"
+          className="relative flex min-w-12 items-center justify-center px-3 font-mono text-xs text-neutral-50/70 bg-linear-to-b from-[#353535] to-[#272727] transition-[filter] duration-300 group-hover:brightness-110 group-active:brightness-95 dark:text-neutral-900/70 dark:from-white dark:to-neutral-200 dark:group-hover:brightness-95 dark:group-active:brightness-90"
         >
           {/* Perforation along the tear line. */}
           <span className="absolute inset-y-2 left-0 w-px bg-[linear-gradient(to_bottom,currentColor_50%,transparent_50%)] bg-size-[1px_5px] opacity-40" />

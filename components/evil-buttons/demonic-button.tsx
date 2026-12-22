@@ -436,14 +436,14 @@ export const DemonicButton = React.forwardRef<
           onBlur={stopHold}
           onContextMenu={(e) => e.preventDefault()}
           className={cn(
-            "relative z-10 inline-flex h-9 min-w-36 cursor-pointer touch-none items-center justify-center overflow-hidden rounded-[10px] px-5 text-sm font-medium text-neutral-50 outline-none",
-            // Graded dark surface: one dark hairline.
-            "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
+            "relative z-10 inline-flex h-9 min-w-36 cursor-pointer touch-none items-center justify-center overflow-hidden rounded-[10px] px-5 text-sm font-medium text-neutral-50 outline-none dark:text-neutral-900",
+            // Dark graded surface on light pages, light on dark ones, with one hairline.
+            "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
             // The loop writes `transform` every frame for the tremble, so the press animates the separate `scale` property.
-            "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
+            "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
             // Press eases in fast; release springs back on the slower base curve.
             // data-holding covers pointer, touch, and Space/Enter holds, where :active is unreliable.
-            "data-holding:scale-[0.97] data-holding:brightness-95 data-holding:duration-100 data-holding:ease-out motion-reduce:data-holding:scale-100",
+            "data-holding:scale-[0.97] data-holding:brightness-95 data-holding:duration-100 data-holding:ease-out motion-reduce:data-holding:scale-100 dark:data-holding:brightness-90",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}

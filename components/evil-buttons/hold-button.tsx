@@ -231,11 +231,11 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
         }}
         onContextMenu={(e) => e.preventDefault()}
         className={cn(
-          "relative inline-flex h-9 min-w-44 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none",
-          // Graded dark surface matching MinimalButton: one dark hairline.
-          "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
-          "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
-          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100",
+          "relative inline-flex h-9 min-w-44 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none dark:text-neutral-900",
+          // Dark graded surface on light pages, light on dark ones, with one hairline.
+          "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
+          "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
+          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
           "touch-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
@@ -250,10 +250,10 @@ export const HoldButton = React.forwardRef<HTMLButtonElement, HoldButtonProps>(
         <span
           ref={fillRef}
           aria-hidden
-          className="absolute inset-y-0 left-0 z-20 w-0 overflow-hidden bg-linear-to-b from-neutral-50 to-neutral-200"
+          className="absolute inset-y-0 left-0 z-20 w-0 overflow-hidden bg-linear-to-b from-neutral-50 to-neutral-200 dark:from-neutral-700 dark:to-neutral-900"
         >
           <span
-            className="absolute inset-y-0 left-0 inline-flex items-center justify-center gap-1.5 text-neutral-900"
+            className="absolute inset-y-0 left-0 inline-flex items-center justify-center gap-1.5 text-neutral-900 dark:text-neutral-50"
             style={{ width: width ? `${width}px` : "100%" }}
           >
             {content}

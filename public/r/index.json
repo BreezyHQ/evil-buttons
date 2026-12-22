@@ -52,7 +52,7 @@
       "name": "minimal",
       "type": "registry:ui",
       "title": "MinimalButton",
-      "description": "A quiet dark button with a hairline border and a chevron that nudges on hover.",
+      "description": "A quiet button with a hairline border and a chevron that nudges on hover.",
       "files": [
         "components/evil-buttons/minimal.tsx"
       ]
@@ -241,7 +241,7 @@
       "name": "confetti-button",
       "type": "registry:ui",
       "title": "ConfettiButton",
-      "description": "A ringed dark button with a sparkle icon that fires a restrained confetti burst on click.",
+      "description": "A ringed button with a sparkle icon that fires a restrained confetti burst on click.",
       "files": [
         "components/evil-buttons/confetti-button.tsx"
       ]
@@ -250,7 +250,7 @@
       "name": "ash-burst-button",
       "type": "registry:ui",
       "title": "AshBurstButton",
-      "description": "A ringed dark button that glows like an ember on click and erupts ash that collides with it via Matter.js physics, piling onto its surface.",
+      "description": "A ringed button that glows like an ember on click and erupts ash that collides with it via Matter.js physics, piling onto its surface.",
       "files": [
         "components/evil-buttons/ash-burst-button.tsx"
       ]

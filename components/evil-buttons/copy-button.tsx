@@ -122,13 +122,13 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
         data-state={state}
         className={cn(
           "relative inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-4 text-sm font-medium outline-none select-none",
-          // Graded dark surface: one dark hairline.
-          "bg-linear-to-b from-[#353535] to-[#272727] text-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
-          "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
+          // Dark graded surface on light pages, light on dark ones, with one hairline.
+          "bg-linear-to-b from-[#353535] to-[#272727] text-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:text-neutral-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
+          "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
           // Press eases in fast; release springs back on the slower base curve.
-          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100",
+          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
-          "data-[state=error]:text-red-300",
+          "data-[state=error]:text-red-300 dark:data-[state=error]:text-red-600",
           className,
         )}
         {...props}

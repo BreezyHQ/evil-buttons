@@ -52,18 +52,36 @@ export interface SlideToDetonateProps
    */
   smoothness?: number;
   /**
-   * Surface style: a recessed dark groove or a light one.
-   * @default "dark"
+   * Surface style. `auto` follows the page: a dark groove on light pages, a
+   * light one on dark pages.
+   * @default "auto"
    */
   variant?: SlideToDetonateVariant;
 }
 
-export type SlideToDetonateVariant = "dark" | "light";
+export type SlideToDetonateVariant = "auto" | "dark" | "light";
 
 const VARIANTS: Record<
   SlideToDetonateVariant,
   { track: string; trail: string; handle: string; shimmer: string }
 > = {
+  // Dark on light pages, light on dark ones.
+  auto: {
+    track:
+      "bg-[#1c1c1c] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] [--shimmer:250_250_250] dark:bg-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)] dark:[--shimmer:23_23_23]",
+    trail: cn(
+      "from-white/0 to-white/12 group-data-armed/slide:to-white/20 group-data-[state=success]/slide:to-white/20",
+      "dark:from-black/0 dark:to-black/10 dark:group-data-armed/slide:to-black/18 dark:group-data-[state=success]/slide:to-black/18",
+    ),
+    handle: cn(
+      "text-neutral-50/70 dark:text-neutral-500",
+      "bg-linear-to-b from-[#3a3a3a] to-[#2a2a2a] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-50 dark:shadow-[0_0_0_1px_rgb(0_0_0/0.1)]",
+      "data-armed:text-neutral-50 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.18)] dark:data-armed:text-neutral-900 dark:data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.22)]",
+      "data-[state=success]:text-neutral-50 dark:data-[state=success]:text-neutral-900",
+      "focus-visible:ring-white/40 focus-visible:ring-offset-[#1c1c1c] dark:focus-visible:ring-black/40 dark:focus-visible:ring-offset-neutral-200",
+    ),
+    shimmer: "var(--shimmer)",
+  },
   dark: {
     // Track: a dark hairline.
     track:
@@ -176,7 +194,7 @@ export const SlideToDetonate = React.forwardRef<
       resetAfter = 1600,
       resistance = 0.35,
       smoothness = 0.4,
-      variant = "dark",
+      variant = "auto",
       className,
       disabled,
       onPointerDown,

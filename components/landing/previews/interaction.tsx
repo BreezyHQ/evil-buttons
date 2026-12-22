@@ -27,8 +27,8 @@ export function RevealButtonPreview() {
       },
       variant: {
         type: "select",
-        options: ["dark", "light"],
-        default: "dark",
+        options: ["auto", "dark", "light"],
+        default: "auto",
       },
     },
     { id: "reveal-button" },
@@ -42,7 +42,7 @@ export function RevealButtonPreview() {
         maskedValue={p.maskedValue}
         secret={p.secret}
         revealMode={p.revealMode as "hold" | "toggle"}
-        variant={p.variant as "dark" | "light"}
+        variant={p.variant as "auto" | "dark" | "light"}
       />
     </LiveProps>
   );
@@ -84,8 +84,8 @@ export function SlideToDetonatePreview() {
       smoothness: [0.4, 0, 1, 0.05],
       variant: {
         type: "select",
-        options: ["dark", "light"],
-        default: "dark",
+        options: ["auto", "dark", "light"],
+        default: "auto",
       },
       resetAfter: [1600, 0, 5000],
     },
@@ -99,7 +99,7 @@ export function SlideToDetonatePreview() {
         threshold={p.threshold}
         resistance={p.resistance}
         smoothness={p.smoothness}
-        variant={p.variant as "dark" | "light"}
+        variant={p.variant as "auto" | "dark" | "light"}
         resetAfter={p.resetAfter}
       />
     </LiveProps>

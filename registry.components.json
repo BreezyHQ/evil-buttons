@@ -49,7 +49,7 @@
     "exportName": "MinimalButton",
     "docSlug": "minimal-button",
     "title": "MinimalButton",
-    "description": "A quiet dark button with a hairline border and a chevron that nudges on hover.",
+    "description": "A quiet button with a hairline border and a chevron that nudges on hover.",
     "file": "components/evil-buttons/minimal.tsx",
     "dependencies": ["clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
@@ -238,7 +238,7 @@
     "exportName": "ConfettiButton",
     "docSlug": "confetti-button",
     "title": "ConfettiButton",
-    "description": "A ringed dark button with a sparkle icon that fires a restrained confetti burst on click.",
+    "description": "A ringed button with a sparkle icon that fires a restrained confetti burst on click.",
     "file": "components/evil-buttons/confetti-button.tsx",
     "dependencies": ["canvas-confetti", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },
@@ -247,7 +247,7 @@
     "exportName": "AshBurstButton",
     "docSlug": "ash-burst-button",
     "title": "AshBurstButton",
-    "description": "A ringed dark button that glows like an ember on click and erupts ash that collides with it via Matter.js physics, piling onto its surface.",
+    "description": "A ringed button that glows like an ember on click and erupts ash that collides with it via Matter.js physics, piling onto its surface.",
     "file": "components/evil-buttons/ash-burst-button.tsx",
     "dependencies": ["matter-js", "clsx", "tailwind-merge", "@ui-sdk/react", "@ui-sdk/core"]
   },

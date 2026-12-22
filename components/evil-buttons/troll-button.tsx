@@ -207,13 +207,13 @@ const TrollButton = React.forwardRef<HTMLButtonElement, TrollButtonProps>(
             />
           }
           className={cn(
-            "relative inline-flex h-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none",
-            // Graded dark surface: one dark hairline.
-            "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
+            "relative inline-flex h-9 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none dark:text-neutral-900",
+            // Dark graded surface on light pages, light on dark ones, with one hairline.
+            "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
             // Motion owns `transform` for the dodge, lean, and squash, so the press animates the separate `scale` property.
-            "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
+            "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
             // Press eases in fast; release springs back on the slower base curve.
-            "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100",
+            "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
@@ -251,7 +251,7 @@ const TrollButton = React.forwardRef<HTMLButtonElement, TrollButtonProps>(
           {/* Stamina drains while the button is being chased. */}
           <motion.span
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-neutral-50/35"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-neutral-50/35 dark:bg-neutral-900/35"
             style={{
               scaleX: stamina,
               opacity: state === "fleeing" ? staminaOpacity : 0,

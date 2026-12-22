@@ -22,9 +22,9 @@ export interface HighlightButtonProps extends Omit<
 type Ripple = { id: number; x: number; y: number; size: number };
 
 const VARIANTS = {
-  // Graded dark surface: one dark hairline.
+  // Dark graded surface on light pages, light on dark ones, with one hairline.
   default:
-    "border-transparent text-neutral-50 hover:brightness-110 active:brightness-95 bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
+    "border-transparent text-neutral-50 hover:brightness-110 active:brightness-95 bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:text-neutral-900 dark:hover:brightness-95 dark:active:brightness-90 dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
   secondary:
     "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
   outline: "border-border bg-background text-foreground hover:bg-accent/40",

@@ -43,8 +43,8 @@ type AnchorProps = BaseProps &
 export type FrameButtonProps = ButtonProps | AnchorProps;
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  // Graded dark surface: one dark hairline, plus the shared press.
-  default: "border-transparent text-neutral-50 hover:brightness-110 active:brightness-95 bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
+  // Dark graded surface on light pages, light on dark ones, plus the shared press.
+  default: "border-transparent text-neutral-50 hover:brightness-110 active:brightness-95 bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:text-neutral-900 dark:hover:brightness-95 dark:active:brightness-90 dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
   secondary:
     "border-border bg-secondary text-secondary-foreground hover:border-foreground hover:bg-foreground hover:text-background",
   outline: "border-border bg-transparent text-foreground hover:bg-foreground/5",
