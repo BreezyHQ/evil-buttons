@@ -10,13 +10,13 @@ export type RankedCount = { name: string; count: number };
 
 export type SiteStats = {
   stars: number | null;
-  /** Page views over the last 30 days. */
+  /** Page views since launch. */
   pageViews: number | null;
-  /** `install_command_copied` events over the last 30 days. */
+  /** `install_command_copied` events since launch. */
   installsCopied: number | null;
-  /** Referrers by page views over the last 30 days, largest first. */
+  /** Referrers by page views since launch, largest first. */
   sources: RankedCount[];
-  /** Components by install commands copied over the last 30 days. */
+  /** Components by install commands copied since launch. */
   mostCopied: RankedCount[];
 };
 
@@ -44,11 +44,12 @@ async function fetchStars(): Promise<number | null> {
   return stargazers_count ?? null;
 }
 
-/** The last 30 days, today included, as UTC `YYYY-MM-DD` dates. */
-function last30Days() {
-  const day = 24 * 60 * 60 * 1000;
-  const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
-  return { from: iso(Date.now() - 29 * day), to: iso(Date.now()) };
+/** The project's first day; nothing was tracked before it. */
+const LAUNCH_DATE = "2026-04-28";
+
+/** Launch through today, as UTC `YYYY-MM-DD` dates. */
+function allTime() {
+  return { from: LAUNCH_DATE, to: new Date().toISOString().slice(0, 10) };
 }
 
 type Breakdown = { value: string; count: number; share: number; views?: number };
@@ -142,13 +143,13 @@ function viewsByReferrer(sources: Breakdown[]): RankedCount[] {
     .sort((a, b) => b.count - a.count);
 }
 
-/** Reads the 30-day numbers and breakdowns over Tracwell's MCP server. */
+/** Reads the all-time numbers and breakdowns over Tracwell's MCP server. */
 const fetchTracwell = unstable_cache(
   async (): Promise<TracwellStats> => {
     const key = process.env.TRACWELL_MCP_KEY;
     if (!key) return EMPTY_TRACWELL;
     const mcp = await createTracwellMcp(key);
-    const range = { projectId: TRACWELL_PROJECT_ID, ...last30Days() };
+    const range = { projectId: TRACWELL_PROJECT_ID, ...allTime() };
     const [overview, installs] = await Promise.all([
       mcp.callTool("analytics_overview", range),
       mcp.callTool("analytics_event_detail", {
@@ -167,7 +168,7 @@ const fetchTracwell = unstable_cache(
     };
   },
   // Bump when the shape changes, so a cached entry of the old shape is never served.
-  ["tracwell-stats-v3"],
+  ["tracwell-stats-v4"],
   { revalidate: REVALIDATE },
 );
 

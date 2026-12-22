@@ -56,10 +56,10 @@ export function StatsSection({ stats }: { stats: SiteStats }) {
   }
   tiles.push({ label: "Components", value: showcase.length });
   if (stats.pageViews !== null) {
-    tiles.push({ label: "Page views, last 30 days", value: stats.pageViews });
+    tiles.push({ label: "Page views, all time", value: stats.pageViews });
   }
   if (stats.installsCopied !== null) {
-    tiles.push({ label: "Components copied, last 30 days", value: stats.installsCopied });
+    tiles.push({ label: "Components copied, all time", value: stats.installsCopied });
   }
 
   return (
@@ -124,14 +124,14 @@ export function StatsSection({ stats }: { stats: SiteStats }) {
         {stats.sources.length > 0 || stats.mostCopied.length > 0 ? (
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {stats.sources.length > 0 ? (
-              <ChartCard title="Top referrers" caption="Page views by referrer, last 30 days">
+              <ChartCard title="Top referrers" caption="Page views by referrer, all time">
                 <RankedBarChart rows={stats.sources} label="Page views" />
               </ChartCard>
             ) : null}
             {stats.mostCopied.length > 0 ? (
               <ChartCard
                 title="Most-copied components"
-                caption="Install commands copied, last 30 days"
+                caption="Install commands copied, all time"
               >
                 <RankedBarChart rows={stats.mostCopied} label="Copies" />
               </ChartCard>

@@ -30,7 +30,7 @@ export function SponsorDialog({
   children,
 }: {
   tier: TierId;
-  /** Page views over the last 30 days, when known. */
+  /** Page views since launch, when known. */
   pageViews: number | null;
   children: ReactNode;
 }) {
@@ -57,7 +57,7 @@ export function SponsorDialog({
             </DialogTitle>
             <DialogDescription className="mt-1.5">
               Put your logo in front of developers picking components for their next build
-              {pageViews ? `, with ${compact.format(pageViews)} page views in the last 30 days` : ""}.
+              {pageViews ? `, with ${compact.format(pageViews)} page views so far` : ""}.
             </DialogDescription>
           </div>
 
