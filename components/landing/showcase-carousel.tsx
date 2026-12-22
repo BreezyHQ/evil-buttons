@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight, Check, Copy } from "@phosphor-icons/react";
 import {
   AnimatePresence,
   motion,
@@ -8,15 +7,11 @@ import {
   type Variants,
 } from "motion/react";
 import Link from "next/link";
-import { type PointerEvent, useEffect, useRef, useState } from "react";
-import { packageCommands } from "@/components/cli-block";
+import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { FitToContainer } from "@/components/landing/fit-to-container";
 import { FEATURED_LABEL, GhostUser, ghostDemo } from "@/components/landing/ghost-user";
-import { ShowcasePreview } from "@/components/landing/showcase-preview";
+import { ButtonPreview } from "@/components/landing/previews";
 import { showcase, type ShowcaseEntry } from "@/components/landing/showcase";
-import { type PackageManager, useConfig } from "@/hooks/use-config";
-import { trackOutcome } from "@/lib/tracwell";
-import { cn } from "@/lib/utils";
 
 /** How long the carousel sits untouched before rotating, if the ghost can't play. */
 const IDLE_MS = 3500;
@@ -27,9 +22,12 @@ const SETTLE_MS = 650;
 /** Horizontal travel, in px, that turns a drag into a step. */
 const SWIPE_PX = 40;
 
+/** Travel, in px, past which a press on a card was a drag and not a click. */
+const DRAG_PX = 8;
+
 /** Pointers landing on these drive the button itself, so they never swipe. */
 const INTERACTIVE =
-  'button:not([data-carousel-step]), a, input, textarea, select, [role="slider"], [role="button"]';
+  'button, a:not([data-card-link]), input, textarea, select, [role="slider"], [role="button"]';
 
 const ease = [0.32, 0.72, 0, 1] as const;
 
@@ -108,119 +106,45 @@ function wrap(index: number) {
   return ((index % showcase.length) + showcase.length) % showcase.length;
 }
 
-function VariantPicker({
-  variants,
-  value,
-  onChange,
-}: {
-  variants: readonly string[];
-  value: string;
-  onChange: (variant: string) => void;
-}) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Variant"
-      className="chamfer flex items-center gap-0.5 bg-muted/60 p-0.5 [--cut:6px]"
-    >
-      {variants.map((variant) => (
-        <button
-          key={variant}
-          type="button"
-          role="radio"
-          aria-checked={variant === value}
-          onClick={() => onChange(variant)}
-          className={cn(
-            "chamfer h-6 px-2 text-xs font-medium capitalize transition-colors [--cut:4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            variant === value
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {variant}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-const actionPill =
-  "chamfer-frame inline-flex h-7 items-center gap-1.5 px-3 text-xs font-medium text-muted-foreground backdrop-blur-md transition-[color,transform] [--cut:6px] [--fill:color-mix(in_oklch,var(--background)_80%,transparent)] hover:-translate-y-px hover:text-foreground active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
+/**
+ * One button on a bare card. The card itself is a link to the button's docs,
+ * laid under the button: pressing the button uses it, pressing anywhere else
+ * opens the page. The stage lets clicks through except right around the
+ * button, so a miss, or a press while it is disabled, doesn't navigate.
+ */
 function ShowcaseCard({
   item,
-  category,
-  packageManager,
+  main,
+  onOpen,
 }: {
   item: ShowcaseEntry;
-  category?: string;
-  packageManager: PackageManager;
+  main: boolean;
+  onOpen: (event: MouseEvent) => void;
 }) {
-  const [variant, setVariant] = useState(item.variants?.[0]);
-  const [copied, setCopied] = useState(false);
-  const copiedTimeout = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(copiedTimeout.current), []);
-
-  const copy = async () => {
-    const command = `${packageCommands[packageManager]} @evilbuttons/${item.registryName}`;
-    try {
-      await navigator.clipboard.writeText(command);
-    } catch {
-      return;
-    }
-    setCopied(true);
-    trackOutcome("install_command_copied", {
-      source: "landing_carousel",
-      registry_name: item.registryName,
-      package_manager: packageManager,
-    });
-    window.clearTimeout(copiedTimeout.current);
-    copiedTimeout.current = window.setTimeout(() => setCopied(false), 1500);
-  };
-
   return (
-    <article className="chamfer flex h-full flex-col bg-muted p-1 [--cut:14px] dark:bg-[color-mix(in_oklch,var(--muted)_45%,var(--background))]">
-      <header className="flex h-9 shrink-0 items-center justify-between gap-3 pr-1 pl-2.5">
-        <h3 className="truncate text-sm font-medium">{item.name}</h3>
-      </header>
-      <div className="chamfer-frame min-h-0 flex-1 overflow-hidden [--cut:11px]">
-        <div className="relative h-full px-6 pt-8 pb-14">
-          {category ? (
-            <span className="absolute top-3 left-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
-              {category}
-            </span>
-          ) : null}
-          {item.variants && variant ? (
-            <div className="absolute top-2 right-2 z-10">
-              <VariantPicker
-                variants={item.variants}
-                value={variant}
-                onChange={setVariant}
-              />
-            </div>
-          ) : null}
+    <article className="chamfer h-full bg-muted p-1 [--cut:14px] dark:bg-[color-mix(in_oklch,var(--muted)_45%,var(--background))]">
+      <div className="chamfer-frame h-full overflow-hidden transition-colors duration-200 [--cut:11px] has-[>a:hover]:[--frame:color-mix(in_oklch,var(--foreground)_35%,var(--border))]">
+        <Link
+          href={item.href}
+          aria-label={`Open the ${item.name} docs`}
+          data-card-link
+          draggable={false}
+          tabIndex={main ? undefined : -1}
+          onClick={onOpen}
+          className="chamfer absolute inset-px [--cut:11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        />
+        {/* The featured button is a labelled region, so the ghost's agent
+            steps can name it as "Featured button > Save". */}
+        <div
+          inert={!main}
+          role={main ? "group" : undefined}
+          aria-label={main ? FEATURED_LABEL : undefined}
+          className="pointer-events-none relative h-full p-6"
+        >
           {/* Live buttons keep their own type, not the landing's display face. */}
-          <FitToContainer key={variant} className="button-stage">
-            <ShowcasePreview
-              registryName={item.registryName}
-              variant={variant}
-            />
+          <FitToContainer className="button-stage [&>div]:pointer-events-auto">
+            <ButtonPreview registryName={item.registryName} />
           </FitToContainer>
-          <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-2">
-            <Link href={item.href} className={actionPill}>
-              Docs
-              <ArrowUpRight className="size-3" />
-            </Link>
-            <button type="button" onClick={copy} className={actionPill}>
-              {copied ? (
-                <Check className="size-3" weight="bold" />
-              ) : (
-                <Copy className="size-3" />
-              )}
-              {copied ? "Copied" : "Copy command"}
-            </button>
-          </div>
         </div>
       </div>
     </article>
@@ -232,29 +156,24 @@ function ShowcaseCard({
  * the main card shrinks into the after slot, the before card grows into the
  * middle, and the next one slides in behind it. Between moves a pretend
  * visitor (the ghost cursor) tries the main button. Hovering or focusing the
- * stage holds the rotation and sends the ghost away; only the main card is
- * interactive.
+ * stage holds the rotation and sends the ghost away. Only the main button is
+ * live, but every card opens its docs page when clicked; swipe to move the row.
  */
-export function ShowcaseCarousel({
-  categories,
-}: {
-  categories: Record<string, string | undefined>;
-}) {
+export function ShowcaseCarousel() {
   const [{ active, direction }, setState] = useState({
     active: 0,
     direction: -1,
   });
   const [held, setHeld] = useState(false);
   const reducedMotion = useReducedMotion();
-  const { packageManager } = useConfig();
   const autoplay = !held && !reducedMotion;
 
   const step = (delta: number) =>
     setState((prev) => ({ active: wrap(prev.active + delta), direction: Math.sign(delta) }));
 
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
-  // Set when a drag ends on a side card, so its click doesn't step again.
-  const swiped = useRef(false);
+  // Set when a press turned into a drag, so its click doesn't open the docs.
+  const dragged = useRef(false);
 
   const regionRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -263,7 +182,7 @@ export function ShowcaseCarousel({
   const onPointerDown = (event: PointerEvent) => {
     // The ghost's events are synthetic; only a real pointer swipes or holds.
     if (!event.isTrusted) return;
-    swiped.current = false;
+    dragged.current = false;
     if (event.button !== 0 || (event.target as Element).closest(INTERACTIVE)) return;
     swipeStart.current = { x: event.clientX, y: event.clientY };
   };
@@ -275,9 +194,14 @@ export function ShowcaseCarousel({
     if (!start) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
+    dragged.current = Math.hypot(dx, dy) > DRAG_PX;
     if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
-    swiped.current = true;
     step(dx < 0 ? 1 : -1);
+  };
+
+  const onOpen = (event: MouseEvent) => {
+    // `detail` is 0 for Enter, which opens the page whatever came before it.
+    if (dragged.current && event.detail > 0) event.preventDefault();
   };
 
   // Restarts on every move: the new main card settles, the ghost tries its
@@ -344,32 +268,7 @@ export function ShowcaseCarousel({
                 aria-hidden={!main}
                 data-main={main || undefined}
               >
-                {/* The featured card is a labelled region, so the ghost's agent
-                    steps can name its buttons as "Featured button > Save". */}
-                <div
-                  inert={!main}
-                  role={main ? "group" : undefined}
-                  aria-label={main ? FEATURED_LABEL : undefined}
-                  className="h-full"
-                >
-                  <ShowcaseCard
-                    item={item}
-                    category={categories[item.href]}
-                    packageManager={packageManager}
-                  />
-                </div>
-                {!main ? (
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    data-carousel-step
-                    onClick={() => {
-                      if (!swiped.current) step(offset);
-                    }}
-                    className="chamfer absolute inset-0 cursor-pointer [--cut:14px]"
-                    aria-label={`Show ${item.name}`}
-                  />
-                ) : null}
+                <ShowcaseCard item={item} main={main} onOpen={onOpen} />
               </motion.div>
             );
           })}

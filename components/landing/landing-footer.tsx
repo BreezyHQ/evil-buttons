@@ -145,6 +145,10 @@ export function LandingFooter() {
                 Built by{" "}
                 <a href={siteConfig.author.url} target="_blank" rel="noreferrer" className={smallText}>
                   {siteConfig.author.name}
+                </a>{" "}
+                at{" "}
+                <a href={siteConfig.org.url} target="_blank" rel="noreferrer" className={smallText}>
+                  {siteConfig.org.name}
                 </a>
               </span>
               <span aria-hidden>·</span>

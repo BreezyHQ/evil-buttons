@@ -10,7 +10,9 @@ export const siteConfig = {
     "Interactive, animated button components for shadcn/ui, built with React, Tailwind CSS and Motion. Live previews, documented props and one-command installs. Open source.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/$/, ""),
   locale: "en_US",
-  github: "https://github.com/shadcn-labs/evil-buttons",
+  github: "https://github.com/BreezyHQ/evil-buttons",
+  /** The lab Evil Buttons belongs to. */
+  org: { name: "BreezyLabs", url: "https://github.com/BreezyHQ" },
   /** The same buttons for GPUI, Zed's Rust UI framework. */
   gpui: "/docs/gpui",
   author: {

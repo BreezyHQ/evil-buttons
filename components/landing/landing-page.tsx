@@ -30,7 +30,6 @@ import { toggleTheme } from "@/lib/theme-preference";
 
 type LandingPageProps = {
   /** Docs category per showcase href, read from the MDX frontmatter. */
-  categories: Record<string, string | undefined>;
   /** Sections below the first screen, rendered on the server. */
   children?: ReactNode;
   /** GitHub stars, refreshed with the page; null when GitHub didn't answer. */
@@ -53,21 +52,33 @@ export function Navbar() {
   return (
     <header className="shrink-0 font-display">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link
-          href="/"
-          className="flex items-center gap-2 transition-opacity hover:opacity-80"
-        >
-          <Image
-            src="/logo.png"
-            alt=""
-            width={512}
-            height={512}
-            className="size-8"
-          />
-          <span className="text-base font-semibold tracking-tight">
-            Evil Buttons
-          </span>
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <Link href="/" aria-hidden tabIndex={-1} className="transition-opacity hover:opacity-80">
+            <Image
+              src="/logo.png"
+              alt=""
+              width={512}
+              height={512}
+              className="size-8"
+            />
+          </Link>
+          <div className="flex flex-col items-start gap-1 leading-none whitespace-nowrap">
+            <Link
+              href="/"
+              className="text-base leading-none font-semibold tracking-tight transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Evil Buttons
+            </Link>
+            <a
+              href={siteConfig.org.url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] leading-none text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              by {siteConfig.org.name}
+            </a>
+          </div>
+        </div>
         <div className="flex items-center gap-1">
           {navLinks.map((link) => (
             <Link
@@ -276,7 +287,7 @@ function DraftGuides() {
   );
 }
 
-export function LandingPage({ categories, children, stars }: LandingPageProps) {
+export function LandingPage({ children, stars }: LandingPageProps) {
   return (
     // <body> never scrolls, so the page is its own scroll container. Its
     // scrollbar is hidden like the docs', since a native one reads as a
@@ -342,7 +353,7 @@ export function LandingPage({ categories, children, stars }: LandingPageProps) {
         </section>
 
         <section className="flex min-h-0 flex-1 pt-[clamp(1rem,5dvh,3.5rem)] pb-[clamp(0.75rem,3dvh,2rem)]">
-          <ShowcaseCarousel categories={categories} />
+          <ShowcaseCarousel />
         </section>
       </div>
       {children}
