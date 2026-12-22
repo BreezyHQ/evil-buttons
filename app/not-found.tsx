@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SlideToDetonate } from "@/components/detonation/slide-to-detonate";
 
 export default function NotFound() {
   return (
@@ -8,7 +7,7 @@ export default function NotFound() {
         <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
           404
         </p>
-        <h1 className="font-pixel-display text-4xl tracking-tight">
+        <h1 className="font-display text-4xl tracking-tight">
           This page pressed the wrong button.
         </h1>
         <p className="mx-auto max-w-md text-sm text-muted-foreground">
@@ -30,8 +29,6 @@ export default function NotFound() {
           Browse docs
         </Link>
       </div>
-
-      <SlideToDetonate label="Slide to burn this 404" className="mt-4" />
     </main>
   );
 }

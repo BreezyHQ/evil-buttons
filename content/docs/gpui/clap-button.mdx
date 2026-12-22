@@ -1,0 +1,71 @@
+---
+title: ClapButton
+description: "A Medium-style clap. Click or hold to keep clapping, until your hands turn red and hurt."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="clap-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::ClapButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            ClapButton::new("clap")
+                .count(1312)
+                .on_clap(|claps, _, _| println!("{claps}")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Fragile hands
+
+They give up after five.
+
+<PreviewCard>
+  <GpuiPreview demo="clap-button" variant="fragile-hands" />
+</PreviewCard>
+
+```rust
+ClapButton::new("clap")
+    .count(86)
+    .max(5)
+    .sore_label("Stop!")
+```
+
+## Props
+
+`ClapButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `count(n)` | `u64` | `1312` | Claps before the visitor's own. |
+| `default_claps(n)` | `u32` | `0` | Claps the visitor starts with. |
+| `max(n)` | `u32` | `50` | Most claps one visitor can give. |
+| `sore_label(s)` | `impl Into<SharedString>` | `"Ow."` | What the hands say once they can't go on. |
+| `on_clap(f)` | `Fn(u32, &mut Window, &mut App)` | - | Fired with the visitor's total after every clap. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before a click claps. Call `window.prevent_default()` to stop it. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Hold it to clap on repeat. `on_clap` fires for each one, so wait a moment before saving.
+- The bubble sits above the button, so avoid `overflow_hidden()` on a tight parent.

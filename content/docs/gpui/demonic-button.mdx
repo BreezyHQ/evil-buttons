@@ -1,0 +1,70 @@
+---
+title: DemonicButton
+description: A hold-to-summon button that raises ridged devil horns from behind it while a particle fire builds into a roar.
+category: Mischief
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="demonic-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::DemonicButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+use std::time::Duration;
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            DemonicButton::new("corrupt")
+                .label("Corrupt the World")
+                .hold_duration(Duration::from_millis(1800))
+                .on_summon(|_, _| println!("Summoned")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Quick summon
+
+Shorten `hold_duration` for a faster ritual.
+
+<PreviewCard>
+  <GpuiPreview demo="demonic-button" variant="quick-summon" />
+</PreviewCard>
+
+```rust
+DemonicButton::new("sell-soul")
+    .hold_duration(Duration::from_millis(900))
+    .label("Sell Soul")
+```
+
+## Props
+
+`DemonicButton` is a GPUI `RenderOnce` builder; its charge and fire are keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the charge and fire state. |
+| `label(s)` | `impl Into<SharedString>` | `"Summon"` | Button label. |
+| `hold_duration(d)` | `Duration` | `2200ms` | How long the hold takes to fully summon. |
+| `on_summon(f)` | `Fn(&mut Window, &mut App)` | - | Fired once each time the charge reaches 100%. |
+| `tone(t)` | `Tone::{Auto, Dark, Light}` | `Auto` | Face color. `Auto` is dark on light pages and light on dark ones. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Release early and the charge drains.
+- Hold <kbd>Space</kbd> or <kbd>Enter</kbd> to summon from the keyboard.

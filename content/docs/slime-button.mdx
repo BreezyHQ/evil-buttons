@@ -1,0 +1,51 @@
+---
+title: SlimeButton
+description: "A wet blob of slime. The drips stretch while you hover, and a click squashes it and shakes the drops loose."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <SlimeButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/slime-button</Cmd>
+
+## Usage
+
+```tsx
+import { SlimeButton } from "@/components/evil-buttons/slime-button";
+
+export function ButtonDemo() {
+  return <SlimeButton>Touch it</SlimeButton>;
+}
+```
+
+## Variants
+
+### Other slimes
+
+Any CSS color works.
+
+<PreviewCard>
+  <SlimeButton color="#ff5fa8">Bubblegum</SlimeButton>
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Button label. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Touch it"` | Label used when no children are provided. |
+| `color` | `string` | `"#7ed321"` | Color of the slime. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- The drips hang up to 40px below the button, so leave some room.
+- The look comes from an SVG filter. Don't put dozens of them on one page.

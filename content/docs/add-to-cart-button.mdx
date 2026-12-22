@@ -1,0 +1,52 @@
+---
+title: AddToCartButton
+description: "An add to cart button with a real trip to the shop: a cart rolls in on one bad wheel, catches the box, and leaves on two."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <AddToCartButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/add-to-cart-button</Cmd>
+
+## Usage
+
+```tsx
+import { AddToCartButton } from "@/components/evil-buttons/add-to-cart-button";
+
+export function ButtonDemo() {
+  return <AddToCartButton onAdd={() => console.log("Added")} />;
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <AddToCartButton label="Buy the thing" addedLabel="No refunds" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Button label. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Add to cart"` | Label used when no children are provided. |
+| `addedLabel` | `React.ReactNode` | `"Added"` | Label shown once the cart has left. |
+| `resetAfter` | `number` | `1600` | Milliseconds before the button is ready again. |
+| `onAdd` | `() => void` | - | Fired on click, before the cart rolls in. |
+| `className` | `string` | - | Extra classes merged onto the component. |
+
+## Good to know
+
+- Clicks during the trip are ignored, so nothing is added twice by accident.

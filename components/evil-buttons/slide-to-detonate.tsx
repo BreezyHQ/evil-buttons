@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   animate,
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useTransform,
@@ -51,47 +52,65 @@ export interface SlideToDetonateProps
    */
   smoothness?: number;
   /**
-   * Surface style: a recessed dark groove or a light one.
-   * @default "dark"
+   * Surface style. `auto` follows the page: a dark groove on light pages, a
+   * light one on dark pages.
+   * @default "auto"
    */
   variant?: SlideToDetonateVariant;
 }
 
-export type SlideToDetonateVariant = "dark" | "light";
+export type SlideToDetonateVariant = "auto" | "dark" | "light";
 
 const VARIANTS: Record<
   SlideToDetonateVariant,
   { track: string; trail: string; handle: string; shimmer: string }
 > = {
-  dark: {
-    // Recessed track: dark hairline, faint inner ring, soft inner shadow from the top.
+  // Dark on light pages, light on dark ones.
+  auto: {
     track:
-      "bg-[#1c1c1c] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_2px_6px_rgb(0_0_0/0.5),0_1px_0_rgb(255_255_255/0.04)]",
+      "bg-[#1c1c1c] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] [--shimmer:250_250_250] dark:bg-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)] dark:[--shimmer:23_23_23]",
+    trail: cn(
+      "from-white/0 to-white/12 group-data-armed/slide:to-white/20 group-data-[state=success]/slide:to-white/20",
+      "dark:from-black/0 dark:to-black/10 dark:group-data-armed/slide:to-black/18 dark:group-data-[state=success]/slide:to-black/18",
+    ),
+    handle: cn(
+      "text-neutral-50/70 dark:text-neutral-500",
+      "bg-linear-to-b from-[#3a3a3a] to-[#2a2a2a] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-50 dark:shadow-[0_0_0_1px_rgb(0_0_0/0.1)]",
+      "data-armed:text-neutral-50 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.18)] dark:data-armed:text-neutral-900 dark:data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.22)]",
+      "data-[state=success]:text-neutral-50 dark:data-[state=success]:text-neutral-900",
+      "focus-visible:ring-white/40 focus-visible:ring-offset-[#1c1c1c] dark:focus-visible:ring-black/40 dark:focus-visible:ring-offset-neutral-200",
+    ),
+    shimmer: "var(--shimmer)",
+  },
+  dark: {
+    // Track: a dark hairline.
+    track:
+      "bg-[#1c1c1c] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
     trail:
       "from-white/0 to-white/12 group-data-armed/slide:to-white/20 group-data-[state=success]/slide:to-white/20",
     handle: cn(
       "text-neutral-50/70",
-      // Raised handle: graded dark surface, hairline ring, top highlight, soft drop.
-      "bg-linear-to-b from-[#3a3a3a] to-[#2a2a2a] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(0_0_0/0.3),0_4px_10px_-2px_rgb(0_0_0/0.5)]",
-      // Armed: the handle lights up with a soft white glow.
-      "data-armed:text-neutral-50 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.18),inset_0_1px_0_rgb(255_255_255/0.2),0_1px_2px_rgb(0_0_0/0.3),0_0_16px_-2px_rgb(255_255_255/0.35)]",
+      // Handle: graded dark surface, one dark hairline.
+      "bg-linear-to-b from-[#3a3a3a] to-[#2a2a2a] shadow-[0_0_0_1px_rgb(0_0_0/0.9)]",
+      // Armed: the handle lights up with a white rim.
+      "data-armed:text-neutral-50 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.18)]",
       "data-[state=success]:text-neutral-50",
       "focus-visible:ring-white/40 focus-visible:ring-offset-[#1c1c1c]",
     ),
     shimmer: "250 250 250",
   },
   light: {
-    // Recessed track: light hairline, soft inner shadow from the top, white lip below.
+    // Track: a light hairline.
     track:
-      "bg-neutral-100 shadow-[0_0_0_1px_rgb(0_0_0/0.08),inset_0_1px_3px_rgb(0_0_0/0.08),inset_0_0_0_1px_rgb(0_0_0/0.02),0_1px_0_rgb(255_255_255/0.9)]",
+      "bg-neutral-100 shadow-[0_0_0_1px_rgb(0_0_0/0.08)]",
     trail:
       "from-black/0 to-black/8 group-data-armed/slide:to-black/14 group-data-[state=success]/slide:to-black/14",
     handle: cn(
       "text-neutral-500",
-      // Raised handle: white face, hairline ring, top highlight, soft drop.
-      "bg-linear-to-b from-white to-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.1),inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.1),0_4px_10px_-2px_rgb(0_0_0/0.12)]",
-      // Armed: the ring darkens and a soft shadow halo gathers around it.
-      "data-armed:text-neutral-900 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.22),inset_0_1px_0_rgb(255_255_255),0_1px_2px_rgb(0_0_0/0.12),0_0_14px_-2px_rgb(0_0_0/0.22)]",
+      // Handle: white face, one hairline.
+      "bg-linear-to-b from-white to-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.1)]",
+      // Armed: the ring darkens.
+      "data-armed:text-neutral-900 data-armed:shadow-[0_0_0_1px_rgb(0_0_0/0.22)]",
       "data-[state=success]:text-neutral-900",
       "focus-visible:ring-black/25 focus-visible:ring-offset-neutral-100",
     ),
@@ -104,7 +123,7 @@ const TRACK_PADDING = 4;
 /** Keyboard step as a fraction of the track. */
 const KEY_STEP = 0.1;
 /** Farthest in px the handle stretches when pulled back past the start. */
-const PULL_BACK = 10;
+const PULL_BACK = TRACK_PADDING;
 
 const SNAP_BACK: Transition = { type: "spring", stiffness: 520, damping: 34, mass: 0.7 };
 const SNAP_END: Transition = { type: "spring", stiffness: 700, damping: 40 };
@@ -175,7 +194,7 @@ export const SlideToDetonate = React.forwardRef<
       resetAfter = 1600,
       resistance = 0.35,
       smoothness = 0.4,
-      variant = "dark",
+      variant = "auto",
       className,
       disabled,
       onPointerDown,
@@ -188,6 +207,10 @@ export const SlideToDetonate = React.forwardRef<
     const reduceMotion = useReducedMotion();
 
     const trackRef = React.useRef<HTMLDivElement | null>(null);
+    const inView = useInView(trackRef);
+    const shimmering = inView && !reduceMotion && !disabled;
+    // Where the last arrow key sent the handle, so quick presses add up.
+    const keyTargetRef = React.useRef<number | null>(null);
     const resetTimeoutRef = React.useRef<number | null>(null);
     const controlsRef = React.useRef<AnimationPlaybackControls | null>(null);
     // Pointer x at which the handle would sit at the start of the track.
@@ -267,6 +290,7 @@ export const SlideToDetonate = React.forwardRef<
     };
 
     const fire = () => {
+      keyTargetRef.current = null;
       setArmedState(false);
       setState("success");
       moveTo(range, SNAP_END);
@@ -299,6 +323,7 @@ export const SlideToDetonate = React.forwardRef<
       const current = clamp01(x.get() / range);
       originRef.current = event.clientX - unresist(current, resistance) * range;
       draggingRef.current = true;
+      keyTargetRef.current = null;
       setState("sliding");
     };
 
@@ -324,11 +349,17 @@ export const SlideToDetonate = React.forwardRef<
       release();
     };
 
+    // The system took the pointer away: that's not a release, so never fire.
+    const handlePointerCancel = () => {
+      setArmedState(false);
+      handlePointerEnd();
+    };
+
     const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
       onKeyDown?.(event);
       if (locked || range <= 0 || event.defaultPrevented) return;
 
-      const current = clamp01(x.get() / range);
+      const current = keyTargetRef.current ?? clamp01(x.get() / range);
       let next: number | null = null;
       if (event.key === "ArrowRight" || event.key === "ArrowUp") next = current + KEY_STEP;
       else if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = current - KEY_STEP;
@@ -342,12 +373,14 @@ export const SlideToDetonate = React.forwardRef<
         fire();
         return;
       }
+      keyTargetRef.current = next;
       setState(next > 0 ? "sliding" : "idle");
       moveTo(next * range, followSpring(smoothness));
     };
 
     const handleBlur = (event: React.FocusEvent<HTMLButtonElement>) => {
       onBlur?.(event);
+      keyTargetRef.current = null;
       // Keyboard progress doesn't linger once focus leaves.
       if (!isSuccess && x.get() !== 0) {
         setArmedState(false);
@@ -389,11 +422,15 @@ export const SlideToDetonate = React.forwardRef<
               }}
               // A slow shimmer sweeping toward the end, like "slide to unlock".
               animate={
-                reduceMotion || disabled
-                  ? { backgroundPosition: "50% 0" }
-                  : { backgroundPosition: ["100% 0", "0% 0"] }
+                shimmering
+                  ? { backgroundPosition: ["100% 0", "0% 0"] }
+                  : { backgroundPosition: "50% 0" }
               }
-              transition={{ duration: 2.6, ease: "linear", repeat: Infinity }}
+              transition={
+                shimmering
+                  ? { duration: 2.6, ease: "linear", repeat: Infinity }
+                  : { duration: 0 }
+              }
               className="bg-clip-text text-transparent"
             >
               {labelText}
@@ -417,7 +454,7 @@ export const SlideToDetonate = React.forwardRef<
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
+          onPointerCancel={handlePointerCancel}
           onLostPointerCapture={handlePointerEnd}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}

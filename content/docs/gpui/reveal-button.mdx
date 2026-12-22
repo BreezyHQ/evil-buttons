@@ -1,0 +1,84 @@
+---
+title: RevealButton
+description: A button that reveals a hidden secret value on hold or toggle, with a blur-in animation and an eye icon indicator.
+category: Interactive
+---
+
+## Preview
+
+<PreviewCard live title="RevealButton" note="Hold to reveal">
+  <GpuiPreview demo="reveal-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::{RevealButton, RevealButtonMode};
+
+RevealButton::new("api-key")
+    .secret("sk_live_abc123_xQ4z9")
+    .masked_value("sk_live_•••••••")
+    .mode(RevealButtonMode::Hold)
+    .value_font("Geist Mono")
+    .on_reveal_change(|revealed, _, _| println!("{revealed}"))
+```
+
+## Variants
+
+### Toggle mode
+
+Click once to reveal, click again to hide.
+
+<PreviewCard title="Toggle" note="Click to toggle">
+  <GpuiPreview demo="reveal-button" variant="toggle" />
+</PreviewCard>
+
+```rust
+RevealButton::new("api-key")
+    .mode(RevealButtonMode::Toggle)
+    .secret("sk_live_abc123_xQ4z9")
+    .masked_value("sk_live_•••••••")
+    .label("API Key")
+    .hidden_label("API Key")
+```
+
+### Light
+
+The button follows the page by default: dark on light pages, light on dark ones. `RevealButtonVariant::Light` or `Dark` keeps one face everywhere.
+
+<PreviewCard title="Light" note="Hold to reveal">
+  <GpuiPreview demo="reveal-button" variant="light" />
+</PreviewCard>
+
+```rust
+RevealButton::new("api-key")
+    .variant(RevealButtonVariant::Light)
+    .secret("sk_live_abc123_xQ4z9")
+    .masked_value("sk_live_•••••••")
+```
+
+## Props
+
+`RevealButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `secret(s)` | `impl Into<SharedString>` | `"sk_live_••••_9xQ4"` | The real value shown when revealed. |
+| `masked_value(s)` | `impl Into<SharedString>` | `"•••• •••• ••••"` | The placeholder shown when hidden. |
+| `label(s)` | `impl Into<SharedString>` | `"Reveal"` | Small label shown above the value when revealed. |
+| `hidden_label(s)` | `impl Into<SharedString>` | `"Hidden"` | Small label shown above the value when hidden. |
+| `mode(m)` | `RevealButtonMode` | `Hold` | `Hold` requires a sustained press; `Toggle` switches on each click. |
+| `variant(v)` | `RevealButtonVariant::{Auto, Dark, Light}` | `Auto` | Graded surface style. `Auto` is dark on light pages and light on dark ones. |
+| `value_font(family)` | `impl Into<SharedString>` | - | Font family for the value, e.g. your monospace font. |
+| `on_reveal_change(f)` | `Fn(bool, &mut Window, &mut App)` | - | Fired whenever the revealed state changes. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- In hold mode, letting go, leaving the button or losing focus hides it again.
+- Hold <kbd>Space</kbd> or <kbd>Enter</kbd> to reveal from the keyboard.

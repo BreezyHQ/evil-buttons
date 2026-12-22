@@ -1,0 +1,53 @@
+---
+title: ClapButton
+description: "A Medium-style clap. Click or hold to keep clapping, until your hands turn red and hurt."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <ClapButton count={1312} max={20} />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/clap-button</Cmd>
+
+## Usage
+
+```tsx
+import { ClapButton } from "@/components/evil-buttons/clap-button";
+
+export function ButtonDemo() {
+  return <ClapButton count={1312} onClap={(claps) => console.log(claps)} />;
+}
+```
+
+## Variants
+
+### Fragile hands
+
+They give up after five.
+
+<PreviewCard>
+  <ClapButton count={86} max={5} soreLabel="Stop!" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `count` | `number` | `1312` | Claps before the visitor's own. |
+| `defaultClaps` | `number` | `0` | Claps the visitor starts with. |
+| `max` | `number` | `50` | Most claps one visitor can give. |
+| `soreLabel` | `React.ReactNode` | `"Ow."` | What the hands say once they can't go on. |
+| `onClap` | `(claps: number) => void` | - | Fired with the visitor's total after every clap. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Hold it to clap on repeat. `onClap` fires for each one, so wait a moment before saving.
+- The bubble sits above the button, so avoid `overflow-hidden` on a tight parent.

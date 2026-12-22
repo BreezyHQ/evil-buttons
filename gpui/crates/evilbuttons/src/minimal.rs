@@ -1,4 +1,4 @@
-//! MinimalButton: a quiet, graded dark button with a chevron that nudges forward on hover.
+//! MinimalButton: a quiet, graded button with a chevron that nudges forward on hover.
 
 use gpui::{
     App, ClickEvent, Context, ElementId, FocusHandle, FontWeight, InteractiveElement, IntoElement,
@@ -11,10 +11,11 @@ use crate::icons::{Icon, paint_icon};
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
 use crate::surface::{
-    PressMotion, ms, paint_focus_ring, paint_graded_surface, rgb_a, scaled_content, surface_text,
+    PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface, rgb_a,
+    scaled_content,
 };
 
-/// A quiet, graded dark button with a trailing chevron that nudges forward on hover.
+/// A quiet, graded button with a trailing chevron that nudges forward on hover.
 ///
 /// ```ignore
 /// MinimalButton::new("continue", "Continue").on_click(|_, _, _| println!("clicked"))
@@ -24,6 +25,7 @@ pub struct MinimalButton {
     id: ElementId,
     label: SharedString,
     arrow: bool,
+    tone: Tone,
     disabled: bool,
     on_click: Option<ClickHandler>,
 }
@@ -34,6 +36,7 @@ impl MinimalButton {
             id: id.into(),
             label: label.into(),
             arrow: true,
+            tone: Tone::Auto,
             disabled: false,
             on_click: None,
         }
@@ -42,6 +45,12 @@ impl MinimalButton {
     /// Show a trailing chevron that nudges forward on hover. Defaults to `true`.
     pub fn arrow(mut self, arrow: bool) -> Self {
         self.arrow = arrow;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -91,6 +100,9 @@ impl RenderOnce for MinimalButton {
                     focus: cx.focus_handle().tab_stop(true),
                 }
             });
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let (frame, arrow, focus, focus_visible) = {
             let s = state.read(cx);
@@ -107,8 +119,8 @@ impl RenderOnce for MinimalButton {
         }
 
         let radius = px(10.0);
-        let text = surface_text(frame.brightness);
-        let arrow_color = rgb_a(0xfafafa, 0.45 + 0.30 * arrow);
+        let text = frame.text();
+        let arrow_color = rgb_a(frame.ink(), 0.45 + 0.30 * arrow);
         let (label, show_arrow) = (self.label.clone(), self.arrow);
 
         let button = div()
@@ -129,13 +141,7 @@ impl RenderOnce for MinimalButton {
                     |_, _, _| {},
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_graded_surface(bounds, frame, radius, window);
                     },

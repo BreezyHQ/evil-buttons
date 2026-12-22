@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Timeline, Transition};
-use crate::surface::{ms, paint_focus_ring, rgb_a, scaled_content};
+use crate::surface::{ms, page_background, paint_focus_ring, rgb_a, scaled_content};
 
 /// The face colour; the eye is painted over it so the socket blends in.
 const FACE: u32 = 0x0c0706;
@@ -247,6 +247,7 @@ static SEED: AtomicU32 = AtomicU32::new(0x2545_f491);
 
 impl RenderOnce for EvilEyeButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let page = page_background(window, cx);
         let state = window.use_keyed_state(self.id.clone(), cx, |_, cx: &mut Context<EyeState>| {
             let now = Instant::now();
             let seed = SEED.fetch_add(0x9e37_79b9, Ordering::Relaxed)
@@ -304,16 +305,13 @@ impl RenderOnce for EvilEyeButton {
             [0.0; 3],
             1.0 - (0.3 + 0.3 * hover.clamp(0.0, 1.0)),
         );
-        let glow_shadow = eye_hsla.opacity(0.5);
         let frame = Frame {
             eye,
             time,
             focus: focus_amount,
             look,
-            hover,
             lids,
             hairline,
-            glow_shadow,
         };
 
         let watcher = state.clone();
@@ -346,7 +344,7 @@ impl RenderOnce for EvilEyeButton {
                                 face,
                                 face.size.height / 2.0,
                                 rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
+                                page,
                                 window,
                             );
                         }
@@ -452,33 +450,23 @@ struct Frame {
     time: f32,
     focus: f32,
     look: (f32, f32),
-    hover: f32,
     lids: f32,
     hairline: Hsla,
-    glow_shadow: Hsla,
 }
 
 fn paint_eye_button(face: Bounds<Pixels>, layout: Bounds<Pixels>, f: &Frame, window: &mut Window) {
     let h = face.size.height.as_f32();
     let radii = Corners::all(px(h / 2.0));
-    let hover = f.hover;
-    let l = |a: f32, b: f32| a + (b - a) * hover;
-    let black = |a: f32| rgb_a(0x000000, a);
-    // Rest: 0 1px 2px black/.4, 0 10px 24px -10px black/.7.
-    // Hover: 0 1px 2px black/.4, 0 10px 32px -8px eye/50%.
-    let deep = if hover <= 0.0 {
-        black(0.7)
-    } else {
-        lerp_hsla(black(0.7), f.glow_shadow, hover.clamp(0.0, 1.0))
-    };
     window.paint_drop_shadows(
         face,
         radii,
-        &[
-            shadow(10.0, l(24.0, 32.0), l(-10.0, -8.0), deep, false),
-            shadow(1.0, 2.0, 0.0, black(0.4), false),
-            shadow(0.0, 0.0, 1.0, f.hairline, false),
-        ],
+        &[BoxShadow {
+            color: f.hairline,
+            offset: point(px(0.0), px(0.0)),
+            blur_radius: px(0.0),
+            spread_radius: px(1.0),
+            inset: false,
+        }],
     );
     window.paint_quad(quad(
         face,
@@ -492,12 +480,7 @@ fn paint_eye_button(face: Bounds<Pixels>, layout: Bounds<Pixels>, f: &Frame, win
     paint_eye(face, layout, f, window);
     paint_lids(face, f, window);
 
-    // inset 0 1px 0 white/.1 (→ .12 on hover), and the glass lip.
-    window.paint_inset_shadows(
-        face,
-        radii,
-        &[shadow(1.0, 0.0, 0.0, rgb_a(0xffffff, l(0.1, 0.12)), true)],
-    );
+    // The glass lip.
     window.paint_quad(quad(
         face,
         radii,
@@ -924,17 +907,6 @@ fn tracked(text: &str, spacing: f32) -> Div {
         }))
 }
 
-fn shadow(y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(0.0), px(y)),
-        // GPUI's blur radius is the Gaussian sigma; CSS box-shadow blur is 2 sigma.
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset,
-    }
-}
-
 fn rgb3(color: Hsla) -> [f32; 3] {
     let c = Rgba::from(color);
     [c.r, c.g, c.b]
@@ -946,18 +918,6 @@ fn from_rgb3(c: [f32; 3]) -> Hsla {
         g: c[1].clamp(0.0, 1.0),
         b: c[2].clamp(0.0, 1.0),
         a: 1.0,
-    }
-    .into()
-}
-
-fn lerp_hsla(a: Hsla, b: Hsla, t: f32) -> Hsla {
-    let (a, b) = (Rgba::from(a), Rgba::from(b));
-    let l = |x: f32, y: f32| x + (y - x) * t;
-    Rgba {
-        r: l(a.r, b.r),
-        g: l(a.g, b.g),
-        b: l(a.b, b.b),
-        a: l(a.a, b.a),
     }
     .into()
 }

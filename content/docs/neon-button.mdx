@@ -1,0 +1,60 @@
+---
+title: NeonButton
+description: "A neon sign that hums on the wall. Come close and its last letter dies, so HELLO says something else. Click to short the power."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <NeonButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/neon-button</Cmd>
+
+## Usage
+
+```tsx
+import { NeonButton } from "@/components/evil-buttons/neon-button";
+
+export function ButtonDemo() {
+  return <NeonButton />;
+}
+```
+
+## Variants
+
+### Another gas
+
+Any CSS color works.
+
+<PreviewCard>
+  <NeonButton label="OPEN" color="#18e0ff" dead={[0]} />
+</PreviewCard>
+
+### Which letters die
+
+Pick them with `dead`. Without its S, this one is much friendlier.
+
+<PreviewCard>
+  <NeonButton label="SLAUGHTER" color="#8dff3a" dead={[0]} />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"HELLO"` | The sign. Plain text only. |
+| `color` | `string` | `"#ff2d55"` | Color of the gas. |
+| `dead` | `number[]` | `[4]` | Positions of the letters that die on hover, counted from 0. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Set `dead` when you change the label, or its fifth letter goes out.
+- The glow reaches past the button, so avoid `overflow-hidden` on a tight parent.
+- It flickers for about a second after a click, and not at all with reduced motion on.

@@ -1,0 +1,81 @@
+---
+title: SubscribeButton
+description: "A YouTube-style subscribe button. A red glow sweeps across and the bell rings. Unsubscribe and the bell falls off."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="subscribe-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::SubscribeButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            SubscribeButton::new("subscribe")
+                .on_subscribed_change(|subscribed, _, _| println!("{subscribed}")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Custom labels
+
+Works for follows and newsletters too.
+
+<PreviewCard>
+  <GpuiPreview demo="subscribe-button" variant="custom-labels" />
+</PreviewCard>
+
+```rust
+SubscribeButton::new("follow")
+    .label("Follow")
+    .subscribed_label("Following")
+```
+
+### Already subscribed
+
+Click it to drop the bell.
+
+<PreviewCard>
+  <GpuiPreview demo="subscribe-button" variant="already-subscribed" />
+</PreviewCard>
+
+```rust
+SubscribeButton::new("subscribe").default_subscribed(true)
+```
+
+## Props
+
+`SubscribeButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Subscribe"` | Label before subscribing. |
+| `subscribed_label(s)` | `impl Into<SharedString>` | `"Subscribed"` | Label after subscribing. |
+| `subscribed(bool)` | `bool` | - | Whether the visitor is subscribed (controlled). |
+| `default_subscribed(bool)` | `bool` | `false` | Whether it starts out subscribed (uncontrolled). |
+| `on_subscribed_change(f)` | `Fn(bool, &mut Window, &mut App)` | - | Fired with the next state on click. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before the state changes. Call `window.prevent_default()` to stop it. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- The width never changes.
+- The bell falls below the button, so avoid `overflow_hidden()` on a tight parent.

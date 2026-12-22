@@ -1,0 +1,63 @@
+---
+title: PossessedButton
+description: "A perfectly normal label until you hover. Then the letters drift, one hangs upside down, and a click turns the whole thing backwards."
+category: Mischief
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="possessed-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::PossessedButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            PossessedButton::new("normal").on_click(|_, _, _| println!("it heard you")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Another host
+
+Any plain text works.
+
+<PreviewCard>
+  <GpuiPreview demo="possessed-button" variant="another-host" />
+</PreviewCard>
+
+```rust
+PossessedButton::new("sign-in").label("Sign in")
+```
+
+## Props
+
+`PossessedButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Perfectly normal"` | Button label. |
+| `hold_for(d)` | `Duration` | `1100ms` | Time the label stays backwards after a click. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click. Call `window.prevent_default()` to keep the label straight. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Screen readers always get the normal label.
+- It keeps drawing while the letters drift, and stops when the cursor leaves.

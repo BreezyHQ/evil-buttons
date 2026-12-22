@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface CommandButtonProps extends Omit<
@@ -164,7 +165,7 @@ export const CommandButton = React.forwardRef<
     const label = parts.map((part) => formatPart(part, isApple)).join(" ");
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         disabled={disabled}
@@ -175,16 +176,18 @@ export const CommandButton = React.forwardRef<
             part === "mod" ? (isApple ? "Meta" : "Control") : part,
           )
           .join("+")}
-        onClick={onClick}
+        onClick={(event) => {
+          onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+        }}
         className={cn(
           "group/cmd relative inline-flex h-9 cursor-pointer items-center justify-center gap-2.5 rounded-[10px] px-4 text-sm font-medium outline-none select-none",
-          // Graded dark surface: dark outer hairline, faint inner ring, top highlight, soft drop.
-          "bg-linear-to-b from-[#353535] to-[#272727] text-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
-          "transition-[scale,filter,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
-          // Press eases in fast and settles the shadow; release springs back on the slower base curve.
-          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out active:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.2),0_1px_3px_-2px_rgb(0_0_0/0.3)] motion-reduce:active:scale-100",
+          // Dark graded surface on light pages, light on dark ones, with one hairline.
+          "bg-linear-to-b from-[#353535] to-[#272727] text-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:text-neutral-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
+          "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
+          // Press eases in fast; release springs back on the slower base curve.
+          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
           // The shortcut has no :active state, so data-firing plays the same press.
-          "data-firing:scale-[0.97] data-firing:brightness-95 data-firing:duration-100 data-firing:ease-out data-firing:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.2),0_1px_3px_-2px_rgb(0_0_0/0.3)] motion-reduce:data-firing:scale-100",
+          "data-firing:scale-[0.97] data-firing:brightness-95 data-firing:duration-100 data-firing:ease-out motion-reduce:data-firing:scale-100 dark:data-firing:brightness-90",
           showShortcut && "pr-2",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
           className,
@@ -203,11 +206,11 @@ export const CommandButton = React.forwardRef<
                 aria-hidden
                 data-pressed={held.has(part) || undefined}
                 className={cn(
-                  "inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-white/8 px-1 text-[11px] leading-none font-medium text-neutral-50/55 inset-ring inset-ring-white/6 transition-[translate,background-color,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]",
+                  "inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-white/8 px-1 text-[11px] leading-none font-medium text-neutral-50/55 inset-ring inset-ring-white/6 transition-[translate,background-color,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] dark:bg-black/6 dark:text-neutral-900/55 dark:inset-ring-black/8",
                   // Same states and timing as the button's press, so caps and button move on the same frame.
-                  "data-pressed:translate-y-px data-pressed:bg-white/20 data-pressed:text-neutral-50 data-pressed:duration-100 data-pressed:ease-out",
-                  "group-active/cmd:translate-y-px group-active/cmd:bg-white/20 group-active/cmd:text-neutral-50 group-active/cmd:duration-100 group-active/cmd:ease-out",
-                  "group-data-firing/cmd:translate-y-px group-data-firing/cmd:bg-white/20 group-data-firing/cmd:text-neutral-50 group-data-firing/cmd:duration-100 group-data-firing/cmd:ease-out",
+                  "data-pressed:translate-y-px data-pressed:bg-white/20 data-pressed:text-neutral-50 data-pressed:duration-100 data-pressed:ease-out dark:data-pressed:bg-black/15 dark:data-pressed:text-neutral-900",
+                  "group-active/cmd:translate-y-px group-active/cmd:bg-white/20 group-active/cmd:text-neutral-50 group-active/cmd:duration-100 group-active/cmd:ease-out dark:group-active/cmd:bg-black/15 dark:group-active/cmd:text-neutral-900",
+                  "group-data-firing/cmd:translate-y-px group-data-firing/cmd:bg-white/20 group-data-firing/cmd:text-neutral-50 group-data-firing/cmd:duration-100 group-data-firing/cmd:ease-out dark:group-data-firing/cmd:bg-black/15 dark:group-data-firing/cmd:text-neutral-900",
                 )}
               >
                 {formatPart(part, isApple)}
@@ -215,7 +218,7 @@ export const CommandButton = React.forwardRef<
             ))}
           </kbd>
         ) : null}
-      </button>
+      </Button>
     );
   },
 );

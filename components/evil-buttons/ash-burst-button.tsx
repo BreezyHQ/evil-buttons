@@ -9,6 +9,7 @@ import {
   Engine,
   World,
 } from "matter-js";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 /** Mostly charcoal and ash grey, with a few embers. */
@@ -22,6 +23,10 @@ const ASH_COLORS = [
   "#b91c1c",
   "#f97316",
 ];
+/** Physics runs at a fixed 60 steps a second, whatever the screen does. */
+const STEP_MS = 1000 / 60;
+/** Bursts pile up on each other to this many times `particleCount`; then the oldest ash goes. */
+const MAX_BURSTS = 3;
 /** How long the ember glow stays on the button after a burst. */
 const FIRE_MS = 480;
 
@@ -46,6 +51,11 @@ type AshSim = {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   startedAt: number;
+  /** Last frame's time, and how much of it the physics hasn't stepped yet. */
+  lastFrame: number;
+  owed: number;
+  lastX: number;
+  lastY: number;
   lastW: number;
   lastH: number;
 };
@@ -124,6 +134,16 @@ function syncColliders(sim: AshSim, button: HTMLElement) {
     }
   }
 
+  // The page scrolled or the button moved: the ash goes with it.
+  const shift = { x: cx - sim.lastX, y: cy - sim.lastY };
+  if (shift.x !== 0 || shift.y !== 0) {
+    for (const body of Composite.allBodies(sim.engine.world)) {
+      if (body.label === "ash-particle") Body.translate(body, shift);
+    }
+  }
+  sim.lastX = cx;
+  sim.lastY = cy;
+
   Body.setPosition(sim.buttonBody, { x: cx, y: cy });
 
   const lipW = Math.max(10, w * 0.1);
@@ -144,12 +164,6 @@ function syncColliders(sim: AshSim, button: HTMLElement) {
 function createAshSimulation(
   canvas: HTMLCanvasElement,
   button: HTMLElement,
-  options: {
-    particleCount: number;
-    spread: number;
-    startVelocity: number;
-    colors: string[];
-  },
 ): AshSim {
   const ctx = canvas.getContext("2d")!;
   sizeCanvas(canvas, ctx);
@@ -202,9 +216,53 @@ function createAshSimulation(
 
   World.add(engine.world, [buttonBody, leftLip, rightLip]);
 
-  const meta = new Map<number, ParticleMeta>();
+  const now = performance.now();
+  return {
+    engine,
+    buttonBody,
+    leftLip,
+    rightLip,
+    meta: new Map(),
+    raf: 0,
+    canvas,
+    ctx,
+    startedAt: now,
+    lastFrame: now,
+    owed: 0,
+    lastX: cx,
+    lastY: cy,
+    lastW: w,
+    lastH: h,
+  };
+}
+
+type BurstOptions = {
+  particleCount: number;
+  spread: number;
+  startVelocity: number;
+  colors: string[];
+};
+
+/** Throws a fresh burst into the simulation, on top of whatever is still there. */
+function addBurst(sim: AshSim, button: HTMLElement, options: BurstOptions) {
+  const { engine, meta } = sim;
+  const rect = button.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const w = Math.max(8, rect.width);
+  const h = Math.max(8, rect.height);
   const now = performance.now();
   const count = Math.max(12, options.particleCount);
+  sim.startedAt = now;
+
+  // Map order is spawn order, so the first ones are the oldest.
+  let extra = meta.size + count - count * MAX_BURSTS;
+  for (const id of meta.keys()) {
+    if (extra-- <= 0) break;
+    const body = Composite.get(engine.world, id, "body");
+    if (body) World.remove(engine.world, body as Matter.Body);
+    meta.delete(id);
+  }
 
   for (let i = 0; i < count; i++) {
     const kindRoll = Math.random();
@@ -278,20 +336,6 @@ function createAshSimulation(
 
     World.add(engine.world, body);
   }
-
-  return {
-    engine,
-    buttonBody,
-    leftLip,
-    rightLip,
-    meta,
-    raf: 0,
-    canvas,
-    ctx,
-    startedAt: now,
-    lastW: w,
-    lastH: h,
-  };
 }
 
 function paintSim(sim: AshSim, button: HTMLElement) {
@@ -300,11 +344,18 @@ function paintSim(sim: AshSim, button: HTMLElement) {
   const h = canvas.clientHeight;
 
   syncColliders(sim, button);
-  Engine.update(engine, 1000 / 60);
+
+  const now = performance.now();
+  // Rounded to the nearest step, so a steady 60Hz screen gets exactly one a frame.
+  sim.owed = Math.min(sim.owed + now - sim.lastFrame, STEP_MS * 3);
+  sim.lastFrame = now;
+  while (sim.owed > STEP_MS / 2) {
+    Engine.update(engine, STEP_MS);
+    sim.owed -= STEP_MS;
+  }
 
   ctx.clearRect(0, 0, w, h);
 
-  const now = performance.now();
   const toRemove: Matter.Body[] = [];
 
   for (const body of Composite.allBodies(engine.world)) {
@@ -324,10 +375,13 @@ function paintSim(sim: AshSim, button: HTMLElement) {
       continue;
     }
 
+    // Dims as it cools, then fades right out over the last fifth of its life.
+    const alpha = (0.4 + fade * 0.6) * Math.min(1, fade * 5);
+
     ctx.save();
     ctx.translate(body.position.x, body.position.y);
     ctx.rotate(body.angle);
-    ctx.globalAlpha = 0.4 + fade * 0.6;
+    ctx.globalAlpha = alpha;
 
     if (info.glow) {
       ctx.globalAlpha = fade * 0.22;
@@ -335,7 +389,7 @@ function paintSim(sim: AshSim, button: HTMLElement) {
       ctx.beginPath();
       ctx.arc(0, 0, info.size * 2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 0.4 + fade * 0.6;
+      ctx.globalAlpha = alpha;
     }
 
     if (info.kind === "shard") {
@@ -425,15 +479,16 @@ export const AshBurstButton = React.forwardRef<
       const canvas = canvasRef.current;
       if (!button || !canvas) return;
 
-      if (simRef.current) clearSim(simRef.current);
+      const burst = { particleCount, spread, startVelocity, colors };
+      // Ash is still flying: add to it instead of wiping it away.
+      if (simRef.current) {
+        addBurst(simRef.current, button, burst);
+        return;
+      }
       setSimActive(true);
 
-      const sim = createAshSimulation(canvas, button, {
-        particleCount,
-        spread,
-        startVelocity,
-        colors,
-      });
+      const sim = createAshSimulation(canvas, button);
+      addBurst(sim, button, burst);
       simRef.current = sim;
 
       const tick = () => {
@@ -451,8 +506,8 @@ export const AshBurstButton = React.forwardRef<
       sim.raf = requestAnimationFrame(tick);
     };
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (disabled || event.defaultPrevented) return;
 
       const reduceMotion = window.matchMedia(
@@ -481,21 +536,21 @@ export const AshBurstButton = React.forwardRef<
     return (
       <>
         {overlay}
-        <button
+        <Button
           ref={setButtonRef}
           type={type}
           disabled={disabled}
           data-firing={firing || undefined}
           onClick={handleClick}
           className={cn(
-            "group/ash inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none",
-            // Graded dark surface: dark outer hairline, faint inner ring, top highlight, soft drop.
-            "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
-            "transition-[scale,filter,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
-            // Press eases in fast and settles the shadow; release springs back on the slower base curve.
-            "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out active:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.2),0_1px_3px_-2px_rgb(0_0_0/0.3)] motion-reduce:active:scale-100",
+            "group/ash inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none dark:text-neutral-900",
+            // Dark graded surface on light pages, light on dark ones, with one hairline.
+            "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
+            "transition-[scale,filter,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
+            // Press eases in fast; release springs back on the slower base curve.
+            "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
             // A burst leaves a faint ember glow on the face that cools back to the idle surface.
-            "data-firing:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(249_115_22/0.18),inset_0_1px_0_rgb(255_255_255/0.14),inset_0_-8px_16px_-8px_rgb(239_68_68/0.35),0_1px_2px_rgb(0_0_0/0.25),0_4px_16px_-4px_rgb(239_68_68/0.35)]",
+            "data-firing:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(249_115_22/0.18),inset_0_-8px_16px_-8px_rgb(239_68_68/0.35)] dark:data-firing:shadow-[0_0_0_1px_rgb(255_255_255/0.9),inset_0_0_0_1px_rgb(249_115_22/0.3),inset_0_-8px_16px_-8px_rgb(239_68_68/0.45)]",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
             icon && "pl-3",
             className,
@@ -508,16 +563,16 @@ export const AshBurstButton = React.forwardRef<
               viewBox="0 0 16 16"
               fill="currentColor"
               className={cn(
-                "size-3.5 text-neutral-50/45 transition-[translate,scale,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]",
-                "group-hover/ash:text-red-400/80",
-                "group-data-firing/ash:-translate-y-px group-data-firing/ash:scale-110 group-data-firing/ash:text-orange-400 motion-reduce:transform-none",
+                "size-3.5 text-neutral-50/45 transition-[translate,scale,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] dark:text-neutral-900/45",
+                "group-hover/ash:text-red-400/80 dark:group-hover/ash:text-red-500",
+                "group-data-firing/ash:-translate-y-px group-data-firing/ash:scale-110 group-data-firing/ash:text-orange-400 motion-reduce:translate-none! motion-reduce:scale-none! dark:group-data-firing/ash:text-orange-500",
               )}
             >
               <path d="M8.6 1.2c.3 2-.6 3.1-1.6 4.2C5.9 6.6 4.5 8 4.5 10.2 4.5 12.6 6.2 14.5 8 14.5s3.5-1.6 3.5-4.1c0-1.5-.6-2.6-1.3-3.4-.1 1.1-.6 1.8-1.4 2.1.5-2.7-.1-5.8-2.2-7.9Z" />
             </svg>
           ) : null}
           <span>{children ?? label}</span>
-        </button>
+        </Button>
       </>
     );
   },

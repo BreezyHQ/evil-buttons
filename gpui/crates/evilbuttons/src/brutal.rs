@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
-use crate::surface::{ms, paint_focus_ring, rgb_a, scale_bounds, scaled_content};
+use crate::surface::{ms, page_background, paint_focus_ring, rgb_a, scale_bounds, scaled_content};
 
 /// A neo-brutalist button with a hard offset shadow.
 ///
@@ -135,6 +135,7 @@ impl Pressable for BrutalState {
 
 impl RenderOnce for BrutalButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let page = page_background(window, cx);
         let state =
             window.use_keyed_state(self.id.clone(), cx, |_, cx: &mut Context<BrutalState>| {
                 BrutalState {
@@ -197,13 +198,7 @@ impl RenderOnce for BrutalButton {
                         slab.origin += point(px(offset), px(offset));
                         let radii = Corners::all(radius);
                         if focus_visible {
-                            paint_focus_ring(
-                                slab,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(slab, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         if let Some(shadow) = shadow.filter(|_| shadow_size > 0.0) {
                             let mut drop = slab;

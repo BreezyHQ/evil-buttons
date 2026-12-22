@@ -185,12 +185,9 @@ impl Pressable for ThreeDState {
 #[derive(Clone, Copy)]
 struct Palette {
     deck: Hsla,
-    deck_shadow: Hsla,
     face: Hsla,
     text: Hsla,
     rim: Hsla,
-    top_highlight: Hsla,
-    bottom_shade: Hsla,
     spot: Hsla,
     /// Peak colour of the sheen gradient (`via-white` / `via-white/20`).
     sheen: Hsla,
@@ -203,12 +200,9 @@ impl Palette {
         if dark {
             Self {
                 deck: rgb_a(0xffffff, 1.0),
-                deck_shadow: rgb_a(0xffffff, 0.15),
                 face: rgb_a(0x18181b, 1.0),
                 text: rgb_a(0xffffff, 1.0),
                 rim: rgb_a(0xffffff, 1.0),
-                top_highlight: rgb_a(0xffffff, 0.15),
-                bottom_shade: rgb_a(0x000000, 0.3),
                 spot: rgb_a(0xffffff, 0.2),
                 sheen: rgb_a(0xffffff, 0.2),
                 ring: rgb_a(0xffffff, 1.0),
@@ -217,12 +211,9 @@ impl Palette {
         } else {
             Self {
                 deck: rgb_a(0x09090b, 1.0),
-                deck_shadow: rgb_a(0x18181b, 0.2),
                 face: rgb_a(0xfafafa, 1.0),
                 text: rgb_a(0x09090b, 1.0),
                 rim: rgb_a(0xd4d4d8, 1.0),
-                top_highlight: rgb_a(0xffffff, 0.9),
-                bottom_shade: rgb_a(0x18181b, 0.06),
                 spot: rgb_a(0x09090b, 0.1),
                 sheen: rgb_a(0xffffff, 1.0),
                 ring: rgb_a(0x71717a, 1.0),
@@ -323,7 +314,7 @@ fn paint_button(
     let radius = face_h * 0.5;
     let radii = Corners::all(radius);
 
-    // Deck: `inset-x-0 bottom-0 top-1.5`, with `0 10px 18px` drop shadow.
+    // Deck: `inset-x-0 bottom-0 top-1.5`.
     let deck = Bounds {
         origin: point(
             bounds.origin.x,
@@ -331,11 +322,6 @@ fn paint_button(
         ),
         size: gpui::size(bounds.size.width, face_h),
     };
-    window.paint_drop_shadows(
-        deck,
-        radii,
-        &[shadow(0.0, 10.0, 18.0, 0.0, palette.deck_shadow, false)],
-    );
     window.paint_quad(quad(
         deck,
         radii,
@@ -381,16 +367,11 @@ fn paint_button(
         }
     });
 
-    // Rim and bevel: inset ring, 2px top highlight, 2px bottom shade. CSS paints
-    // the first shadow on top, so the ring goes last here.
+    // Rim: a 1px inset ring.
     window.paint_inset_shadows(
         face,
         radii,
-        &[
-            shadow(0.0, -2.0, 0.0, 0.0, palette.bottom_shade, true),
-            shadow(0.0, 2.0, 0.0, 0.0, palette.top_highlight, true),
-            shadow(0.0, 0.0, 0.0, 1.0, palette.rim, true),
-        ],
+        &[shadow(0.0, 0.0, 0.0, 1.0, palette.rim, true)],
     );
 }
 

@@ -1,5 +1,3 @@
-import type { ShaderPalette } from "@/components/landing/sponsor-shader";
-
 export type TierId = "mythic" | "legendary" | "sponsor";
 
 /** Every perk on offer, most prominent first. */
@@ -19,13 +17,11 @@ export type SponsorTier = {
   name: string;
   /** Heading above the tier's cards on the landing. */
   label: string;
-  /** Rarity color, game-loot style: the tier's dot, glow and checks. */
+  /** The tier's dot and check color: a grey step, darker for higher tiers. */
   accent: string;
   /** Call-to-action fill and text. Usually the accent, but grey reads as disabled. */
   cta: string;
   ctaInk: string;
-  /** The dialog shader's colors for this tier. Hues are in turns. */
-  palette: ShaderPalette;
   /** USD per month. */
   price: number;
   spots: string;
@@ -39,15 +35,14 @@ export const sponsorTiers: SponsorTier[] = [
     id: "mythic",
     name: "Mythic",
     label: "Mythic sponsors",
-    accent: "var(--brand)",
-    cta: "var(--brand)",
-    ctaInk: "oklch(0.99 0 0)",
-    palette: { hue: 0.06, hueSpread: 0.07, chroma: 0.19, lightness: 0.62 },
+    accent: "var(--foreground)",
+    cta: "var(--foreground)",
+    ctaInk: "var(--background)",
     price: 200,
     spots: "1 spot",
     summary: "Top billing everywhere Evil Buttons shows up.",
     perks: {
-      hero: "Your logo in the Backed by chip on the first screen.",
+      hero: "Your logo on the first screen, above the headline.",
       og: "Your logo on the preview card every time the site is shared.",
       x: "Thanked in launch and release posts whenever it fits.",
       section: "The full-width card at the top.",
@@ -59,15 +54,14 @@ export const sponsorTiers: SponsorTier[] = [
     id: "legendary",
     name: "Legendary",
     label: "Legendary sponsors",
-    accent: "oklch(0.77 0.17 70)",
-    cta: "oklch(0.77 0.17 70)",
-    ctaInk: "oklch(0.22 0.04 70)",
-    palette: { hue: 0.2, hueSpread: -0.06, chroma: 0.15, lightness: 0.74 },
+    accent: "color-mix(in oklch, var(--foreground) 65%, var(--background))",
+    cta: "var(--foreground)",
+    ctaInk: "var(--background)",
     price: 100,
     spots: "2 spots",
     summary: "Front-page placement and a spot across the docs.",
     perks: {
-      hero: "Your logo in the Backed by chip, after Mythic.",
+      hero: "Your logo on the first screen, after Mythic.",
       x: "A thank-you post when you come on board.",
       section: "A half-width card.",
       docs: "Your logo on every docs page.",
@@ -81,9 +75,6 @@ export const sponsorTiers: SponsorTier[] = [
     accent: "var(--muted-foreground)",
     cta: "var(--foreground)",
     ctaInk: "var(--background)",
-    // Near-zero chroma reads as silver; the hue matches Mythic so switching
-    // between them fades color rather than sweeping around the wheel.
-    palette: { hue: 0.06, hueSpread: 0.07, chroma: 0.012, lightness: 0.68 },
     price: 50,
     spots: "Open",
     summary: "Back the project and get listed where developers look.",

@@ -1,0 +1,76 @@
+---
+title: TamperSealButton
+description: A dark action button sealed under a tamper-evident security label. Drag the dog-eared corner to peel it off, its adhesive side reads VOID, and a fresh seal is pressed on after every use.
+category: Interactive
+---
+
+## Preview
+
+<PreviewCard live title="TamperSealButton" note="Drag the top-right corner">
+  <TamperSealButton>Delete project</TamperSealButton>
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/tamper-seal-button</Cmd>
+
+## Usage
+
+```tsx
+import { TamperSealButton } from "@/components/evil-buttons/tamper-seal-button";
+
+export function ButtonDemo() {
+  return (
+    <TamperSealButton
+      sealLabel="Peel to unlock"
+      onSealBreak={() => console.log("seal broken")}
+      onClick={() => deleteProject()}
+    >
+      Delete project
+    </TamperSealButton>
+  );
+}
+```
+
+## Variants
+
+### Stays open
+
+Set `resealAfter` to `0` to leave the button live once the seal is broken.
+
+<PreviewCard title="Stays open" note="No reseal">
+  <TamperSealButton resealAfter={0} sealLabel="Break seal to deploy">Deploy to production</TamperSealButton>
+</PreviewCard>
+
+### Stubborn adhesive
+
+A higher `tearThreshold` means the label has to come most of the way off before it lets go.
+
+<PreviewCard title="Stubborn adhesive" note="Tear at 65%">
+  <TamperSealButton tearThreshold={0.65} sealLabel="Authorized personnel only">Wipe database</TamperSealButton>
+</PreviewCard>
+
+## Props
+
+The component spreads any other `<button>` HTML attributes onto the button.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | `"Delete project"` | The action label, revealed once the seal is broken. |
+| `sealLabel` | `string` | `"Peel to unlock"` | Text printed on the seal. Also read out to screen readers while sealed. |
+| `serial` | `number` | `4213` | Serial number printed on the first seal. Every fresh seal counts up by one. It hides on buttons too narrow to fit it beside the seal label. |
+| `tearThreshold` | `number` | `0.4` | Share of the seal (0-1) that must be lifted off the button on release for it to tear free. The fold covers about as much again, so 0.4 already looks most of the way off. Lifting past 75% (or past the threshold, if higher) always tears. |
+| `resealAfter` | `number` | `1600` | Milliseconds after a click before a fresh seal goes back on. Set to `0` to stay unsealed. |
+| `onSealBreak` | `() => void` | - | Fired the moment the seal tears free and the button becomes live. |
+| `onClick` | `React.MouseEventHandler` | - | Fired only when the seal is broken. Clicks on a sealed button never reach it. |
+| `className` | `string` | - | Extra classes passed to the button. |
+
+## Good to know
+
+- Only the folded corner peels. Letting go early snaps the seal back.
+- From the keyboard, <kbd>Enter</kbd> peels the seal, and pressing it again fires the action.
+- Icons are from [Pikaicons](https://pikaicons.com) (MIT).
+
+## Registry
+
+The registry item includes `components/evil-buttons/tamper-seal-button.tsx` and installs `motion`, `clsx` and `tailwind-merge`. It uses `cn` from `@/lib/utils`. Both icons are inlined, so there is no icon package to install.

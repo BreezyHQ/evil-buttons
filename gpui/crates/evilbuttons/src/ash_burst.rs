@@ -8,18 +8,18 @@
 //! painted on a deferred, unclipped overlay in window coordinates.
 
 use gpui::{
-    App, Bounds, BoxShadow, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
+    App, Bounds, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, ParentElement, PathBuilder, Pixels, Point, RenderOnce, Rgba,
-    SharedString, StatefulInteractiveElement, Styled, Task, Window, canvas, deferred, div,
-    linear_color_stop, linear_gradient, point, prelude::FluentBuilder, px, quad, transparent_black,
+    SharedString, StatefulInteractiveElement, Styled, Task, Window, canvas, deferred, div, point,
+    prelude::FluentBuilder, px, quad, transparent_black,
 };
 use std::{cell::Cell, f32::consts::PI, rc::Rc};
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Easing, Instant, Transition};
 use crate::surface::{
-    PressFrame, PressMotion, brighten, ms, paint_focus_ring, rgb_a, scale_bounds, scaled_content,
-    surface_text,
+    PressFrame, PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface,
+    rgb_a, scale_bounds, scaled_content, shadow,
 };
 
 type DestroyHandler = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -56,6 +56,7 @@ pub struct AshBurstButton {
     start_velocity: f32,
     colors: Vec<Hsla>,
     icon: bool,
+    tone: Tone,
     disabled: bool,
     on_click: Option<ClickHandler>,
     on_destroy: Option<DestroyHandler>,
@@ -71,6 +72,7 @@ impl AshBurstButton {
             start_velocity: 42.0,
             colors: ASH_COLORS.iter().map(|&c| rgb_a(c, 1.0)).collect(),
             icon: true,
+            tone: Tone::Auto,
             disabled: false,
             on_click: None,
             on_destroy: None,
@@ -113,6 +115,12 @@ impl AshBurstButton {
     /// Show the leading flame icon. Defaults to `true`.
     pub fn icon(mut self, icon: bool) -> Self {
         self.icon = icon;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -571,6 +579,9 @@ impl RenderOnce for AshBurstButton {
             }
         });
 
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let viewport = window.viewport_size();
         let viewport = (viewport.width.as_f32(), viewport.height.as_f32());
@@ -628,11 +639,16 @@ impl RenderOnce for AshBurstButton {
         }
 
         let radius = px(10.0);
-        let text = surface_text(frame.brightness);
-        // text-neutral-50/45 → hover red-400/80 → firing orange-400, -1px and 110%.
+        let text = frame.text();
+        // The label colour at 45% → hover red → firing orange, -1px and 110%.
+        let (hot, fired) = if light {
+            (rgb_a(0xfb2c36, 1.0), rgb_a(0xff6900, 1.0))
+        } else {
+            (rgb_a(0xf87171, 0.8), rgb_a(0xfb923c, 1.0))
+        };
         let icon_color = mix(
-            mix(rgb_a(0xfafafa, 0.45), rgb_a(0xf87171, 0.8), icon_hover),
-            rgb_a(0xfb923c, 1.0),
+            mix(rgb_a(frame.ink(), 0.45), hot, icon_hover),
+            fired,
             icon_fire.clamp(0.0, 1.0),
         );
         let icon_lift = -icon_fire;
@@ -659,13 +675,7 @@ impl RenderOnce for AshBurstButton {
                     move |bounds, _, _| bounds_cell.set(Some(bounds)),
                     move |bounds, _, window, _| {
                         if focus_visible {
-                            paint_focus_ring(
-                                bounds,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(bounds, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         paint_ember_surface(bounds, frame, fire, radius, window);
                     },
@@ -776,22 +786,8 @@ fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     .into()
 }
 
-fn lerp(a: f32, b: f32, t: f32) -> f32 {
-    a + (b - a) * t
-}
-
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        // CSS blur radius is 2σ; GPUI takes σ.
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset,
-    }
-}
-
-/// The graded dark surface, plus the `data-firing` ember glow blended in by `fire`.
+/// The graded surface, plus the `data-firing` ember glow blended in by `fire`:
+/// an orange inner ring and red light rising from the bottom.
 fn paint_ember_surface(
     bounds: Bounds<Pixels>,
     frame: PressFrame,
@@ -799,71 +795,30 @@ fn paint_ember_surface(
     radius: Pixels,
     window: &mut Window,
 ) {
-    let bounds = scale_bounds(bounds, frame.scale);
-    let radii = Corners::all(radius * frame.scale);
-    let s = frame.settle;
-    let f = fire.clamp(0.0, 1.0);
-    let black = |a: f32| rgb_a(0x000000, a);
-    let white = |a: f32| rgb_a(0xffffff, a);
-    let red = |a: f32| rgb_a(0xef4444, a);
-
-    // Resting drop 0_4px_12px_-4px_rgb(0_0_0/0.4) warms to 0_4px_16px_-4px_rgb(239_68_68/0.35).
-    let drop = mix(black(lerp(0.4, 0.3, s)), red(0.35), f);
-    window.paint_drop_shadows(
-        bounds,
-        radii,
+    paint_graded_surface(bounds, frame, radius, window);
+    if fire <= 0.001 {
+        return;
+    }
+    let (ring, glow) = if frame.light {
+        (0.3, 0.45)
+    } else {
+        (0.18, 0.35)
+    };
+    window.paint_inset_shadows(
+        scale_bounds(bounds, frame.scale),
+        Corners::all(radius * frame.scale),
         &[
             shadow(
                 0.0,
-                lerp(4.0, 1.0, s),
-                lerp(lerp(12.0, 3.0, s), 16.0, f),
-                lerp(-4.0, -2.0, s),
-                drop,
-                false,
-            ),
-            shadow(
                 0.0,
-                lerp(1.0, 0.0, s),
-                lerp(2.0, 1.0, s),
                 0.0,
-                black(lerp(0.25, 0.2, s)),
-                false,
+                1.0,
+                rgb_a(0xf97316, ring * fire.min(1.0)),
+                true,
             ),
-            shadow(0.0, 0.0, 0.0, 1.0, black(0.9), false),
+            shadow(0.0, -8.0, 16.0, -8.0, rgb_a(0xef4444, glow * fire), true),
         ],
     );
-
-    let b = frame.brightness;
-    window.paint_quad(quad(
-        bounds,
-        radii,
-        linear_gradient(
-            180.0,
-            linear_color_stop(brighten(gpui::rgb(0x353535), b), 0.0),
-            linear_color_stop(brighten(gpui::rgb(0x272727), b), 1.0),
-        ),
-        px(0.0),
-        transparent_black(),
-        Default::default(),
-    ));
-
-    // Inner ring white/0.06 → orange-500/0.18, plus an inset red glow rising from the bottom.
-    let ring = mix(white(lerp(0.06, 0.05, s)), rgb_a(0xf97316, 0.18), f);
-    let mut insets = vec![
-        shadow(0.0, 0.0, 0.0, 1.0, ring, true),
-        shadow(0.0, 1.0, 0.0, 0.0, white(lerp(0.14, 0.08, s)), true),
-    ];
-    if fire > 0.001 {
-        insets.push(shadow(
-            0.0,
-            -8.0,
-            16.0,
-            -8.0,
-            red(0.35 * fire.max(0.0)),
-            true,
-        ));
-    }
-    window.paint_inset_shadows(bounds, radii, &insets);
 }
 
 /// The flame glyph (16-unit grid), filled and scaled about its centre.

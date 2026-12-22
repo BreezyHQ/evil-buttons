@@ -3,7 +3,7 @@
 import { useIsDarkMode } from "@/hooks/use-app-theme";
 import { RevealButton } from "@/components/evil-buttons/reveal-button";
 import { HoldButton } from "@/components/evil-buttons/hold-button";
-import { SlideToDetonate } from "@/components/detonation/slide-to-detonate";
+import { SlideToDetonate } from "@/components/evil-buttons/slide-to-detonate";
 import { BrutalButton } from "@/components/evil-buttons/brutal-button";
 import { ConfettiButton } from "@/components/evil-buttons/confetti-button";
 import { DemonicButton } from "@/components/evil-buttons/demonic-button";
@@ -11,6 +11,28 @@ import { DoubtButton } from "@/components/evil-buttons/doubt-button";
 import EvilEyeButton from "@/components/evil-buttons/evil-eye-button";
 import { GlitchButton } from "@/components/evil-buttons/glitch-button";
 import { MinecraftButton } from "@/components/evil-buttons/minecraft-button";
+import { TamperSealButton } from "@/components/evil-buttons/tamper-seal-button";
+import { StarThiefButton } from "@/components/evil-buttons/star-thief-button";
+import { LikeButton } from "@/components/evil-buttons/like-button";
+import { HeartButton } from "@/components/evil-buttons/heart-button";
+import { SubscribeButton } from "@/components/evil-buttons/subscribe-button";
+import { UpvoteButton } from "@/components/evil-buttons/upvote-button";
+import { AddToCartButton } from "@/components/evil-buttons/add-to-cart-button";
+import { GetButton } from "@/components/evil-buttons/get-button";
+import { SkipAdButton } from "@/components/evil-buttons/skip-ad-button";
+import { SendButton } from "@/components/evil-buttons/send-button";
+import { CookieButton } from "@/components/evil-buttons/cookie-button";
+import { ClapButton } from "@/components/evil-buttons/clap-button";
+import { MimicButton } from "@/components/evil-buttons/mimic-button";
+import { VoodooButton } from "@/components/evil-buttons/voodoo-button";
+import { PossessedButton } from "@/components/evil-buttons/possessed-button";
+import { BlackHoleButton } from "@/components/evil-buttons/black-hole-button";
+import { NeonButton } from "@/components/evil-buttons/neon-button";
+import { RansomButton } from "@/components/evil-buttons/ransom-button";
+import { SlimeButton } from "@/components/evil-buttons/slime-button";
+import { FlipDotButton } from "@/components/evil-buttons/flip-dot-button";
+import { HoloButton } from "@/components/evil-buttons/holo-button";
+import { RetroButton } from "@/components/evil-buttons/retro-button";
 import { RealisticSwitch } from "@/components/evil-buttons/realistic-switch";
 import TrollButton from "@/components/evil-buttons/troll-button";
 import { CooldownButton } from "@/components/evil-buttons/cooldown-button";
@@ -269,4 +291,92 @@ export function StaticTrollButtonPreview() {
 
 export function StaticMinecraftButtonPreview() {
   return <MinecraftButton>Singleplayer</MinecraftButton>;
+}
+
+export function StaticTamperSealButtonPreview() {
+  return <TamperSealButton>Delete project</TamperSealButton>;
+}
+
+export function StaticStarThiefButtonPreview() {
+  return <StarThiefButton count={4269} />;
+}
+
+export function StaticLikeButtonPreview() {
+  return <LikeButton count={4269} />;
+}
+
+export function StaticHeartButtonPreview() {
+  return <HeartButton count={999} />;
+}
+
+export function StaticSubscribeButtonPreview() {
+  return <SubscribeButton />;
+}
+
+export function StaticUpvoteButtonPreview() {
+  return <UpvoteButton score={665} />;
+}
+
+export function StaticAddToCartButtonPreview() {
+  return <AddToCartButton />;
+}
+
+export function StaticGetButtonPreview() {
+  return <GetButton resetAfter={2500} />;
+}
+
+export function StaticSkipAdButtonPreview() {
+  return <SkipAdButton resetAfter={2000} />;
+}
+
+export function StaticSendButtonPreview() {
+  return <SendButton />;
+}
+
+export function StaticCookieButtonPreview() {
+  return <CookieButton resetAfter={3000} />;
+}
+
+export function StaticClapButtonPreview() {
+  return <ClapButton count={1312} max={20} />;
+}
+
+export function StaticMimicButtonPreview() {
+  return <MimicButton />;
+}
+
+export function StaticVoodooButtonPreview() {
+  return <VoodooButton />;
+}
+
+export function StaticPossessedButtonPreview() {
+  return <PossessedButton />;
+}
+
+export function StaticBlackHoleButtonPreview() {
+  return <BlackHoleButton />;
+}
+
+export function StaticNeonButtonPreview() {
+  return <NeonButton />;
+}
+
+export function StaticRansomButtonPreview() {
+  return <RansomButton />;
+}
+
+export function StaticSlimeButtonPreview() {
+  return <SlimeButton />;
+}
+
+export function StaticFlipDotButtonPreview() {
+  return <FlipDotButton />;
+}
+
+export function StaticHoloButtonPreview() {
+  return <HoloButton />;
+}
+
+export function StaticRetroButtonPreview() {
+  return <RetroButton />;
 }

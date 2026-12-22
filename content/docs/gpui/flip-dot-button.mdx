@@ -1,0 +1,68 @@
+---
+title: FlipDotButton
+description: "An old bus display made of little flipping discs. They turn under your cursor, and a click sends a wave with a message."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="flip-dot-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::FlipDotButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            FlipDotButton::new("bus").on_click(|_, _, _| println!("missed it")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Bigger discs
+
+Change `dot_size`.
+
+<PreviewCard>
+  <GpuiPreview demo="flip-dot-button" variant="bigger-discs" />
+</PreviewCard>
+
+```rust
+FlipDotButton::new("bus-13")
+    .label("Bus 13")
+    .pressed_label("Missed")
+    .dot_size(5.0)
+```
+
+## Props
+
+`FlipDotButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Don't"` | Text on the board. |
+| `pressed_label(s)` | `impl Into<SharedString>` | `"☠boo☠"` | Text shown for a moment after a click. |
+| `dot_size(n)` | `f32` | `4.0` | Size of one disc and its gap, in pixels. |
+| `hold_for(d)` | `Duration` | `1500ms` | Time `pressed_label` stays up. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on click. Call `window.prevent_default()` to keep the board as it is. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- It knows A to Z, digits, `! ? . , ' - + :` and `☠`. Anything else shows as `?`.
+- It draws only while discs are moving.

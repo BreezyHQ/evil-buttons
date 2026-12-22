@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface CopyButtonProps extends Omit<
@@ -91,8 +92,8 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
 
     React.useEffect(() => () => window.clearTimeout(timeoutRef.current), []);
 
-    const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = async (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (event.defaultPrevented) return;
 
       try {
@@ -114,82 +115,85 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
     };
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         onClick={handleClick}
         data-state={state}
         className={cn(
           "relative inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-4 text-sm font-medium outline-none select-none",
-          // Graded dark surface: dark outer hairline, faint inner ring, top highlight, soft drop.
-          "bg-linear-to-b from-[#353535] to-[#272727] text-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
-          "transition-[scale,filter,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
-          // Press eases in fast and settles the shadow; release springs back on the slower base curve.
-          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out active:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.2),0_1px_3px_-2px_rgb(0_0_0/0.3)] motion-reduce:active:scale-100",
+          // Dark graded surface on light pages, light on dark ones, with one hairline.
+          "bg-linear-to-b from-[#353535] to-[#272727] text-neutral-50 shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:text-neutral-900 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
+          "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
+          // Press eases in fast; release springs back on the slower base curve.
+          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
-          "data-[state=error]:text-red-300",
+          "data-[state=error]:text-red-300 dark:data-[state=error]:text-red-600",
           className,
         )}
         {...props}
       >
-        <AnimatePresence>
-          {showValue && state === "copied" ? (
-            <motion.span
-              aria-hidden
-              className="pointer-events-none absolute bottom-full left-1/2 mb-2 max-w-56 -translate-x-1/2 truncate rounded-md bg-foreground px-2 py-1 font-mono text-[11px] leading-4 text-background"
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -2 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-            >
-              {value}
-            </motion.span>
-          ) : null}
-        </AnimatePresence>
+        {/* Reduced motion: keep the fades, drop the movement. */}
+        <MotionConfig reducedMotion="user">
+          <AnimatePresence>
+            {showValue && state === "copied" ? (
+              <motion.span
+                aria-hidden
+                className="pointer-events-none absolute bottom-full left-1/2 mb-2 max-w-56 -translate-x-1/2 truncate rounded-md bg-foreground px-2 py-1 font-mono text-[11px] leading-4 text-background"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -2 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
+              >
+                {value}
+              </motion.span>
+            ) : null}
+          </AnimatePresence>
 
-        {/* All icons stay mounted and crossfade in place, so nothing reflows. */}
-        <span aria-hidden className="grid size-4 shrink-0">
-          {STATES.map((key) => (
-            <motion.svg
-              key={key}
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="col-start-1 row-start-1 size-4"
-              initial={false}
-              animate={
-                state === key
-                  ? { opacity: 1, scale: 1 }
-                  : { opacity: 0, scale: 0.5 }
-              }
-              transition={SWAP}
-            >
-              {ICONS[key]}
-            </motion.svg>
-          ))}
-        </span>
+          {/* All icons stay mounted and crossfade in place, so nothing reflows. */}
+          <span aria-hidden className="grid size-4 shrink-0">
+            {STATES.map((key) => (
+              <motion.svg
+                key={key}
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="col-start-1 row-start-1 size-4"
+                initial={false}
+                animate={
+                  state === key
+                    ? { opacity: 1, scale: 1 }
+                    : { opacity: 0, scale: 0.5 }
+                }
+                transition={SWAP}
+              >
+                {ICONS[key]}
+              </motion.svg>
+            ))}
+          </span>
 
-        {/* Every label is stacked in one cell; the widest sets the width. */}
-        <span className="grid">
-          {STATES.map((key) => (
-            <motion.span
-              key={key}
-              aria-hidden={state !== key}
-              className="col-start-1 row-start-1 whitespace-nowrap"
-              initial={false}
-              animate={
-                state === key ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }
-              }
-              transition={{ duration: 0.15, ease: "easeOut" }}
-            >
-              {labels[key]}
-            </motion.span>
-          ))}
-        </span>
+          {/* Every label is stacked in one cell; the widest sets the width. */}
+          <span className="grid">
+            {STATES.map((key) => (
+              <motion.span
+                key={key}
+                aria-hidden={state !== key}
+                className="col-start-1 row-start-1 whitespace-nowrap"
+                initial={false}
+                animate={
+                  state === key ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }
+                }
+                transition={{ duration: 0.15, ease: "easeOut" }}
+              >
+                {labels[key]}
+              </motion.span>
+            ))}
+          </span>
+        </MotionConfig>
 
         <span role="status" className="sr-only">
           {state === "copied"
@@ -198,7 +202,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
               ? "Copy failed"
               : ""}
         </span>
-      </button>
+      </Button>
     );
   },
 );

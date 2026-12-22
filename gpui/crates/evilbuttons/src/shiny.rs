@@ -2,7 +2,7 @@
 //! across on every click.
 
 use gpui::{
-    App, Bounds, BoxShadow, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight,
+    App, Bounds, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight,
     InteractiveElement, IntoElement, ParentElement, PathBuilder, Pixels, Point, RenderOnce,
     SharedString, StatefulInteractiveElement, Styled, Window, canvas, div, linear_color_stop,
     linear_gradient, point, prelude::FluentBuilder, px, quad, transparent_black,
@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Timeline, Transition, keyframes};
-use crate::surface::{brighten, ms, paint_focus_ring, rgb_a, scale_bounds};
+use crate::surface::{brighten, ms, page_background, paint_focus_ring, rgb_a, scale_bounds};
 
 const INDIGO_500: u32 = 0x6366f1;
 const INDIGO_600: u32 = 0x4f46e5;
@@ -83,6 +83,7 @@ impl Pressable for ShinyState {
 
 impl RenderOnce for ShinyButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let page = page_background(window, cx);
         let state =
             window.use_keyed_state(self.id.clone(), cx, |_, cx: &mut Context<ShinyState>| {
                 ShinyState {
@@ -132,23 +133,6 @@ impl RenderOnce for ShinyButton {
 
         let lift = px(2.0 * press);
         let scale = 1.0 - 0.01 * press;
-        let lerp = |a: f32, b: f32| a + (b - a) * press;
-        let indigo_glow = |a: f32| {
-            let mut c = gpui::rgb(INDIGO_700);
-            c.a = a;
-            gpui::Hsla::from(c)
-        };
-        let shadows = [
-            shadow(0.0, 1.0, lerp(2.0, 1.0), 0.0, rgb_a(0x000000, 0.2), false),
-            shadow(
-                0.0,
-                lerp(4.0, 2.0),
-                lerp(12.0, 6.0),
-                -2.0,
-                indigo_glow(lerp(0.45, 0.4)),
-                false,
-            ),
-        ];
 
         let button = div()
             .id(self.id)
@@ -170,15 +154,8 @@ impl RenderOnce for ShinyButton {
                         rim.origin.y += lift;
                         let radii = Corners::all(px(16.0));
                         if focus_visible {
-                            paint_focus_ring(
-                                rim,
-                                px(16.0),
-                                rgb_a(0x818cf8, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(rim, px(16.0), rgb_a(0x818cf8, 1.0), page, window);
                         }
-                        window.paint_drop_shadows(rim, radii, &shadows);
                         window.paint_quad(quad(
                             rim,
                             radii,
@@ -214,16 +191,6 @@ impl RenderOnce for ShinyButton {
                         linear_color_stop(brighten(gpui::rgb(INDIGO_600), flash), 0.0),
                         linear_color_stop(brighten(gpui::rgb(INDIGO_700), flash), 1.0),
                     ))
-                    .when(press > 0.5, |el| {
-                        el.shadow(vec![shadow(
-                            0.0,
-                            0.0,
-                            3.0,
-                            0.0,
-                            gpui::rgb(INDIGO_700).into(),
-                            true,
-                        )])
-                    })
                     .child(self.label),
             )
             // Glint.
@@ -259,17 +226,6 @@ impl RenderOnce for ShinyButton {
                 cx.notify();
             });
         })
-    }
-}
-
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: gpui::Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        // GPUI blurs with `blur_radius` as the Gaussian sigma; a CSS blur radius is 2 sigma.
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset,
     }
 }
 

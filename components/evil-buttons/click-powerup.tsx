@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface ClickPowerUpProps extends Omit<
@@ -46,6 +47,14 @@ const bracketVariants: Variants = {
   }),
 };
 
+// Reduced motion: the brackets light up where they are.
+const stillBracketVariants: Variants = {
+  rest: { x: 0, y: 0, opacity: 0.45 },
+  hover: { x: 0, y: 0, opacity: 1 },
+  tap: { x: 0, y: 0, opacity: 1 },
+  powered: { x: 0, y: 0, opacity: 1 },
+};
+
 const panelVariants: Variants = {
   rest: { scaleX: 0 },
   hover: { scaleX: 1 },
@@ -86,8 +95,8 @@ export const ClickPowerUp = React.forwardRef<
       [],
     );
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       setPowered(true);
       window.clearTimeout(poweredTimerRef.current);
       poweredTimerRef.current = window.setTimeout(
@@ -106,12 +115,11 @@ export const ClickPowerUp = React.forwardRef<
           : "rest";
 
     return (
-      <motion.button
+      <Button
         ref={ref}
         type={type}
         disabled={disabled}
-        initial={false}
-        animate={phase}
+        render={<motion.button initial={false} animate={phase} />}
         onClick={handleClick}
         onPointerDown={(event) => {
           onPointerDown?.(event);
@@ -133,7 +141,7 @@ export const ClickPowerUp = React.forwardRef<
         }}
         style={{ "--powerup": accentColor, ...style } as React.CSSProperties}
         className={cn(
-          "group/powerup relative inline-flex cursor-pointer items-center justify-center px-10 py-3 text-sm font-medium tracking-[0.18em] uppercase shadow-[0_1px_2px_rgb(0_0_0/0.05),0_2px_6px_-3px_rgb(0_0_0/0.07),inset_0_-1px_0_rgb(0_0_0/0.03)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.05)] outline-none select-none",
+          "group/powerup relative inline-flex cursor-pointer items-center justify-center px-10 py-3 text-sm font-medium tracking-[0.18em] uppercase outline-none select-none",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
@@ -147,7 +155,7 @@ export const ClickPowerUp = React.forwardRef<
           <span className="absolute inset-0 bg-[repeating-linear-gradient(315deg,var(--hatch)_0,var(--hatch)_1px,transparent_0,transparent_50%)] bg-size-[7px_7px]" />
           <motion.span
             variants={panelVariants}
-            transition={SPRING}
+            transition={reduceMotion ? { duration: 0 } : SPRING}
             className="absolute inset-0 origin-left bg-foreground"
           />
           <motion.span
@@ -163,7 +171,7 @@ export const ClickPowerUp = React.forwardRef<
             key={corner.key}
             aria-hidden
             custom={corner}
-            variants={reduceMotion ? undefined : bracketVariants}
+            variants={reduceMotion ? stillBracketVariants : bracketVariants}
             transition={SPRING}
             className={cn(
               "pointer-events-none absolute z-10 size-2.5 border-foreground",
@@ -195,7 +203,7 @@ export const ClickPowerUp = React.forwardRef<
         >
           {children}
         </motion.span>
-      </motion.button>
+      </Button>
     );
   },
 );

@@ -10,6 +10,26 @@ category: Interactive
   <DoubtButton>Delete everything</DoubtButton>
 </PreviewCard>
 
+## Install
+
+<Cmd>@evilbuttons/doubt-button</Cmd>
+
+## Usage
+
+```tsx
+import { DoubtButton } from "@/components/evil-buttons/doubt-button";
+
+export function ButtonDemo() {
+  return (
+    <DoubtButton
+      label="Delete everything"
+      successLabel="Too late."
+      onConfirm={() => wipeDatabase()}
+    />
+  );
+}
+```
+
 ## Variants
 
 ### One quick doubt
@@ -43,26 +63,6 @@ A longer chain for the truly irreversible.
     successLabel="Boom."
   />
 </PreviewCard>
-
-## Install
-
-<Cmd>@evilbuttons/doubt-button</Cmd>
-
-## Usage
-
-```tsx
-import { DoubtButton } from "@/components/evil-buttons/doubt-button";
-
-export function ButtonDemo() {
-  return (
-    <DoubtButton
-      label="Delete everything"
-      successLabel="Too late."
-      onConfirm={() => wipeDatabase()}
-    />
-  );
-}
-```
 
 ## Props
 

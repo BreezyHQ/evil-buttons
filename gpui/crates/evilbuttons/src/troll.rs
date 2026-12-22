@@ -13,8 +13,8 @@ use std::{cell::Cell, rc::Rc};
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Duration, Easing, Instant, Spring, SpringConfig, Timeline, keyframes};
 use crate::surface::{
-    PressFrame, PressMotion, brighten, ms, paint_focus_ring, paint_graded_surface, rgb_a,
-    scaled_content,
+    PressFrame, PressMotion, Tone, ms, page_background, paint_focus_ring, paint_graded_surface,
+    rgb_a, scaled_content,
 };
 
 /// `{ stiffness: 520, damping: 30, mass: 0.6 }`.
@@ -43,6 +43,7 @@ pub struct TrollButton {
     flee_radius: f32,
     range: f32,
     reset_after: Duration,
+    tone: Tone,
     disabled: bool,
     on_click: Option<ClickHandler>,
 }
@@ -57,6 +58,7 @@ impl TrollButton {
             flee_radius: 56.0,
             range: 140.0,
             reset_after: ms(1500),
+            tone: Tone::Auto,
             disabled: false,
             on_click: None,
         }
@@ -96,6 +98,12 @@ impl TrollButton {
     /// `Duration::ZERO` keeps it caught. Defaults to 1.5s.
     pub fn reset_after(mut self, duration: Duration) -> Self {
         self.reset_after = duration;
+        self
+    }
+
+    /// Face colour. Defaults to [`Tone::Auto`]: dark on a light page, light on a dark one.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
         self
     }
 
@@ -240,6 +248,9 @@ impl RenderOnce for TrollButton {
             });
         let (give_up_after, flee_radius, range) =
             (self.give_up_after, self.flee_radius, self.range);
+        let light = self.tone.is_light(window, cx);
+        let page = page_background(window, cx);
+        state.update(cx, |s, _| s.motion.set_light(light));
         let now = Instant::now();
         let snap = state.update(cx, |s, _| {
             s.give_up_after = give_up_after;
@@ -309,8 +320,7 @@ impl RenderOnce for TrollButton {
         let stamina_bar = stamina.filter(|v| !tired && *v < 1.0).map(|v| v.max(0.0));
 
         let radius = px(10.0);
-        // `filter: brightness()` dims the label too while pressed.
-        let text = brighten(gpui::rgb(0xfafafa), frame.brightness);
+        let text = frame.text();
         let rest_cell: Rc<Cell<Option<Bounds<Pixels>>>> = Rc::new(Cell::new(None));
         let evasive = !tired && !self.disabled;
 
@@ -336,13 +346,7 @@ impl RenderOnce for TrollButton {
                     move |bounds, _, window, _| {
                         let face = squash_bounds(bounds, sx, sy);
                         if focus_visible {
-                            paint_focus_ring(
-                                face,
-                                radius,
-                                rgb_a(0xa1a1a1, 1.0),
-                                rgb_a(0x0a0a0a, 1.0),
-                                window,
-                            );
+                            paint_focus_ring(face, radius, rgb_a(0xa1a1a1, 1.0), page, window);
                         }
                         if lean.abs() > 0.25 {
                             paint_leaning_surface(face, frame, radius, lean, window);
@@ -359,7 +363,7 @@ impl RenderOnce for TrollButton {
                                 w.paint_quad(quad(
                                     face,
                                     Corners::all(radius * frame.scale),
-                                    rgb_a(0xfafafa, 0.35),
+                                    rgb_a(frame.ink(), 0.35),
                                     px(0.0),
                                     transparent_black(),
                                     Default::default(),
@@ -496,7 +500,6 @@ fn squash_bounds(bounds: Bounds<Pixels>, sx: f32, sy: f32) -> Bounds<Pixels> {
 }
 
 /// The graded surface rotated by `degrees` about its centre (the dodge lean).
-/// Shadows stay axis-aligned; the hairline and gradient rotate with the face.
 fn paint_leaning_surface(
     bounds: Bounds<Pixels>,
     frame: PressFrame,
@@ -506,18 +509,6 @@ fn paint_leaning_surface(
 ) {
     let face = crate::surface::scale_bounds(bounds, frame.scale);
     let r = radius.as_f32() * frame.scale;
-    window.paint_drop_shadows(
-        face,
-        Corners::all(px(r)),
-        &[gpui::BoxShadow {
-            color: rgb_a(0x000000, 0.4),
-            offset: point(px(0.0), px(4.0)),
-            // 0 4px 12px -4px; GPUI's blur radius is the sigma (CSS blur / 2).
-            blur_radius: px(6.0),
-            spread_radius: px(-4.0),
-            inset: false,
-        }],
-    );
     let rotate = rotation(face.center(), degrees);
     let fill = |inflate: f32, color: gpui::Background, window: &mut Window| {
         let outline = rounded_rect(face, r + inflate, inflate);
@@ -528,15 +519,15 @@ fn paint_leaning_surface(
             window.paint_path(path, color);
         }
     };
-    // 0 0 0 1px rgb(0 0 0 / .9) hairline, then the face.
-    fill(1.0, rgb_a(0x000000, 0.9).into(), window);
-    let b = frame.brightness;
+    // The hairline, then the face.
+    fill(1.0, frame.hairline().into(), window);
+    let (top, bottom) = frame.face();
     fill(
         0.0,
         linear_gradient(
             180.0 + degrees,
-            linear_color_stop(brighten(gpui::rgb(0x353535), b), 0.0),
-            linear_color_stop(brighten(gpui::rgb(0x272727), b), 1.0),
+            linear_color_stop(top, 0.0),
+            linear_color_stop(bottom, 1.0),
         ),
         window,
     );

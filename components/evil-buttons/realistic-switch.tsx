@@ -8,6 +8,8 @@ import {
   useTransform,
 } from "motion/react"
 
+import { Button } from "@ui-sdk/react/button"
+
 import { cn } from "@/lib/utils"
 
 type RealisticSwitchSize = "sm" | "default" | "lg"
@@ -64,9 +66,9 @@ const SPRING = { stiffness: 520, damping: 30, mass: 0.6 }
 
 const TONES: Record<RealisticSwitchTone, string> = {
   light:
-    "[--hi:#ffffff] [--mid:#efeff2] [--lo:#d9d9df] [--well:#c9c9d1] [--well-lo:#aeaeb8] [--floor:rgb(20_20_40/0.35)] [--spill:0.35]",
-  dark: "[--hi:#3a3a40] [--mid:#26262b] [--lo:#18181b] [--well:#0d0d10] [--well-lo:#050506] [--floor:rgb(0_0_0/0.8)] [--spill:0.6]",
-  auto: "[--hi:#ffffff] [--mid:#efeff2] [--lo:#d9d9df] [--well:#c9c9d1] [--well-lo:#aeaeb8] [--floor:rgb(20_20_40/0.35)] [--spill:0.35] dark:[--hi:#3a3a40] dark:[--mid:#26262b] dark:[--lo:#18181b] dark:[--well:#0d0d10] dark:[--well-lo:#050506] dark:[--floor:rgb(0_0_0/0.8)] dark:[--spill:0.6]",
+    "[--hi:#ffffff] [--mid:#efeff2] [--lo:#d9d9df] [--well:#c9c9d1] [--well-lo:#aeaeb8] [--spill:0.35]",
+  dark: "[--hi:#3a3a40] [--mid:#26262b] [--lo:#18181b] [--well:#0d0d10] [--well-lo:#050506] [--spill:0.6]",
+  auto: "[--hi:#ffffff] [--mid:#efeff2] [--lo:#d9d9df] [--well:#c9c9d1] [--well-lo:#aeaeb8] [--spill:0.35] dark:[--hi:#3a3a40] dark:[--mid:#26262b] dark:[--lo:#18181b] dark:[--well:#0d0d10] dark:[--well-lo:#050506] dark:[--spill:0.6]",
 }
 
 const mix = (amount: number, toward: "white" | "black") =>
@@ -160,7 +162,7 @@ function RealisticSwitch({
   const lit = illuminated && checked
 
   return (
-    <button
+    <Button
       type="button"
       role="switch"
       aria-checked={checked}
@@ -198,9 +200,9 @@ function RealisticSwitch({
         className="relative block"
         style={{ width: em(SOCKET), height: em(SOCKET) }}
       >
-        {/* Socket: a moulded plate with a lit top edge and a soft drop shadow. */}
+        {/* Socket: a moulded plate. */}
         <span
-          className="absolute -inset-[0.3em] rounded-[1.05em] shadow-[0_0.08em_0.1em_rgb(0_0_0/0.18),0_0.5em_1em_-0.3em_var(--floor),inset_0_0.05em_0_rgb(255_255_255/0.6),inset_0_-0.06em_0_rgb(0_0_0/0.18)]"
+          className="absolute -inset-[0.3em] rounded-[1.05em]"
           style={{ background: "linear-gradient(to bottom, var(--hi), var(--mid) 50%, var(--lo))" }}
         />
         {/* The well the cap travels in: darker the deeper it goes. */}
@@ -290,7 +292,7 @@ function RealisticSwitch({
           </svg>
         </motion.span>
       </span>
-    </button>
+    </Button>
   )
 }
 

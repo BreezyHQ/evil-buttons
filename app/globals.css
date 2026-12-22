@@ -1,3 +1,5 @@
+/* UI SDK runtime styles; first so every other layer wins over them. */
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -9,8 +11,8 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono);
-  --font-pixel-display: var(--font-geist-pixel), ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains-mono), var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-chakra-petch), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-border: var(--border);
@@ -21,7 +23,7 @@
   --color-card: var(--card);
   --color-chrome: var(--chrome);
   --radius-lg: 0.75rem;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-chakra-petch), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -107,29 +109,31 @@
   --foreground: oklch(0.145 0 0);
   /* Surface around the docs content box: both sidebars sit on it. */
   --chrome: oklch(0.967 0 0);
-  /* The red of the logo's eyes. */
-  --brand: oklch(0.6 0.23 29);
+  /* Accent token, kept neutral: the site is monochrome. */
+  --brand: oklch(0.145 0 0);
+  /* Design-tool selection blue, matching the logo's eyes. */
+  --select: oklch(0.6 0.2 256);
   --chart-background: oklch(1 0 0);
-  --chart-foreground: oklch(0.145 0.004 285);
-  --chart-foreground-muted: oklch(0.55 0.014 260);
+  --chart-foreground: oklch(0.145 0 0);
+  --chart-foreground-muted: oklch(0.55 0 0);
   --chart-line-primary: var(--chart-1);
   --chart-line-secondary: var(--chart-2);
-  --chart-crosshair: oklch(0.4 0.1828 274.34);
+  --chart-crosshair: oklch(0.4 0 0);
   --chart-grid: oklch(0.9 0 0);
   --chart-brush-border: var(--chart-grid);
-  --chart-tooltip-background: oklch(0.21 0.006 285 / 0.8);
+  --chart-tooltip-background: oklch(0.21 0 0 / 0.8);
   --chart-tooltip-foreground: oklch(0.985 0 0);
-  --chart-tooltip-muted: oklch(0.65 0.01 260);
-  --chart-marker-background: oklch(0.97 0.005 260);
-  --chart-marker-border: oklch(0.85 0.01 260);
-  --chart-marker-foreground: oklch(0.3 0.01 260);
-  --chart-label: oklch(0.45 0.01 260);
-  --chart-scale-01: oklch(0.98 0.003 106);
-  --chart-scale-02: oklch(0.92 0.008 106);
-  --chart-scale-03: oklch(0.82 0.015 106);
-  --chart-scale-04: oklch(0.68 0.02 106);
-  --chart-scale-05: oklch(0.55 0.025 106);
-  --chart-scale-pattern-color: oklch(0.96 0.005 106);
+  --chart-tooltip-muted: oklch(0.65 0 0);
+  --chart-marker-background: oklch(0.97 0 0);
+  --chart-marker-border: oklch(0.85 0 0);
+  --chart-marker-foreground: oklch(0.3 0 0);
+  --chart-label: oklch(0.45 0 0);
+  --chart-scale-01: oklch(0.98 0 0);
+  --chart-scale-02: oklch(0.92 0 0);
+  --chart-scale-03: oklch(0.82 0 0);
+  --chart-scale-04: oklch(0.68 0 0);
+  --chart-scale-05: oklch(0.55 0 0);
+  --chart-scale-pattern-color: oklch(0.96 0 0);
 }
 
 .dark {
@@ -165,22 +169,23 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  --brand: oklch(0.66 0.23 32);
+  --brand: oklch(0.985 0 0);
+  --select: oklch(0.68 0.17 250);
   --chart-background: oklch(0.145 0 0);
   --chart-foreground: oklch(0.45 0 0);
-  --chart-foreground-muted: oklch(0.65 0.01 260);
+  --chart-foreground-muted: oklch(0.65 0 0);
   --chart-crosshair: oklch(0.45 0 0);
   --chart-grid: oklch(0.25 0 0);
   --chart-brush-border: var(--chart-grid);
-  --chart-marker-background: oklch(0.25 0.01 260);
-  --chart-marker-border: oklch(0.4 0.01 260);
+  --chart-marker-background: oklch(0.25 0 0);
+  --chart-marker-border: oklch(0.4 0 0);
   --chart-marker-foreground: oklch(0.9 0 0);
-  --chart-label: oklch(0.75 0.01 260);
-  --chart-scale-01: oklch(0.28 0.03 270);
-  --chart-scale-02: oklch(0.38 0.04 270);
-  --chart-scale-03: oklch(0.48 0.05 270);
-  --chart-scale-04: oklch(0.58 0.06 270);
-  --chart-scale-05: oklch(0.68 0.07 270);
+  --chart-label: oklch(0.75 0 0);
+  --chart-scale-01: oklch(0.28 0 0);
+  --chart-scale-02: oklch(0.38 0 0);
+  --chart-scale-03: oklch(0.48 0 0);
+  --chart-scale-04: oklch(0.58 0 0);
+  --chart-scale-05: oklch(0.68 0 0);
   --chart-scale-pattern-color: oklch(0.145 0 0);
 }
 
@@ -204,28 +209,32 @@
   }
 }
 
+/*
+ * The docs carry the landing shader's blue as their accent: the sidebar rail,
+ * section numbers, links, focus and the live-props sliders all read --brand.
+ */
+.docs-theme {
+  --brand: oklch(0.55 0.22 262);
+  --ring: color-mix(in oklch, var(--brand) 60%, transparent);
+}
+
+.dark .docs-theme {
+  --brand: oklch(0.7 0.16 255);
+}
+
 .docs-content {
   color: var(--foreground);
 }
 
-@keyframes docs-dot-swing {
-  0%,
-  100% {
-    transform: translateX(0) scale(1);
-  }
-  45% {
-    transform: translateX(-6px) scale(0.7);
-  }
-}
 
-.docs-dot-swing {
-  animation: docs-dot-swing 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .docs-dot-swing {
-    animation: none;
-  }
+/*
+ * Wraps live button previews. The site chrome uses Chakra Petch and JetBrains
+ * Mono, but the buttons should look the way they ship: inheriting a plain sans
+ * and rendering font-mono in Geist Mono.
+ */
+.button-stage {
+  --font-jetbrains-mono: var(--font-geist-mono);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 .docs-scroll {
@@ -254,7 +263,6 @@
   margin-top: 1.5rem;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
   background: var(--card);
 }
 
@@ -292,7 +300,7 @@
 .docs-content [data-rehype-pretty-code-figure] code {
   display: grid;
   min-width: 100%;
-  font-family: var(--font-geist-mono);
+  font-family: var(--font-jetbrains-mono), var(--font-geist-mono), ui-monospace, monospace;
 }
 
 .docs-content [data-rehype-pretty-code-figure] [data-line] {
@@ -331,11 +339,86 @@ html.dark .docs-content .shiki span {
   text-decoration: var(--shiki-dark-text-decoration) !important;
 }
 
+/*
+ * Chamfered corners: the 45-degree clipped corners of Chakra Petch, used
+ * instead of border-radius. --cut sets the corner size.
+ *
+ * .chamfer clips the element itself (for solid fills). .chamfer-frame draws a
+ * 1px outline: the element paints --frame and ::before paints --fill inset by
+ * 1px with a slightly smaller cut, so the diagonal edges keep the same weight.
+ * Box shadows are clipped too; put drop-shadow filters on a wrapper instead.
+ */
+.chamfer,
+.chamfer-frame {
+  --cut: 8px;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+
+.chamfer-frame {
+  --frame: var(--border);
+  --fill: var(--background);
+  position: relative;
+  isolation: isolate;
+  background: var(--frame);
+}
+
+.chamfer-frame::before {
+  --cut-in: max(0px, calc(var(--cut) - 0.41px));
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--fill);
+  clip-path: polygon(
+    var(--cut-in) 0,
+    calc(100% - var(--cut-in)) 0,
+    100% var(--cut-in),
+    100% calc(100% - var(--cut-in)),
+    calc(100% - var(--cut-in)) 100%,
+    var(--cut-in) 100%,
+    0 calc(100% - var(--cut-in)),
+    0 var(--cut-in)
+  );
+}
+
+/* The landing headline's selection box draws in shortly after load. */
+/* Uses `scale`, not `transform`, so it composes with the headline selection's
+   motion-driven translate instead of pinning it. */
+@keyframes select-in {
+  from {
+    opacity: 0;
+    scale: 1.04;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.select-box {
+  animation: select-in 450ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-box {
+    animation: none;
+  }
+}
+
 /* DialKit — match Evil Buttons page tokens and sharp corners */
 .dialkit-root {
   --dial-radius: 0;
   --dial-panel-offset-top: 5.5rem;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-chakra-petch), var(--font-geist-sans), system-ui, sans-serif;
 }
 
 .dialkit-panel[data-position="top-left"] {
@@ -426,38 +509,29 @@ html.dark .docs-content .shiki span {
 }
 
 /* DialKit inline (docs live preview) — rounded, raised controls */
+/*
+ * Docs live-props panel: flat. Each row is a square bordered box with a gap
+ * between rows; no rounded pills, bevels, inner shadows or gradients. The blue accent marks
+ * values (slider fill, handle, toggles, active segment).
+ */
 .dialkit-root[data-mode="inline"] {
-  --dial-radius: 10px;
+  --dial-radius: 0px;
   --dial-row-height: 38px;
-  --dial-row-gap: 8px;
+  --dial-row-gap: 6px;
   --dial-control-border: color-mix(in oklab, var(--foreground) 9%, transparent);
-  --dial-control-shadow:
-    0 1px 2px color-mix(in oklab, black 6%, transparent),
-    inset 0 1px 0 color-mix(in oklab, white 55%, transparent);
-  --dial-knob-shadow:
-    0 0 0 1px color-mix(in oklab, black 8%, transparent),
-    0 1px 3px color-mix(in oklab, black 18%, transparent),
-    0 2px 6px color-mix(in oklab, black 8%, transparent);
-  --dial-surface: color-mix(in oklab, var(--foreground) 3%, var(--background));
-  --dial-surface-hover: color-mix(in oklab, var(--foreground) 6%, var(--background));
+  --dial-knob-shadow: none;
+  --dial-surface: transparent;
+  --dial-surface-hover: color-mix(in oklab, var(--foreground) 4%, transparent);
   --dial-glass-bg: transparent;
-}
-
-.dialkit-root[data-mode="inline"][data-theme="dark"] {
-  --dial-control-border: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --dial-control-shadow:
-    0 1px 2px color-mix(in oklab, black 40%, transparent),
-    inset 0 1px 0 color-mix(in oklab, white 5%, transparent);
-  --dial-knob-shadow:
-    0 0 0 1px color-mix(in oklab, black 30%, transparent),
-    0 1px 3px color-mix(in oklab, black 50%, transparent),
-    0 2px 8px color-mix(in oklab, black 30%, transparent);
-  --dial-surface: color-mix(in oklab, var(--foreground) 5%, var(--background));
-  --dial-surface-hover: color-mix(in oklab, var(--foreground) 8%, var(--background));
+  --dial-focus-ring: color-mix(in oklab, var(--brand) 55%, transparent);
+  --dial-text-focus: var(--brand);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-panel-inner {
-  padding: 10px 14px 14px !important;
+  padding: 6px 16px 16px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
 }
 
 /* The docs header above the panel carries the title, reset and copy actions. */
@@ -474,13 +548,31 @@ html.dark .docs-content .shiki span {
     .dialkit-color-control,
     .dialkit-button
   ) {
-  border-radius: var(--dial-radius) !important;
-  box-shadow:
-    0 0 0 1px var(--dial-control-border),
-    var(--dial-control-shadow);
-  transition:
-    background 0.15s,
-    box-shadow 0.15s;
+  /* Chamfered like the rest of the site: clip the corners, then redraw the
+     border along each diagonal so the outline stays unbroken. */
+  --row-cut: 6px;
+  border-radius: 0 !important;
+  background-color: transparent;
+  background-image:
+    linear-gradient(to bottom right, transparent calc(50% - 0.6px), var(--dial-control-border) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom left, transparent calc(50% - 0.6px), var(--dial-control-border) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom left, transparent calc(50% - 0.6px), var(--dial-control-border) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.6px), var(--dial-control-border) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px));
+  background-size: var(--row-cut) var(--row-cut);
+  background-position: top left, top right, bottom left, bottom right;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px var(--dial-control-border);
+  clip-path: polygon(
+    var(--row-cut) 0,
+    calc(100% - var(--row-cut)) 0,
+    100% var(--row-cut),
+    100% calc(100% - var(--row-cut)),
+    calc(100% - var(--row-cut)) 100%,
+    var(--row-cut) 100%,
+    0 calc(100% - var(--row-cut)),
+    0 var(--row-cut)
+  );
+  transition: background-color 0.15s;
 }
 
 .dialkit-root[data-mode="inline"] :is(
@@ -490,81 +582,72 @@ html.dark .docs-content .shiki span {
     .dialkit-text-control,
     .dialkit-button
   ):hover {
-  background: var(--dial-surface-hover);
+  background-color: var(--dial-surface-hover);
 }
 
-/* Slider: soft gradient fill and a raised pill handle */
 .dialkit-root[data-mode="inline"] .dialkit-slider-fill {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--foreground) 7%, transparent),
-    color-mix(in oklab, var(--foreground) 10%, transparent)
-  );
+  background: color-mix(in oklab, var(--brand) 16%, transparent);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-slider-active .dialkit-slider-fill {
-  background: color-mix(in oklab, var(--foreground) 13%, transparent);
+  background: color-mix(in oklab, var(--brand) 24%, transparent);
+}
+
+.dialkit-root[data-mode="inline"] .dialkit-slider-hashmark {
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+}
+
+.dialkit-root[data-mode="inline"] .dialkit-slider-active .dialkit-slider-hashmark {
+  background: color-mix(in oklab, var(--brand) 45%, transparent);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-slider-handle {
-  width: 6px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--background);
-  box-shadow: var(--dial-knob-shadow);
+  width: 2px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--brand);
+  box-shadow: none;
 }
 
-/* Toggle: rounded track with a lifted thumb */
 .dialkit-root[data-mode="inline"] .dialkit-toggle-track {
-  border-radius: 999px;
-  box-shadow: inset 0 1px 2px color-mix(in oklab, black 12%, transparent);
+  border-radius: 0;
+  box-shadow: none;
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-toggle[data-checked="true"] .dialkit-toggle-track {
-  background: var(--foreground);
+  background: var(--brand);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-toggle-thumb {
-  border-radius: 999px !important;
+  border-radius: 0 !important;
   background: var(--background);
-  box-shadow: var(--dial-knob-shadow);
+  box-shadow: none;
 }
 
-.dialkit-root[data-mode="inline"] :is(
-    .dialkit-select-content,
-    .dialkit-preset-item
-  ) {
-  border-radius: calc(var(--dial-radius) - 2px) !important;
+.dialkit-root[data-mode="inline"] :is(.dialkit-select-content, .dialkit-preset-item) {
+  border-radius: 0 !important;
 }
 
-/* Segmented (Off / On): recessed track with a raised active pill */
 .dialkit-root[data-mode="inline"] .dialkit-segmented {
   gap: 0;
-  padding: 2px;
-  border-radius: 8px;
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-  box-shadow: inset 0 1px 2px color-mix(in oklab, black 8%, transparent);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--dial-control-border);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-labeled-control .dialkit-segmented {
-  margin-right: -4px;
+  margin-right: 0;
 }
 
-.dialkit-root[data-mode="inline"] .dialkit-segmented-pill {
-  top: 2px;
-  bottom: 2px;
-  border-radius: 6px;
-  background: var(--background);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
-    0 1px 2px color-mix(in oklab, black 12%, transparent);
-}
-
+.dialkit-root[data-mode="inline"] .dialkit-segmented-pill,
 .dialkit-root[data-mode="inline"][data-theme="dark"] .dialkit-segmented-pill {
-  background: color-mix(in oklab, var(--foreground) 14%, var(--background));
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, black 30%, transparent),
-    0 1px 2px color-mix(in oklab, black 40%, transparent);
+  top: 0;
+  bottom: 0;
+  border-radius: 0;
+  background: color-mix(in oklab, var(--brand) 14%, transparent);
+  box-shadow: none;
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-segmented-button {
@@ -574,71 +657,17 @@ html.dark .docs-content .shiki span {
   line-height: 18px;
 }
 
-/* Brand accents: the live props panel wears the site red. */
-.dialkit-root[data-mode="inline"] {
-  --dial-focus-ring: color-mix(in oklab, var(--brand) 55%, transparent);
-  --dial-text-focus: var(--brand);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-slider-fill {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, var(--brand) 14%, transparent),
-    color-mix(in oklab, var(--brand) 22%, transparent)
-  );
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-slider-active .dialkit-slider-fill {
-  background: color-mix(in oklab, var(--brand) 28%, transparent);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-slider-active .dialkit-slider-hashmark {
-  background: color-mix(in oklab, var(--brand) 45%, transparent);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-slider-handle {
-  background: var(--brand);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--brand) 60%, black),
-    0 1px 3px color-mix(in oklab, var(--brand) 40%, transparent),
-    0 2px 8px color-mix(in oklab, var(--brand) 25%, transparent);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-toggle[data-checked="true"] .dialkit-toggle-track {
-  background: var(--brand);
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-segmented-pill,
-.dialkit-root[data-mode="inline"][data-theme="dark"] .dialkit-segmented-pill {
-  background: color-mix(in oklab, var(--brand) 14%, var(--background));
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--brand) 35%, transparent),
-    0 1px 2px color-mix(in oklab, var(--brand) 20%, transparent);
-}
-
 .dialkit-root[data-mode="inline"] .dialkit-segmented-button[data-active="true"] {
   color: var(--brand);
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-button:hover {
   color: var(--brand);
-  background: color-mix(in oklab, var(--brand) 8%, var(--background));
-}
-
-.dialkit-root[data-mode="inline"] .dialkit-button:active {
-  background: color-mix(in oklab, var(--brand) 14%, var(--background));
-}
-
-/* The docs frame already draws the border; drop the panel's own chrome. */
-.dialkit-root[data-mode="inline"] .dialkit-panel-inner {
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
 }
 
 .dialkit-root[data-mode="inline"] .dialkit-color-swatch {
-  border-radius: 6px !important;
-  box-shadow: var(--dial-knob-shadow);
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--dial-control-border);
 }
 
 /* Select menu: solid popover surface; the panel itself stays transparent */
@@ -649,7 +678,7 @@ html.dark .docs-content .shiki span {
   padding: 4px;
   background: var(--popover);
   border: 1px solid var(--dial-control-border);
-  border-radius: var(--dial-radius);
+  border-radius: 0;
   box-shadow:
     0 4px 12px color-mix(in oklab, black 8%, transparent),
     0 12px 32px color-mix(in oklab, black 10%, transparent);
@@ -677,37 +706,3 @@ html.dark .docs-content .shiki span {
   color: var(--dial-text-primary);
 }
 
-/*
- * Landing backdrop, built only from theme tokens: the page background under a
- * faint foreground grid, warming into brand-red bands along the bottom. The
- * same mixes work in both themes because they follow --background.
- */
-.landing-bg {
-  --landing-grid: color-mix(in oklch, var(--foreground) 4%, transparent);
-  --landing-band-1: color-mix(in oklch, var(--brand) 8%, var(--background));
-  --landing-band-2: color-mix(in oklch, var(--brand) 18%, var(--background));
-  --landing-band-3: color-mix(in oklch, var(--brand) 30%, var(--background));
-
-  background-color: var(--background);
-  background-image:
-    linear-gradient(to right, var(--landing-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--landing-grid) 1px, transparent 1px),
-    radial-gradient(
-      120% 60% at 50% 100%,
-      transparent 55%,
-      color-mix(in oklch, var(--background) 60%, transparent) 100%
-    ),
-    linear-gradient(
-      to bottom,
-      var(--background) 0%,
-      var(--background) 58%,
-      var(--landing-band-1) 72%,
-      var(--landing-band-2) 86%,
-      var(--landing-band-3) 100%
-    );
-  background-size:
-    4px 4px,
-    4px 4px,
-    100% 100%,
-    100% 100%;
-}

@@ -11,13 +11,13 @@ use gpui::{
     App, Bounds, BoxShadow, ClickEvent, Context, Corners, ElementId, FocusHandle, FontWeight, Hsla,
     InteractiveElement, IntoElement, MouseButton, MouseMoveEvent, ParentElement, PathBuilder,
     Pixels, Point, RenderOnce, SharedString, StatefulInteractiveElement, Styled, TextRun, Window,
-    WindowAppearance, canvas, div, point, prelude::FluentBuilder, px,
+    canvas, div, point, prelude::FluentBuilder, px,
 };
 use std::{cell::Cell, f32::consts::PI, rc::Rc};
 
 use crate::interaction::{ClickHandler, Pressable, wire};
 use crate::motion::{Instant, Spring, SpringConfig};
-use crate::surface::rgb_a;
+use crate::surface::{page_is_dark, rgb_a};
 
 // Autopilot gains: a slightly underdamped spring, so the craft overshoots the
 // pointer and fires its opposite jets to brake.
@@ -582,9 +582,7 @@ struct Palette {
     muted: Hsla,
     jet: Hsla,
     smoke: Hsla,
-    valve_shade: Hsla,
     ring: Hsla,
-    dark: bool,
 }
 
 fn palette(dark: bool) -> Palette {
@@ -596,9 +594,7 @@ fn palette(dark: bool) -> Palette {
             muted: rgb_a(0x262626, 1.0),
             jet: rgb_a(0xe2e8f0, 0.65),
             smoke: rgb_a(0xe2e8f0, 0.55),
-            valve_shade: rgb_a(0x000000, 0.5),
             ring: rgb_a(0x737373, 1.0),
-            dark,
         }
     } else {
         Palette {
@@ -608,9 +604,7 @@ fn palette(dark: bool) -> Palette {
             muted: rgb_a(0xf5f5f5, 1.0),
             jet: rgb_a(0x94a3b8, 0.6),
             smoke: rgb_a(0x94a3b8, 0.6),
-            valve_shade: rgb_a(0x000000, 0.12),
             ring: rgb_a(0xa1a1a1, 1.0),
-            dark,
         }
     }
 }
@@ -659,10 +653,7 @@ impl RenderOnce for ThrusterButton {
                 }
             });
 
-        let dark = self.dark.unwrap_or(matches!(
-            window.appearance(),
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        ));
+        let dark = self.dark.unwrap_or_else(|| page_is_dark(window, cx));
         let colors = palette(dark);
         let now = Instant::now();
         let disabled = self.disabled;
@@ -948,11 +939,6 @@ fn paint_scene(
         };
         fill(&nozzle(&body(0.0)), dim(colors.border), window);
         fill(&nozzle(&body(1.0)), dim(colors.muted), window);
-        fill(
-            &nozzle(&[(-3.0, 3.0), (3.0, 3.0), (3.0, 4.0), (-3.0, 4.0)]),
-            dim(colors.valve_shade),
-            window,
-        );
     }
 
     // The button, scaled by the tap spring around the craft centre.
@@ -970,20 +956,6 @@ fn paint_scene(
             window,
         );
     }
-    // Soft drop shadow, faked with a few widening layers (CSS blur can't rotate here).
-    let shadow_layers: &[(f32, f32, f32)] = if colors.dark {
-        &[(2.0, 1.0, 0.06), (1.0, 1.0, 0.12), (0.0, 1.0, 0.2)]
-    } else {
-        &[(3.0, 2.0, 0.025), (1.5, 1.0, 0.03), (0.0, 1.0, 0.04)]
-    };
-    for &(grow, dy, alpha) in shadow_layers {
-        let local: Vec<(f32, f32)> =
-            rounded_rect(bw + grow * 2.0, bh + grow * 2.0, RADIUS * s + grow)
-                .into_iter()
-                .map(|(x, y)| (x, y + dy))
-                .collect();
-        fill(&craft(&local), dim(rgb_a(0x000000, alpha)), window);
-    }
     fill(
         &craft(&rounded_rect(bw, bh, RADIUS * s)),
         dim(colors.border),
@@ -998,15 +970,6 @@ fn paint_scene(
         dim(colors.background),
         window,
     );
-    if colors.dark {
-        // inset 0 1px 0 white/5: a hairline just inside the top border.
-        let (x0, x1, y0) = (-bw / 2.0 + RADIUS * s, bw / 2.0 - RADIUS * s, -bh / 2.0 + s);
-        fill(
-            &craft(&[(x0, y0), (x1, y0), (x1, y0 + s), (x0, y0 + s)]),
-            dim(rgb_a(0xffffff, 0.05)),
-            window,
-        );
-    }
 
     // Label: each glyph is placed along the banked baseline (GPUI can't rotate
     // glyph bitmaps, so letters stay upright while the line tilts with the craft).

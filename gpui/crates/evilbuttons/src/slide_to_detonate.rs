@@ -14,12 +14,14 @@ use std::{cell::Cell, rc::Rc};
 
 use crate::icons::{Icon, paint_icon};
 use crate::motion::{Duration, Easing, Instant, Transition};
-use crate::surface::{brighten, ms, rgb_a};
+use crate::surface::{brighten, ms, page_is_dark, rgb_a, shadow};
 
-/// Surface style: a recessed dark groove or a light one.
+/// Surface style: a dark groove or a light one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SlideToDetonateVariant {
+    /// Dark on a light page, light on a dark one.
     #[default]
+    Auto,
     Dark,
     Light,
 }
@@ -55,7 +57,7 @@ impl SlideToDetonate {
             reset_after: ms(1600),
             resistance: 0.35,
             smoothness: 0.4,
-            variant: SlideToDetonateVariant::Dark,
+            variant: SlideToDetonateVariant::Auto,
             disabled: false,
             on_confirm: None,
         }
@@ -93,7 +95,7 @@ impl SlideToDetonate {
         self
     }
 
-    /// Dark (default) or light groove.
+    /// Follow the page (default), or keep a dark or light groove.
     pub fn variant(mut self, variant: SlideToDetonateVariant) -> Self {
         self.variant = variant;
         self
@@ -378,48 +380,66 @@ impl SlideState {
     }
 }
 
+/// Colours for one surface variant.
+#[derive(Clone, Copy)]
 struct Look {
     track_bg: Hsla,
+    track_hairline: Hsla,
     trail_from: Hsla,
     trail_to: Hsla,
     trail_to_armed: Hsla,
     handle_top: Hsla,
     handle_bottom: Hsla,
+    /// Resting, then armed.
+    handle_hairline: [Hsla; 2],
+    /// The rim just inside the hairline once armed.
+    armed_rim: Hsla,
     text: Hsla,
     text_lit: Hsla,
     shimmer: u32,
     ring: Hsla,
-    ring_offset: Hsla,
 }
 
 impl Look {
-    fn new(variant: SlideToDetonateVariant) -> Self {
+    fn new(variant: SlideToDetonateVariant, dark_page: bool) -> Self {
         match variant {
-            SlideToDetonateVariant::Dark => Self {
+            SlideToDetonateVariant::Auto if dark_page => Self {
+                track_bg: gpui::rgb(0xe5e5e5).into(),
+                track_hairline: rgb_a(0xffffff, 0.9),
+                trail_to: rgb_a(0x000000, 0.1),
+                trail_to_armed: rgb_a(0x000000, 0.18),
+                ring: rgb_a(0x000000, 0.4),
+                ..Self::new(SlideToDetonateVariant::Light, dark_page)
+            },
+            SlideToDetonateVariant::Auto | SlideToDetonateVariant::Dark => Self {
                 track_bg: gpui::rgb(0x1c1c1c).into(),
+                track_hairline: rgb_a(0x000000, 0.9),
                 trail_from: rgb_a(0xffffff, 0.0),
                 trail_to: rgb_a(0xffffff, 0.12),
                 trail_to_armed: rgb_a(0xffffff, 0.2),
                 handle_top: gpui::rgb(0x3a3a3a).into(),
                 handle_bottom: gpui::rgb(0x2a2a2a).into(),
+                handle_hairline: [rgb_a(0x000000, 0.9); 2],
+                armed_rim: rgb_a(0xffffff, 0.18),
                 text: rgb_a(0xfafafa, 0.7),
                 text_lit: rgb_a(0xfafafa, 1.0),
                 shimmer: 0xfafafa,
                 ring: rgb_a(0xffffff, 0.4),
-                ring_offset: gpui::rgb(0x1c1c1c).into(),
             },
             SlideToDetonateVariant::Light => Self {
                 track_bg: gpui::rgb(0xf5f5f5).into(),
+                track_hairline: rgb_a(0x000000, 0.08),
                 trail_from: rgb_a(0x000000, 0.0),
                 trail_to: rgb_a(0x000000, 0.08),
                 trail_to_armed: rgb_a(0x000000, 0.14),
                 handle_top: gpui::rgb(0xffffff).into(),
                 handle_bottom: gpui::rgb(0xfafafa).into(),
+                handle_hairline: [rgb_a(0x000000, 0.1), rgb_a(0x000000, 0.22)],
+                armed_rim: transparent_black(),
                 text: gpui::rgb(0x737373).into(),
                 text_lit: gpui::rgb(0x171717).into(),
                 shimmer: 0x171717,
                 ring: rgb_a(0x000000, 0.25),
-                ring_offset: gpui::rgb(0xf5f5f5).into(),
             },
         }
     }
@@ -440,60 +460,13 @@ fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     .into()
 }
 
-/// A CSS box-shadow (GPUI's blur radius is the gaussian sigma, half of CSS's).
-fn shadow(x: f32, y: f32, blur: f32, spread: f32, color: Hsla, inset: bool) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(x), px(y)),
-        blur_radius: px(blur / 2.0),
-        spread_radius: px(spread),
-        inset,
-    }
-}
-
-/// Lerps two equally long shadow lists.
-fn shadows(rest: &[BoxShadow], lit: &[BoxShadow], t: f32) -> Vec<BoxShadow> {
-    rest.iter()
-        .zip(lit)
-        .map(|(a, b)| BoxShadow {
-            color: mix(a.color, b.color, t),
-            offset: point(
-                px(lerp(a.offset.x.as_f32(), b.offset.x.as_f32(), t)),
-                px(lerp(a.offset.y.as_f32(), b.offset.y.as_f32(), t)),
-            ),
-            blur_radius: px(lerp(a.blur_radius.as_f32(), b.blur_radius.as_f32(), t)),
-            spread_radius: px(lerp(a.spread_radius.as_f32(), b.spread_radius.as_f32(), t)),
-            inset: a.inset,
-        })
-        .collect()
-}
-
-fn paint_track(bounds: Bounds<Pixels>, variant: SlideToDetonateVariant, window: &mut Window) {
-    let look = Look::new(variant);
+fn paint_track(bounds: Bounds<Pixels>, look: Look, window: &mut Window) {
     let radii = Corners::all(bounds.size.height / 2.0);
-    let (drop, inset) = match variant {
-        SlideToDetonateVariant::Dark => (
-            vec![
-                shadow(0.0, 1.0, 0.0, 0.0, rgb_a(0xffffff, 0.04), false),
-                shadow(0.0, 0.0, 0.0, 1.0, rgb_a(0x000000, 0.9), false),
-            ],
-            vec![
-                shadow(0.0, 2.0, 6.0, 0.0, rgb_a(0x000000, 0.5), true),
-                shadow(0.0, 0.0, 0.0, 1.0, rgb_a(0xffffff, 0.05), true),
-            ],
-        ),
-        SlideToDetonateVariant::Light => (
-            vec![
-                shadow(0.0, 1.0, 0.0, 0.0, rgb_a(0xffffff, 0.9), false),
-                shadow(0.0, 0.0, 0.0, 1.0, rgb_a(0x000000, 0.08), false),
-            ],
-            vec![
-                shadow(0.0, 0.0, 0.0, 1.0, rgb_a(0x000000, 0.02), true),
-                shadow(0.0, 1.0, 3.0, 0.0, rgb_a(0x000000, 0.08), true),
-            ],
-        ),
-    };
-    window.paint_drop_shadows(bounds, radii, &drop);
+    window.paint_drop_shadows(
+        bounds,
+        radii,
+        &[shadow(0.0, 0.0, 0.0, 1.0, look.track_hairline, false)],
+    );
     window.paint_quad(quad(
         bounds,
         radii,
@@ -502,18 +475,17 @@ fn paint_track(bounds: Bounds<Pixels>, variant: SlideToDetonateVariant, window: 
         transparent_black(),
         Default::default(),
     ));
-    window.paint_inset_shadows(bounds, radii, &inset);
 }
 
 #[derive(Clone, Copy)]
 struct HandleFrame {
-    variant: SlideToDetonateVariant,
+    look: Look,
     glow: f32,
     brightness: f32,
     focus_visible: bool,
     success: bool,
     icon_color: Hsla,
-    /// The track, whose rounded ends clip the handle's shadows and glow.
+    /// The track, whose rounded ends clip the handle's hairline.
     track: Option<Bounds<Pixels>>,
 }
 
@@ -549,7 +521,7 @@ fn paint_clipped_shadows(
 }
 
 fn paint_handle(bounds: Bounds<Pixels>, f: HandleFrame, window: &mut Window) {
-    let look = Look::new(f.variant);
+    let look = f.look;
     let radii = Corners::all(bounds.size.height / 2.0);
     if f.focus_visible {
         window.paint_drop_shadows(
@@ -557,56 +529,13 @@ fn paint_handle(bounds: Bounds<Pixels>, f: HandleFrame, window: &mut Window) {
             radii,
             &[
                 shadow(0.0, 0.0, 0.0, 4.0, look.ring, false),
-                shadow(0.0, 0.0, 0.0, 2.0, look.ring_offset, false),
+                shadow(0.0, 0.0, 0.0, 2.0, look.track_bg, false),
             ],
         );
     }
-    let black = |a: f32| rgb_a(0x000000, a);
-    let white = |a: f32| rgb_a(0xffffff, a);
-    let (drop, inset) = match f.variant {
-        SlideToDetonateVariant::Dark => (
-            shadows(
-                &[
-                    shadow(0.0, 4.0, 10.0, -2.0, black(0.5), false),
-                    shadow(0.0, 1.0, 2.0, 0.0, black(0.3), false),
-                    shadow(0.0, 0.0, 0.0, 1.0, black(0.9), false),
-                ],
-                &[
-                    shadow(0.0, 0.0, 16.0, -2.0, white(0.35), false),
-                    shadow(0.0, 1.0, 2.0, 0.0, black(0.3), false),
-                    shadow(0.0, 0.0, 0.0, 1.0, black(0.9), false),
-                ],
-                f.glow,
-            ),
-            shadows(
-                &[
-                    shadow(0.0, 1.0, 0.0, 0.0, white(0.16), true),
-                    shadow(0.0, 0.0, 0.0, 1.0, white(0.06), true),
-                ],
-                &[
-                    shadow(0.0, 1.0, 0.0, 0.0, white(0.2), true),
-                    shadow(0.0, 0.0, 0.0, 1.0, white(0.18), true),
-                ],
-                f.glow,
-            ),
-        ),
-        SlideToDetonateVariant::Light => (
-            shadows(
-                &[
-                    shadow(0.0, 4.0, 10.0, -2.0, black(0.12), false),
-                    shadow(0.0, 1.0, 2.0, 0.0, black(0.1), false),
-                    shadow(0.0, 0.0, 0.0, 1.0, black(0.1), false),
-                ],
-                &[
-                    shadow(0.0, 0.0, 14.0, -2.0, black(0.22), false),
-                    shadow(0.0, 1.0, 2.0, 0.0, black(0.12), false),
-                    shadow(0.0, 0.0, 0.0, 1.0, black(0.22), false),
-                ],
-                f.glow,
-            ),
-            vec![shadow(0.0, 1.0, 0.0, 0.0, white(1.0), true)],
-        ),
-    };
+    let [rest, armed] = look.handle_hairline;
+    let hairline = brighten(mix(rest, armed, f.glow), f.brightness);
+    let drop = [shadow(0.0, 0.0, 0.0, 1.0, hairline, false)];
     paint_clipped_shadows(bounds, radii, &drop, f.track, window);
     window.paint_quad(quad(
         bounds,
@@ -620,7 +549,18 @@ fn paint_handle(bounds: Bounds<Pixels>, f: HandleFrame, window: &mut Window) {
         transparent_black(),
         Default::default(),
     ));
-    window.paint_inset_shadows(bounds, radii, &inset);
+    window.paint_inset_shadows(
+        bounds,
+        radii,
+        &[shadow(
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            look.armed_rim.opacity(f.glow),
+            true,
+        )],
+    );
 
     let icon = Bounds::centered_at(bounds.center(), gpui::size(px(16.0), px(16.0)));
     if f.success {
@@ -809,8 +749,7 @@ impl RenderOnce for SlideToDetonate {
             window.request_animation_frame();
         }
 
-        let variant = self.variant;
-        let look = Look::new(variant);
+        let look = Look::new(self.variant, page_is_dark(window, cx));
         let progress = if range > 0.0 {
             (x / range).clamp(0.0, 1.0)
         } else {
@@ -833,7 +772,7 @@ impl RenderOnce for SlideToDetonate {
             trail_to.opacity(trail_opacity),
         );
         let handle_frame = HandleFrame {
-            variant,
+            look,
             glow,
             brightness,
             focus_visible,
@@ -864,7 +803,7 @@ impl RenderOnce for SlideToDetonate {
                 canvas(
                     move |bounds, _, _| bounds_cell.set(Some(bounds)),
                     move |bounds, _, window, _| {
-                        paint_track(bounds, variant, window);
+                        paint_track(bounds, look, window);
                         if !dragging {
                             return;
                         }

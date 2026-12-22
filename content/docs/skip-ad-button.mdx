@@ -1,0 +1,65 @@
+---
+title: SkipAdButton
+description: "A YouTube-style skip button with a countdown. Click it, and there is one more ad."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <SkipAdButton resetAfter={2000} />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/skip-ad-button</Cmd>
+
+## Usage
+
+```tsx
+import { SkipAdButton } from "@/components/evil-buttons/skip-ad-button";
+
+export function ButtonDemo() {
+  return <SkipAdButton onSkip={() => console.log("Finally")} />;
+}
+```
+
+## Variants
+
+### Merciful
+
+One short ad, and it really skips.
+
+<PreviewCard>
+  <SkipAdButton seconds={3} ads={1} resetAfter={2000} />
+</PreviewCard>
+
+### Cruel
+
+Five ads in a row.
+
+<PreviewCard>
+  <SkipAdButton seconds={2} ads={5} moreLabel="Just one more" resetAfter={2000} />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Label once the ad can be skipped. Falls back to `label`. |
+| `seconds` | `number` | `5` | Seconds to wait before each ad can be skipped. |
+| `ads` | `number` | `2` | How many ads there really are. |
+| `label` | `React.ReactNode` | `"Skip ad"` | Label once the ad can be skipped. |
+| `waitLabel` | `React.ReactNode` | `"Skip in"` | Label in front of the countdown. |
+| `moreLabel` | `React.ReactNode` | `"One more ad"` | Label shown when there is another ad. |
+| `skippedLabel` | `React.ReactNode` | `"Skipped"` | Label once the last ad is gone. |
+| `resetAfter` | `number` | - | Milliseconds before it starts over. Leave it out to stay skipped. |
+| `onSkip` | `() => void` | - | Fired when the last ad is skipped. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- The countdown starts as soon as the button is on the page.
+- `onClick` fires on every click, and `onSkip` only when it really skips.

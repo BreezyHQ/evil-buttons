@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion, useReducedMotion, type Transition } from "motion/react";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export type MoviePassVariant = "tilt" | "snap";
@@ -50,7 +51,23 @@ const cornerNotchMask = [
   `radial-gradient(circle ${NOTCH}px at 100% 100%, transparent ${NOTCH}px, black ${NOTCH + 0.5}px)`,
 ].join(", ");
 
+/** The same outline as a path. Masks leave a faint line at the cut corners once the halves tilt; this doesn't, where `shape()` is supported. */
+const far = `calc(100% - ${NOTCH}px)`;
+const notchPath = [
+  `shape(from ${NOTCH}px 0`,
+  `hline to ${far}`,
+  `arc to 100% ${NOTCH}px of ${NOTCH}px ccw`,
+  `vline to ${far}`,
+  `arc to ${far} 100% of ${NOTCH}px ccw`,
+  `hline to ${NOTCH}px`,
+  `arc to 0 ${far} of ${NOTCH}px ccw`,
+  `vline to ${NOTCH}px`,
+  `arc to ${NOTCH}px 0 of ${NOTCH}px ccw`,
+  "close)",
+].join(", ");
+
 const notchStyle: React.CSSProperties = {
+  clipPath: notchPath,
   WebkitMaskImage: cornerNotchMask,
   maskImage: cornerNotchMask,
   WebkitMaskRepeat: "no-repeat",
@@ -123,8 +140,8 @@ export const MoviePassButton = React.forwardRef<
 
     React.useEffect(() => clearTimer, [clearTimer]);
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (event.defaultPrevented) return;
 
       clearTimer();
@@ -153,7 +170,7 @@ export const MoviePassButton = React.forwardRef<
         : MEND;
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         onClick={handleClick}
@@ -162,12 +179,12 @@ export const MoviePassButton = React.forwardRef<
         aria-pressed={resetDelay === null ? torn : undefined}
         style={style}
         className={cn(
-          "group relative inline-flex h-11 cursor-pointer items-stretch bg-transparent p-0 text-sm font-medium text-neutral-50 outline-none select-none",
-          // The halves are masked for the notches, which clips box-shadow, so the hairline ring and soft drop are drop-shadows that follow the ticket's outline.
-          "[filter:drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))_drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))_drop-shadow(0_1px_1px_rgb(0_0_0/0.25))_drop-shadow(0_4px_5px_rgb(0_0_0/0.25))]",
+          "group relative inline-flex h-11 cursor-pointer items-stretch bg-transparent p-0 text-sm font-medium text-neutral-50 outline-none select-none dark:text-neutral-900",
+          // The halves are masked for the notches, which clips box-shadow, so the hairline ring is a drop-shadow that follows the ticket's outline.
+          "[filter:drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))_drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))] dark:[filter:none]",
           "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]",
           // Press eases in fast and settles the drop; release springs back on the slower base curve.
-          "active:scale-[0.97] active:duration-100 active:ease-out active:[filter:drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))_drop-shadow(0_0_0.5px_rgb(0_0_0/0.9))_drop-shadow(0_0_1px_rgb(0_0_0/0.2))_drop-shadow(0_1px_1.5px_rgb(0_0_0/0.2))] motion-reduce:active:scale-100",
+          "active:scale-[0.97] active:duration-100 active:ease-out motion-reduce:active:scale-100",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:pointer-events-none disabled:opacity-50",
           className,
@@ -179,7 +196,7 @@ export const MoviePassButton = React.forwardRef<
           animate={pose.main}
           transition={transition}
           style={{ ...notchStyle, transformOrigin: "100% 100%" }}
-          className="flex items-center px-6 bg-linear-to-b from-[#353535] to-[#272727] shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[filter] duration-300 group-hover:brightness-110 group-active:brightness-95"
+          className="flex items-center px-6 bg-linear-to-b from-[#353535] to-[#272727] transition-[filter] duration-300 group-hover:brightness-110 group-active:brightness-95 dark:from-white dark:to-neutral-200 dark:group-hover:brightness-95 dark:group-active:brightness-90"
         >
           {children}
         </motion.span>
@@ -189,13 +206,13 @@ export const MoviePassButton = React.forwardRef<
           animate={pose.stub}
           transition={transition}
           style={{ ...notchStyle, transformOrigin: "0% 100%" }}
-          className="relative flex min-w-12 items-center justify-center px-3 font-mono text-xs text-neutral-50/70 bg-linear-to-b from-[#353535] to-[#272727] shadow-[inset_0_1px_0_rgb(255_255_255/0.14)] transition-[filter] duration-300 group-hover:brightness-110 group-active:brightness-95"
+          className="relative flex min-w-12 items-center justify-center px-3 font-mono text-xs text-neutral-50/70 bg-linear-to-b from-[#353535] to-[#272727] transition-[filter] duration-300 group-hover:brightness-110 group-active:brightness-95 dark:text-neutral-900/70 dark:from-white dark:to-neutral-200 dark:group-hover:brightness-95 dark:group-active:brightness-90"
         >
           {/* Perforation along the tear line. */}
           <span className="absolute inset-y-2 left-0 w-px bg-[linear-gradient(to_bottom,currentColor_50%,transparent_50%)] bg-size-[1px_5px] opacity-40" />
           {stub}
         </motion.span>
-      </button>
+      </Button>
     );
   },
 );

@@ -1,0 +1,75 @@
+---
+title: GetButton
+description: "An App Store-style download button. The pill folds into a progress ring that almost finishes, slips back, and then opens up again."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="get-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::GetButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            GetButton::new("get")
+                .on_ready(|_, _| println!("downloaded"))
+                .on_open(|_, _| println!("open")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <GpuiPreview demo="get-button" variant="custom-labels" />
+</PreviewCard>
+
+```rust
+GetButton::new("install")
+    .label("Install")
+    .open_label("Launch")
+    .reset_after(Duration::from_millis(2500))
+```
+
+## Props
+
+`GetButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"GET"` | Label before the download. |
+| `open_label(s)` | `impl Into<SharedString>` | `"OPEN"` | Label once it has finished. |
+| `progress(p)` | `f32` | - | Real progress from 0 to 1. Leave it out to play a pretend download. |
+| `duration(d)` | `Duration` | `3200ms` | Length of the pretend download. |
+| `reset_after(d)` | `Duration` | - | Time before it goes back to the start. Leave it out to stay on `open_label`. |
+| `on_get(f)` | `Fn(&mut Window, &mut App)` | - | Fired when the download starts. |
+| `on_cancel(f)` | `Fn(&mut Window, &mut App)` | - | Fired when a click cancels the download. |
+| `on_ready(f)` | `Fn(&mut Window, &mut App)` | - | Fired when the download has finished. |
+| `on_open(f)` | `Fn(&mut Window, &mut App)` | - | Fired on click once it has finished. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired on every click, first. Call `window.prevent_default()` to stop the rest. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Pass `progress` for a real download. Then the ring only shows the truth.
+- Clicking the ring cancels the download.

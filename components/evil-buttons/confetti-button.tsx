@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import confetti from "canvas-confetti";
+import { Button } from "@ui-sdk/react/button";
 import { cn } from "@/lib/utils";
 
 export interface ConfettiButtonProps
@@ -75,8 +76,8 @@ export const ConfettiButton = React.forwardRef<HTMLButtonElement, ConfettiButton
 
     React.useEffect(() => () => window.clearTimeout(fireTimerRef.current), []);
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event as React.MouseEvent<HTMLButtonElement>);
       if (disabled || event.defaultPrevented) return;
 
       burstFromElement(event.currentTarget, { particleCount, spread, startVelocity, colors });
@@ -87,19 +88,19 @@ export const ConfettiButton = React.forwardRef<HTMLButtonElement, ConfettiButton
     };
 
     return (
-      <button
+      <Button
         ref={ref}
         type={type}
         disabled={disabled}
         data-firing={firing || undefined}
         onClick={handleClick}
         className={cn(
-          "group/confetti inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none",
-          // Graded dark surface: dark outer hairline, faint inner ring, top highlight, soft drop.
-          "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.25),0_4px_12px_-4px_rgb(0_0_0/0.4)]",
-          "transition-[scale,filter,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110",
-          // Press eases in fast and settles the shadow; release springs back on the slower base curve.
-          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out active:shadow-[0_0_0_1px_rgb(0_0_0/0.9),inset_0_0_0_1px_rgb(255_255_255/0.05),inset_0_1px_0_rgb(255_255_255/0.08),0_0_1px_rgb(0_0_0/0.2),0_1px_3px_-2px_rgb(0_0_0/0.3)] motion-reduce:active:scale-100",
+          "group/confetti inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium text-neutral-50 outline-none select-none dark:text-neutral-900",
+          // Dark graded surface on light pages, light on dark ones, with one hairline.
+          "bg-linear-to-b from-[#353535] to-[#272727] shadow-[0_0_0_1px_rgb(0_0_0/0.9)] dark:from-white dark:to-neutral-200 dark:shadow-[0_0_0_1px_rgb(255_255_255/0.9)]",
+          "transition-[scale,filter] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] hover:brightness-110 dark:hover:brightness-95",
+          // Press eases in fast; release springs back on the slower base curve.
+          "active:scale-[0.97] active:brightness-95 active:duration-100 active:ease-out motion-reduce:active:scale-100 dark:active:brightness-90",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
           icon && "pl-3",
           className,
@@ -112,9 +113,9 @@ export const ConfettiButton = React.forwardRef<HTMLButtonElement, ConfettiButton
             viewBox="0 0 16 16"
             fill="currentColor"
             className={cn(
-              "size-3.5 text-neutral-50/45 transition-[rotate,scale,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]",
-              "group-hover/confetti:rotate-12 group-hover/confetti:text-neutral-50/75",
-              "group-data-firing/confetti:scale-125 group-data-firing/confetti:rotate-45 group-data-firing/confetti:text-amber-200 motion-reduce:transform-none",
+              "size-3.5 text-neutral-50/45 transition-[rotate,scale,color] duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)] dark:text-neutral-900/45",
+              "group-hover/confetti:rotate-12 group-hover/confetti:text-neutral-50/75 dark:group-hover/confetti:text-neutral-900/75",
+              "group-data-firing/confetti:scale-125 group-data-firing/confetti:rotate-45 group-data-firing/confetti:text-amber-200 motion-reduce:rotate-none! motion-reduce:scale-none! dark:group-data-firing/confetti:text-amber-500",
             )}
           >
             <path d="M8 1.5c.3 2.9 1.6 4.2 4.5 4.5-2.9.3-4.2 1.6-4.5 4.5-.3-2.9-1.6-4.2-4.5-4.5 2.9-.3 4.2-1.6 4.5-4.5Z" />
@@ -122,7 +123,7 @@ export const ConfettiButton = React.forwardRef<HTMLButtonElement, ConfettiButton
           </svg>
         ) : null}
         <span>{children ?? label}</span>
-      </button>
+      </Button>
     );
   },
 );

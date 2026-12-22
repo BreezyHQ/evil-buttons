@@ -1,46 +1,64 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { counterpart, counterpartUrl } from "@/lib/counterpart";
+import { FRAMEWORKS, frameworkOf } from "@/lib/framework";
+import { cn } from "@/lib/utils";
 
-const segment =
-  "flex h-7 items-center justify-center rounded-md text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring";
-
-/** React | GPUI switch at the top of the docs sidebar; the other side keeps the current button. */
-export function FrameworkSwitch() {
-  const pathname = usePathname();
-  const other = (
-    <a
-      href={counterpartUrl(pathname)}
-      className={`${segment} text-sidebar-foreground/55 hover:text-sidebar-accent-foreground`}
-    >
-      {counterpart.name}
-    </a>
-  );
-  const current = (
-    <span aria-current="page" className={`${segment} bg-sidebar-accent text-sidebar-accent-foreground shadow-xs`}>
-      {counterpart.here}
-    </span>
-  );
+/**
+ * React | GPUI at the top of the docs sidebar: two text tabs on a hairline,
+ * with a blue underline that slides to the current one. The other tab keeps
+ * the current button.
+ */
+export function FrameworkSwitch({
+  counterparts,
+  className,
+}: {
+  counterparts: Record<string, string>;
+  className?: string;
+}) {
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  const current = frameworkOf(pathname);
+  const index = FRAMEWORKS.indexOf(current);
 
   return (
     <div
       role="group"
       aria-label="Framework"
-      className="mx-4 mb-2 grid shrink-0 grid-cols-2 gap-0.5 rounded-lg border border-border p-0.5"
+      className={cn("relative grid shrink-0 grid-cols-2 border-b border-border", className)}
     >
-      {/* React always sits on the left, GPUI on the right. */}
-      {counterpart.here === "React" ? (
-        <>
-          {current}
-          {other}
-        </>
-      ) : (
-        <>
-          {other}
-          {current}
-        </>
-      )}
+      {FRAMEWORKS.map((framework) => {
+        const active = framework === current;
+        const label = (
+          <span className="flex items-center justify-center gap-1.5">
+            {framework}
+            <span className="font-mono text-[10px] tracking-wider text-muted-foreground/60">
+              {framework === "React" ? "TSX" : "RUST"}
+            </span>
+          </span>
+        );
+        const tab =
+          "flex h-9 items-center justify-center text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+        return active ? (
+          <span key={framework} aria-current="page" className={cn(tab, "text-foreground")}>
+            {label}
+          </span>
+        ) : (
+          <Link
+            key={framework}
+            href={counterparts[pathname] ?? "/docs"}
+            className={cn(tab, "text-muted-foreground hover:text-foreground")}
+          >
+            {label}
+          </Link>
+        );
+      })}
+      <span
+        aria-hidden
+        className="absolute -bottom-px left-0 h-0.5 w-1/2 bg-brand transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        style={{ transform: `translateX(${index * 100}%)` }}
+      />
     </div>
   );
 }

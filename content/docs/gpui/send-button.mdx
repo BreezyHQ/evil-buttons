@@ -1,0 +1,68 @@
+---
+title: SendButton
+description: "A send button whose paper plane flies off. Your message is delivered, seen, almost answered, and then left on read."
+category: Real world
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="send-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::SendButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            SendButton::new("send").on_send(|_, _| println!("sent")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Happy ending
+
+Turn off `leave_on_read` to stop at delivered.
+
+<PreviewCard>
+  <GpuiPreview demo="send-button" variant="happy-ending" />
+</PreviewCard>
+
+```rust
+SendButton::new("send").leave_on_read(false)
+```
+
+## Props
+
+`SendButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Send"` | Button label. |
+| `delivered_label(s)` | `impl Into<SharedString>` | `"Delivered"` | Label once the message has landed. |
+| `seen_label(s)` | `impl Into<SharedString>` | `"Seen"` | Label once it has been read. |
+| `ghosted_label(s)` | `impl Into<SharedString>` | `"Left on read"` | Label once the reply doesn't come. |
+| `leave_on_read(bool)` | `bool` | `true` | Play the whole sad story. Turn it off to stop at `delivered_label`. |
+| `reset_after(d)` | `Duration` | `2000ms` | Time the last label stays up. |
+| `on_send(f)` | `Fn(&mut Window, &mut App)` | - | Fired on click, as the plane takes off. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before `on_send`. Call `window.prevent_default()` to stop the send. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- Clicks are ignored until it resets, so a message is never sent twice.
+- The plane leaves the button, so avoid `overflow_hidden()` on a tight parent.

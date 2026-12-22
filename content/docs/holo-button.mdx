@@ -1,0 +1,50 @@
+---
+title: HoloButton
+description: "Holographic security foil. The rainbow follows your cursor, and a click sends the light all the way around."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <HoloButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/holo-button</Cmd>
+
+## Usage
+
+```tsx
+import { HoloButton } from "@/components/evil-buttons/holo-button";
+
+export function ButtonDemo() {
+  return <HoloButton>Authentic</HoloButton>;
+}
+```
+
+## Variants
+
+### Lying flat
+
+Set `tilt` to 0.
+
+<PreviewCard>
+  <HoloButton tilt={0}>Certified</HoloButton>
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Button label. Falls back to `label`. |
+| `label` | `React.ReactNode` | `"Authentic"` | Label used when no children are provided. |
+| `tilt` | `number` | `14` | How far the foil tilts towards the cursor, in degrees. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- Black foil on light pages, silver foil on dark ones.

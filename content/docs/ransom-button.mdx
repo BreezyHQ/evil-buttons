@@ -1,0 +1,49 @@
+---
+title: RansomButton
+description: "A label cut out of newspapers, letter by letter. Hover to unsettle it, and click to glue a new note."
+category: Styles
+---
+
+## Preview
+
+<PreviewCard live>
+  <RansomButton />
+</PreviewCard>
+
+## Install
+
+<Cmd>@evilbuttons/ransom-button</Cmd>
+
+## Usage
+
+```tsx
+import { RansomButton } from "@/components/evil-buttons/ransom-button";
+
+export function ButtonDemo() {
+  return <RansomButton label="Pay up" />;
+}
+```
+
+## Variants
+
+### Longer demands
+
+Every letter keeps its width, so new notes never move the page.
+
+<PreviewCard>
+  <RansomButton label="We have the cat" />
+</PreviewCard>
+
+## Props
+
+The component spreads native `button` props and forwards its ref.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Pay up"` | The demand. Plain text only. |
+| `className` | `string` | - | Extra classes merged onto the button. |
+
+## Good to know
+
+- It uses fonts most computers already have, so nothing is downloaded.
+- Screen readers get the plain label.

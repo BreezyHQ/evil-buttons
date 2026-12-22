@@ -1,0 +1,67 @@
+---
+title: MimicButton
+description: "It says it's just a button. Come close and it opens its eyes and its mouth, and a click gets you bitten."
+category: Mischief
+---
+
+## Preview
+
+<PreviewCard live>
+  <GpuiPreview demo="mimic-button" eager />
+</PreviewCard>
+
+## Install
+
+<Cargo />
+
+## Usage
+
+```rust
+use evilbuttons::MimicButton;
+use gpui::{div, prelude::*, Context, IntoElement, Render, Window};
+
+struct ButtonDemo;
+
+impl Render for ButtonDemo {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            MimicButton::new("chest").on_bite(|_, _| println!("chomp")),
+        )
+    }
+}
+```
+
+## Variants
+
+### Custom labels
+
+The width fits the longer one.
+
+<PreviewCard>
+  <GpuiPreview demo="mimic-button" variant="custom-labels" />
+</PreviewCard>
+
+```rust
+MimicButton::new("candy")
+    .label("Free candy")
+    .fed_label("Burp")
+```
+
+## Props
+
+`MimicButton` is a GPUI `RenderOnce` builder; its state is keyed by `id`.
+
+| Method | Type | Default | Description |
+| --- | --- | --- | --- |
+| `new(id)` | `impl Into<ElementId>` | - | Unique id for the button's state. |
+| `label(s)` | `impl Into<SharedString>` | `"Just a button"` | Button label. |
+| `fed_label(s)` | `impl Into<SharedString>` | `"Delicious"` | Label once it has eaten. |
+| `reset_after(d)` | `Duration` | `1600ms` | Time before it is hungry again. |
+| `on_bite(f)` | `Fn(&mut Window, &mut App)` | - | Fired on click, at the first bite. |
+| `on_click(f)` | `Fn(&ClickEvent, &mut Window, &mut App)` | - | Fired before `on_bite`. Call `window.prevent_default()` to stop the bite. |
+| `disabled(bool)` | `bool` | `false` | Dims the button and ignores input. |
+
+## Good to know
+
+- The eyes rise above the button, so avoid `overflow_hidden()` on a tight parent.
+- It can't hide the cursor while it chews, because GPUI has no such cursor.

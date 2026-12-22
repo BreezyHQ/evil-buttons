@@ -105,7 +105,7 @@ export function StatsSection({ stats }: { stats: SiteStats }) {
                   <ArrowUpRightIcon className="size-3 transition-transform group-has-[a:hover]:translate-x-0.5 group-has-[a:hover]:-translate-y-0.5" />
                 ) : null}
               </dt>
-              <dd className="mt-auto pt-3 font-pixel-display text-4xl tracking-tight tabular-nums sm:text-5xl">
+              <dd className="mt-auto pt-3 font-display text-4xl tracking-tight tabular-nums sm:text-5xl">
                 {compact.format(tile.value)}
               </dd>
               {tile.href ? (
