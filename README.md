@@ -25,7 +25,8 @@ tear like movie tickets, burn to ash and detonate on a slide. Installed with the
 <a href="https://crates.io/crates/evilbuttons"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/crates/v/evilbuttons.svg?logo=rust&mode=dark" /><img alt="crates.io version" src="https://shieldcn.dev/crates/v/evilbuttons.svg?logo=rust&mode=light" /></picture></a>
 </p>
 
-<img width="100%" alt="A grid of Evil Buttons on the evilbuttons.com landing page" src="https://github.com/user-attachments/assets/7eb92611-7ce1-46b2-8672-d43917305968" />
+<img width="1602" height="1012" alt="image" src="https://github.com/user-attachments/assets/b52dd701-43e3-417f-a239-1dca3daa44c3" />
+
 
 </div>
 
