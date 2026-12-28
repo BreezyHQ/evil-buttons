@@ -1,8 +1,8 @@
 import { defineConfig, defineDocs } from "fumadocs-mdx/config";
 import { pageSchema } from "fumadocs-core/source/schema";
-import rehypePrettyCode from "rehype-pretty-code";
 import z from "zod";
-import { DOCS_CATEGORIES } from "./lib/docs-categories";
+import { DOCS_CATEGORIES } from "./lib/docs-categories.ts";
+import { rehypeCodeBlocks, remarkButtons } from "./lib/mdx-plugins.ts";
 
 export const docs = defineDocs({
   dir: "content/docs",
@@ -23,19 +23,11 @@ export const docs = defineDocs({
 
 export default defineConfig({
   mdxOptions: {
-    rehypePlugins: (plugins) => {
-      plugins.push([
-        rehypePrettyCode,
-        {
-          theme: {
-            light: "github-light",
-            dark: "vesper",
-          },
-          defaultColor: false,
-        },
-      ]);
-
-      return plugins;
-    },
+    // Search data and a table of contents would ship in every page's chunk;
+    // search only uses titles and PageToc reads the headings from the page.
+    remarkStructureOptions: false,
+    remarkHeadingOptions: { generateToc: false },
+    remarkPlugins: (plugins) => [...plugins, remarkButtons],
+    rehypePlugins: (plugins) => [...plugins, rehypeCodeBlocks],
   },
 });

@@ -1,7 +1,7 @@
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
-import Link from "next/link";
-import { counterpartUrl, DOCS_ROOT, frameworkOf } from "@/lib/framework";
-import { source } from "@/lib/source";
+import Link from "@/components/link";
+import { getPortedPage } from "@/lib/docs-nav";
+import { frameworkOf } from "@/lib/framework";
 
 /**
  * "Get this button for <other framework>", beside a docs page's Copy Markdown
@@ -9,9 +9,8 @@ import { source } from "@/lib/source";
  */
 export function CounterpartChip({ pathname }: { pathname: string }) {
   const other = frameworkOf(pathname) === "React" ? "GPUI" : "React";
-  const urls = new Set(source.getPages().map((page) => page.url));
-  const href = counterpartUrl(pathname, (url) => urls.has(url));
-  if (Object.values(DOCS_ROOT).includes(href)) return null;
+  const href = getPortedPage(pathname);
+  if (!href) return null;
 
   return (
     <Link

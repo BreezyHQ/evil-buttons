@@ -11,7 +11,7 @@ Every new button must include:
 - **Accessible HTML:** Prefer a real `<button>` unless the component is explicitly link-based. Forward standard button props where reasonable, preserve focus states, and keep labels readable.
 - **Motion safety:** Hover, press, and animation states should respect `motion-reduce` when animation is significant.
 - **Documentation:** Add a matching MDX page in `content/docs/` with preview, install command, usage example, props table, notes, and registry details.
-- **Registry support:** Add an entry to `registry.components.json` so `pnpm registry:build` generates its `public/r/<name>.json` file and updates `public/r/index.json`. Also register it in `components/mdx-custom-components.tsx` and the landing showcase (`components/landing/showcase.ts` plus a preview in `components/landing/previews/`); `pnpm registry:test` checks all of these.
+- **Registry support:** Add an entry to `registry.components.json` so `pnpm registry:build` generates its `public/r/<name>.json` file and updates `public/r/index.json`. Also add it to the landing showcase (`components/landing/showcase.ts` plus a preview in `components/landing/previews/`); `pnpm registry:test` checks all of these.
 - **GPUI version:** Every button also ships as a Rust button for [GPUI](https://gpui.rs), and CI fails without it. Add all three pieces:
   - The button in `gpui/crates/evilbuttons/src/<name>.rs`, declared and re-exported in `lib.rs`.
   - A gallery demo in `gpui/crates/gallery/src/demos/<name>.rs` whose `slug` is the button's `docSlug`, declared and listed in `ALL` in `demos/mod.rs`.
@@ -75,7 +75,7 @@ pnpm demo:build
 
 CI runs the `pnpm` checks on every pull request. When `gpui/` changes, it also runs the cargo checks and compiles the demos.
 
-If a command fails because of an existing unrelated issue, mention the exact file and error in your handoff. If `next build` needs network access for Google Fonts, rerun it in an environment where font fetching is available.
+If a command fails because of an existing unrelated issue, mention the exact file and error in your handoff.
 
 ## Style Guidance
 

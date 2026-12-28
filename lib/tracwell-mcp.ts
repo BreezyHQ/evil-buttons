@@ -42,13 +42,15 @@ async function readReply(response: Response, id: number): Promise<JsonRpcRespons
   throw new Error("Tracwell MCP: no reply in event stream.");
 }
 
-export async function createTracwellMcp(key: string) {
+/** `signal` ends every request of the session, so a slow server can't hold up a page. */
+export async function createTracwellMcp(key: string, signal?: AbortSignal) {
   let session: string | null = null;
   let nextId = 1;
 
   async function post(body: object) {
     const response = await fetch(ENDPOINT, {
       method: "POST",
+      signal,
       cache: "no-store",
       headers: {
         authorization: `Bearer ${key}`,

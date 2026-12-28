@@ -17,7 +17,7 @@ Use this skill to add a new Evil Buttons component to the docs and shadcn regist
    - Use `scripts/generate-docs.mjs` to scaffold a page when starting from scratch.
    - Keep the install command as `<Cmd>@evilbuttons/<registry-name></Cmd>`.
    - Include a `<PreviewCard live>` using the real component (swapped for the dial-backed preview with prop controls when one exists in `components/landing/previews`).
-3. Add the preview component to `components/mdx-custom-components.tsx` if the MDX page references it.
+3. Use the component in the page by the `exportName` from `registry.components.json`. There is no import to add: `lib/mdx-plugins.ts` imports the buttons each page uses.
 4. Add the item to `scripts/build-registry.mjs`.
    - Read the source file with `readFile`.
    - Create a registry item with embedded `content`.
@@ -122,7 +122,7 @@ The script refuses to overwrite an existing docs page unless `--force` is passed
 
 Before handing off, confirm:
 
-- The docs page renders with the component imported in `components/mdx-custom-components.tsx`.
+- The docs page renders the component.
 - `public/r/index.json` and `public/r/<name>.json` are regenerated.
 - `npm run registry:test` reports the item count and passes.
 - `npm run gpui:check` passes.

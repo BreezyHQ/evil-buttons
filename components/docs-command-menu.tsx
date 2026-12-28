@@ -1,7 +1,8 @@
 "use client";
 
 import { FileIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { usePathname, useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
+import { usePathname } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import {
   Command,
@@ -51,7 +52,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 export function DocsCommandMenu({ pages }: { pages: DocsNavPage[] }) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   // Search the buttons of the framework you're reading.
   const framework = frameworkOf(usePathname());
@@ -99,7 +100,7 @@ export function DocsCommandMenu({ pages }: { pages: DocsNavPage[] }) {
                 value={`${page.title} ${page.url}`}
                 onSelect={() => {
                   setOpen(false);
-                  router.push(page.url);
+                  void navigate({ to: page.url });
                 }}
               >
                 <FileIcon />

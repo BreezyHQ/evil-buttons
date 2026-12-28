@@ -15,11 +15,9 @@ import { trackOutcome } from "@/lib/tracwell";
 import { cn } from "@/lib/utils";
 
 type DocsPageActionsProps = {
-  /** Clean Markdown source for the page, used for the copy action. */
-  markdown: string;
   /** Link to the source `.mdx` file on GitHub. */
   githubUrl: string;
-  /** Relative URL that serves the raw Markdown (for "View as Markdown"). */
+  /** Relative URL that serves the raw Markdown, for "Copy Markdown" and "View as Markdown". */
   markdownUrl: string;
   /** Absolute Markdown URL handed to external AI tools. */
   markdownAbsoluteUrl: string;
@@ -71,8 +69,26 @@ function buildAiPrompt(url: string): string {
   return `Read ${url} so I can ask questions about it.`;
 }
 
+async function fetchText(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.text();
+}
+
+/**
+ * Copies a file's text. The clipboard gets the pending request itself, since
+ * Safari only allows writes that start inside the click.
+ */
+async function copyFrom(url: string) {
+  const text = fetchText(url);
+  if (typeof ClipboardItem === "undefined") {
+    return navigator.clipboard.writeText(await text);
+  }
+  const blob = text.then((value) => new Blob([value], { type: "text/plain" }));
+  return navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+}
+
 export function DocsPageActions({
-  markdown,
   githubUrl,
   markdownUrl,
   markdownAbsoluteUrl,
@@ -91,7 +107,7 @@ export function DocsPageActions({
 
   async function onCopy() {
     try {
-      await navigator.clipboard.writeText(markdown);
+      await copyFrom(markdownUrl);
       setCopied(true);
       trackOutcome("markdown_copied", { source: "docs_page" });
 

@@ -75,4 +75,4 @@ npx shadcn@latest add @evilbuttons/<component-name>
 
 ## Tech
 
-Next.js, React, TypeScript, Tailwind CSS, Motion, Fumadocs, shadcn/ui registry format.
+TanStack Start, React, TypeScript, Tailwind CSS, Motion, Fumadocs, shadcn/ui registry format.

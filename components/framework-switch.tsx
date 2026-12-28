@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/link";
+import { usePathname } from "@/lib/navigation";
+import { getCounterpart } from "@/lib/docs-nav";
 import { FRAMEWORKS, frameworkOf } from "@/lib/framework";
 import { cn } from "@/lib/utils";
 
@@ -10,14 +11,8 @@ import { cn } from "@/lib/utils";
  * with a blue underline that slides to the current one. The other tab keeps
  * the current button.
  */
-export function FrameworkSwitch({
-  counterparts,
-  className,
-}: {
-  counterparts: Record<string, string>;
-  className?: string;
-}) {
-  const pathname = usePathname().replace(/\/$/, "") || "/";
+export function FrameworkSwitch({ className }: { className?: string }) {
+  const pathname = usePathname();
   const current = frameworkOf(pathname);
   const index = FRAMEWORKS.indexOf(current);
 
@@ -47,7 +42,7 @@ export function FrameworkSwitch({
         ) : (
           <Link
             key={framework}
-            href={counterparts[pathname] ?? "/docs"}
+            href={getCounterpart(pathname)}
             className={cn(tab, "text-muted-foreground hover:text-foreground")}
           >
             {label}

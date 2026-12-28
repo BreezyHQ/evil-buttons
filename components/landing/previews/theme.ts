@@ -1,16 +1,4 @@
-"use client";
-
-import { useDialKit, type DialConfig, type UseDialOptions } from "dialkit";
-import { useIsDarkMode } from "@/hooks/use-app-theme";
-
-export function useThemedDialKit<T extends DialConfig>(
-  name: string,
-  getConfig: (isDark: boolean) => T,
-  options?: UseDialOptions,
-) {
-  const isDark = useIsDarkMode();
-  return useDialKit(name, getConfig(isDark), options);
-}
+// Shared by the static previews and gpui-dials.ts too, so it must not import dialkit.
 
 // DialKit color controls require #RRGGBB hex — oklch() breaks the native picker.
 export const themeColors = {

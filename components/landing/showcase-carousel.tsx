@@ -9,18 +9,22 @@ import {
   useReducedMotion,
   type Variants,
 } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { FitToContainer } from "@/components/landing/fit-to-container";
 import { FEATURED_LABEL, GhostUser, ghostDemo } from "@/components/landing/ghost-user";
-import { ButtonPreview } from "@/components/landing/previews";
+import { ButtonPreview, preloadPreview } from "@/components/landing/previews";
 import { showcase, type ShowcaseEntry } from "@/components/landing/showcase";
+import { showcaseAround, wrapShowcase } from "@/components/landing/showcase-preload";
 
 /** How long the carousel sits untouched before rotating, if the ghost can't play. */
 const IDLE_MS = 3500;
 
 /** Time for a new main card to slide in before the ghost reaches for it. */
 const SETTLE_MS = 650;
+
+/** Cards loaded past each end of the stage, so quick swipes don't outrun them. */
+const AHEAD = [3, 4];
 
 /** Horizontal travel, in px, that turns a drag into a step. */
 const SWIPE_PX = 40;
@@ -105,10 +109,6 @@ function GhostCursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
   );
 }
 
-function wrap(index: number) {
-  return ((index % showcase.length) + showcase.length) % showcase.length;
-}
-
 /**
  * One button on a bare card. The card itself is a link to the button's docs,
  * laid under the button: pressing the button uses it, pressing anywhere else
@@ -175,7 +175,7 @@ export function ShowcaseCarousel() {
   const autoplay = inView && !held && !reducedMotion;
 
   const step = (delta: number) =>
-    setState((prev) => ({ active: wrap(prev.active + delta), direction: Math.sign(delta) }));
+    setState((prev) => ({ active: wrapShowcase(prev.active + delta), direction: Math.sign(delta) }));
 
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   // Set when a press turned into a drag, so its click doesn't open the docs.
@@ -235,6 +235,12 @@ export function ShowcaseCarousel() {
     if (dragged.current && event.detail > 0) event.preventDefault();
   };
 
+  useEffect(() => {
+    for (const offset of AHEAD.flatMap((n) => [-n, n])) {
+      preloadPreview(showcase[wrapShowcase(active + offset)].registryName).catch(() => {});
+    }
+  }, [active]);
+
   // Restarts on every move: the new main card settles, the ghost tries its
   // button, then the row moves on. Without a ghost it's a plain idle timer.
   useEffect(() => {
@@ -244,7 +250,10 @@ export function ShowcaseCarousel() {
     const region = regionRef.current;
     const cursor = cursorRef.current;
     (async () => {
-      await sleep(SETTLE_MS, signal);
+      await Promise.all([
+        sleep(SETTLE_MS, signal),
+        preloadPreview(showcase[active].registryName).catch(() => {}),
+      ]);
       const stage = region?.querySelector<HTMLElement>("[data-main] .button-stage");
       if (region && cursor && stage) {
         ghostRef.current ??= new GhostUser(cursor, region);
@@ -253,15 +262,14 @@ export function ShowcaseCarousel() {
       } else {
         await sleep(IDLE_MS - SETTLE_MS, signal);
       }
-      step(-1);
+      // The card about to slide in; a failed load doesn't stop the row.
+      await preloadPreview(showcase[wrapShowcase(active - 3)].registryName).catch(() => {});
+      if (!signal.aborted) step(-1);
     })().catch(() => {});
     return () => controller.abort();
   }, [autoplay, active]);
 
-  const visible = [-2, -1, 0, 1, 2].map((offset) => ({
-    offset,
-    item: showcase[wrap(active + offset)],
-  }));
+  const visible = showcaseAround(active);
 
   return (
     <div className="relative h-full w-full">

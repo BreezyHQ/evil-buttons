@@ -18,6 +18,6 @@ evilbuttons = { path = "crates/evilbuttons" }
 
 # Only the wasm demo bundle builds in release; keep it small.
 [profile.release]
-opt-level = "s"
+opt-level = "z"
 lto = true
 codegen-units = 1

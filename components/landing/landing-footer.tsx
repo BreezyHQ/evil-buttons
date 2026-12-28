@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { HeroShader } from "@/components/landing/hero-shader";
 import { siteConfig } from "@/lib/seo";
