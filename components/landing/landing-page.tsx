@@ -299,17 +299,24 @@ export function LandingPage({ children, stars }: LandingPageProps) {
 
         <section className="mx-auto flex max-w-4xl shrink-0 flex-col items-center px-4 pt-[clamp(0.75rem,5dvh,4rem)] text-center">
           <SelectableHeadline className="text-[2.6rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-6xl lg:text-7xl short:text-4xl short:sm:text-5xl short:lg:text-6xl">
-            {/* Always exactly two lines; the chip and "shadcn/ui" never wrap apart. */}
+            {/* Two lines from sm up; on phones "& GPUI" drops to a third. The chip
+                and "shadcn/ui" never wrap apart. */}
             <span className="block">
               <Word>Animated</Word> <Word rest>buttons</Word>
             </span>
-            <span className="block whitespace-nowrap">
-              <Word>for</Word> <ShadcnChip />
-              <Word>shadcn/ui</Word>
+            <span className="block">
+              <span className="whitespace-nowrap">
+                <Word>for</Word> <ShadcnChip />
+                <Word>shadcn/ui</Word>
+              </span>{" "}
+              <span className="whitespace-nowrap">
+                <Word>&amp;</Word> <Word>GPUI</Word>
+              </span>
             </span>
           </SelectableHeadline>
           <p className="mt-5 max-w-xl text-base text-balance text-muted-foreground sm:text-lg short:mt-3 short:text-sm short:sm:text-base">
-            {showcase.length} interactive buttons with live previews and one-command installs.
+            {showcase.length} interactive buttons for shadcn/ui and GPUI, with live previews and
+            one-command installs.
           </p>
 
           <div className="relative mt-8 w-full max-w-md short:mt-5">

@@ -1,9 +1,9 @@
 export const siteConfig = {
   name: "Evil Buttons",
   shortName: "EvilButtons",
-  tagline: "Animated button components for shadcn/ui",
+  tagline: "Animated button components for shadcn/ui and GPUI",
   description:
-    "Interactive, animated button components for shadcn/ui, built with React, Tailwind CSS and Motion. Live previews, documented props and one-command installs. Open source.",
+    "Interactive, animated button components for shadcn/ui (React, Tailwind CSS and Motion) and GPUI (Rust). Live previews, documented props and one-command installs. Open source.",
   /** Set in vite.config.ts; override with SITE_URL when building for another host. */
   url: import.meta.env.SITE_URL,
   locale: "en_US",
@@ -30,6 +30,10 @@ export const siteConfig = {
     "react component library",
     "copy paste components",
     "interactive buttons",
+    "gpui",
+    "gpui components",
+    "zed gpui",
+    "rust ui components",
   ],
 } as const;
 

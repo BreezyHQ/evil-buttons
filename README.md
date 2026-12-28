@@ -7,8 +7,8 @@
 <p>A <a href="https://github.com/breezyhq">BreezyLabs</a> project.</p>
 
 <p>
-Playful, highly animated button components for shadcn/ui: buttons that dodge the cursor,
-tear like movie tickets, burn to ash and detonate on a slide. Installed with the shadcn CLI, owned by you.
+Playful, highly animated button components for shadcn/ui and GPUI: buttons that dodge the cursor,
+tear like movie tickets, burn to ash and detonate on a slide. Installed with the shadcn CLI or <code>cargo add</code>, owned by you.
 </p>
 
 <p>
@@ -25,7 +25,7 @@ tear like movie tickets, burn to ash and detonate on a slide. Installed with the
 <a href="https://crates.io/crates/evilbuttons"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/crates/v/evilbuttons.svg?logo=rust&mode=dark" /><img alt="crates.io version" src="https://shieldcn.dev/crates/v/evilbuttons.svg?logo=rust&mode=light" /></picture></a>
 </p>
 
-<img width="1602" height="1012" alt="image" src="https://github.com/user-attachments/assets/b52dd701-43e3-417f-a239-1dca3daa44c3" />
+<img width="1602" height="1012" alt="Evil Buttons: animated buttons for shadcn/ui and GPUI" src="https://github.com/user-attachments/assets/b52dd701-43e3-417f-a239-1dca3daa44c3" />
 
 
 </div>
