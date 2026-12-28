@@ -1,19 +1,14 @@
 "use client";
 
-import { ArrowCounterClockwise, Check, Copy } from "@phosphor-icons/react";
-import { DialRoot, DialStore, useDialKit } from "dialkit";
-import "dialkit/styles.css";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { CARGO_ADD } from "@/components/cli-block";
+import { DialFrame, type DialKit, loadDialKit, useLoaded } from "@/components/dial-frame";
+import { DEFAULT_PANEL_HEIGHT, gpuiPanelHeights } from "@/components/dial-panel-heights";
 import { DocsFrame } from "@/components/docs-frame";
-import { type GpuiDial, gpuiDials } from "@/components/gpui-dials";
+import type { GpuiDial } from "@/components/gpui-dials";
 import { GpuiPreview } from "@/components/gpui-preview";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { absoluteUrl } from "@/lib/seo";
-import { cn } from "@/lib/utils";
-
-const toolbarButton =
-  "inline-flex h-7 cursor-pointer items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-brand/10 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50";
 
 const snake = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
@@ -40,27 +35,34 @@ Keep every value as listed. Wire any callbacks (on_click, on_confirm, and so on)
 `;
 }
 
-/** The demo plus its DialKit panel; the panel's values are posted into the GPUI iframe. */
-function DialedPreview({ slug, dial, onProps }: { slug: string; dial: GpuiDial; onProps: (p: Record<string, unknown>) => void }) {
-  const isDark = useAppTheme() === "dark";
-  const config = typeof dial.config === "function" ? dial.config(isDark) : dial.config;
-  const props = useDialKit(dial.name, config, { id: dial.id }) as Record<string, unknown>;
-  onProps(props);
-  return <GpuiPreview demo={slug} props={props} className="absolute inset-0 h-auto" eager />;
+/** A demo's controls, or null for both when it has none. */
+type Dials = { dial: GpuiDial; kit: DialKit } | { dial: null; kit: null };
+
+const loadedDials: Record<string, Dials> = {};
+
+function getLoadedDials(slug: string): Dials | null {
+  return loadedDials[slug] ?? null;
+}
+
+async function loadDials(slug: string): Promise<Dials> {
+  const { gpuiDials } = await import("@/components/gpui-dials");
+  const dial = gpuiDials[slug];
+  return (loadedDials[slug] = dial ? { dial, kit: await loadDialKit() } : { dial: null, kit: null });
 }
 
 /**
  * Same layout as evilbuttons.com's live preview: the button on top, its props
  * as live DialKit controls underneath, with reset and copy-as-agent-prompt.
+ * The panel's values are posted into the GPUI iframe. Key it by `slug`.
  */
 export function GpuiLivePreview({ slug }: { slug: string }) {
   const theme = useAppTheme();
-  const dial = gpuiDials[slug];
-  const propsRef = useRef<Record<string, unknown>>({});
-  const [copied, setCopied] = useState(false);
-  const copiedTimeout = useRef<number | undefined>(undefined);
+  const dials = useLoaded(slug, getLoadedDials, loadDials);
+  const [props, setProps] = useState<Record<string, unknown>>();
+  // Until the dials are in, a known height is what says there will be some.
+  const hasDial = dials ? dials.dial !== null : slug in gpuiPanelHeights;
 
-  if (!dial) {
+  if (!hasDial) {
     return (
       <DocsFrame innerClassName="relative min-h-104">
         <GpuiPreview demo={slug} className="absolute inset-0 h-auto" eager />
@@ -68,47 +70,27 @@ export function GpuiLivePreview({ slug }: { slug: string }) {
     );
   }
 
-  const reset = () => {
-    for (const panel of DialStore.getPanels("panel")) DialStore.resetValues(panel.id);
-  };
-
-  const copyPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(buildPrompt(slug, dial.name, propsRef.current));
-    } catch {
-      return;
-    }
-    setCopied(true);
-    window.clearTimeout(copiedTimeout.current);
-    copiedTimeout.current = window.setTimeout(() => setCopied(false), 1500);
-  };
+  const config = dials?.dial?.config;
 
   return (
-    <DocsFrame key={theme} innerClassName="flex flex-col">
+    <DialFrame
+      kit={dials?.kit ?? null}
+      panelHeight={gpuiPanelHeights[slug] ?? DEFAULT_PANEL_HEIGHT}
+      getPrompt={() => (dials?.dial ? buildPrompt(slug, dials.dial.name, props ?? {}) : "")}
+    >
       <div className="relative min-h-104">
-        <DialedPreview slug={slug} dial={dial} onProps={(p) => (propsRef.current = p)} />
+        {/* Rendered the same before and after the dials load, so the iframe never reloads. */}
+        <GpuiPreview demo={slug} props={props} className="absolute inset-0 h-auto" eager />
+        {dials?.dial && config ? (
+          <dials.kit.DialValues
+            key={theme}
+            name={dials.dial.name}
+            id={dials.dial.id}
+            config={typeof config === "function" ? config(theme === "dark") : config}
+            onChange={setProps}
+          />
+        ) : null}
       </div>
-      <div className="border-t border-border">
-        <div className="flex items-center justify-between gap-3 px-4 pt-3">
-          <p className="text-xs font-medium text-muted-foreground">Props</p>
-          <div className="flex items-center gap-1">
-            <button type="button" onClick={reset} className={toolbarButton}>
-              <ArrowCounterClockwise className="size-3.5" />
-              Reset
-            </button>
-            <button
-              type="button"
-              onClick={copyPrompt}
-              className={cn(toolbarButton, copied && "bg-brand/10 text-brand")}
-              title="Copy a prompt with the install command and this config"
-            >
-              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-              {copied ? "Copied" : "Copy prompt"}
-            </button>
-          </div>
-        </div>
-        <DialRoot mode="inline" theme={theme} productionEnabled />
-      </div>
-    </DocsFrame>
+    </DialFrame>
   );
 }

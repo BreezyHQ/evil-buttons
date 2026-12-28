@@ -1,236 +1,79 @@
 "use client";
 
-import type { ComponentType } from "react";
 import {
-  RevealButtonPreview,
-  HoldButtonPreview,
-  SlideToDetonatePreview,
-  DoubtButtonPreview,
-  CooldownButtonPreview,
-  MorphStatusButtonPreview,
-  TamperSealButtonPreview,
-  StarThiefButtonPreview,
-} from "./interaction";
-import {
-  LikeButtonPreview,
-  HeartButtonPreview,
-  SubscribeButtonPreview,
-  UpvoteButtonPreview,
-  AddToCartButtonPreview,
-  GetButtonPreview,
-  SkipAdButtonPreview,
-  SendButtonPreview,
-  CookieButtonPreview,
-  ClapButtonPreview,
-} from "./social";
-import {
-  MimicButtonPreview,
-  VoodooButtonPreview,
-  PossessedButtonPreview,
-  BlackHoleButtonPreview,
-} from "./evil";
-import {
-  NeonButtonPreview,
-  RansomButtonPreview,
-  SlimeButtonPreview,
-  FlipDotButtonPreview,
-  HoloButtonPreview,
-  RetroButtonPreview,
-} from "./styles";
-import {
-  BrutalButtonPreview,
-  DitherButtonPreview,
-  GlitchButtonPreview,
-  EvilEyeButtonPreview,
-  AquaButtonPreview,
-  FrameButtonPreview,
-  HighlightButtonPreview,
-  ConfettiButtonPreview,
-  AshBurstButtonPreview,
-} from "./visual";
-import {
-  CommandButtonPreview,
-  CopyButtonPreview,
-  ClickPowerUpPreview,
-  RealisticSwitchPreview,
-} from "./utility";
-import {
-  DemonicButtonPreview,
-  ChromeButtonPreview,
-  MinimalButtonPreview,
-  MoviePassButtonPreview,
-  ShinyButtonPreview,
-  StickyButtonPreview,
-  ThrusterButtonPreview,
-  ThreeDButtonPreview,
-  TrollButtonPreview,
-  MinecraftButtonPreview,
-} from "./simple";
-import {
-  StaticRevealButtonPreview,
-  StaticHoldButtonPreview,
-  StaticSlideToDetonatePreview,
-  StaticDoubtButtonPreview,
-  StaticCooldownButtonPreview,
-  StaticMorphStatusButtonPreview,
-  StaticBrutalButtonPreview,
-  StaticDitherButtonPreview,
-  StaticGlitchButtonPreview,
-  StaticEvilEyeButtonPreview,
-  StaticAquaButtonPreview,
-  StaticFrameButtonPreview,
-  StaticHighlightButtonPreview,
-  StaticConfettiButtonPreview,
-  StaticAshBurstButtonPreview,
-  StaticCommandButtonPreview,
-  StaticCopyButtonPreview,
-  StaticClickPowerUpPreview,
-  StaticRealisticSwitchPreview,
-  StaticDemonicButtonPreview,
-  StaticChromeButtonPreview,
-  StaticMinimalButtonPreview,
-  StaticMoviePassButtonPreview,
-  StaticShinyButtonPreview,
-  StaticStickyButtonPreview,
-  StaticThrusterButtonPreview,
-  StaticThreeDButtonPreview,
-  StaticTrollButtonPreview,
-  StaticMinecraftButtonPreview,
-  StaticTamperSealButtonPreview,
-  StaticStarThiefButtonPreview,
-  StaticLikeButtonPreview,
-  StaticHeartButtonPreview,
-  StaticSubscribeButtonPreview,
-  StaticUpvoteButtonPreview,
-  StaticAddToCartButtonPreview,
-  StaticGetButtonPreview,
-  StaticSkipAdButtonPreview,
-  StaticSendButtonPreview,
-  StaticCookieButtonPreview,
-  StaticClapButtonPreview,
-  StaticMimicButtonPreview,
-  StaticVoodooButtonPreview,
-  StaticPossessedButtonPreview,
-  StaticBlackHoleButtonPreview,
-  StaticNeonButtonPreview,
-  StaticRansomButtonPreview,
-  StaticSlimeButtonPreview,
-  StaticFlipDotButtonPreview,
-  StaticHoloButtonPreview,
-  StaticRetroButtonPreview,
-} from "./static";
+  type ComponentType,
+  createElement,
+  Suspense,
+  use,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
-const dialButtonPreviews: Record<string, ComponentType> = {
-  "reveal-button": RevealButtonPreview,
-  "command-button": CommandButtonPreview,
-  "copy-button": CopyButtonPreview,
-  "click-powerup": ClickPowerUpPreview,
-  "dither-button": DitherButtonPreview,
-  "hold-button": HoldButtonPreview,
-  "demonic-button": DemonicButtonPreview,
-  "evil-eye-button": EvilEyeButtonPreview,
-  "aqua-button": AquaButtonPreview,
-  "brutal-button": BrutalButtonPreview,
-  "chrome-button": ChromeButtonPreview,
-  "frame-button": FrameButtonPreview,
-  "glitch-button": GlitchButtonPreview,
-  "highlight-button": HighlightButtonPreview,
-  minimal: MinimalButtonPreview,
-  "movie-pass": MoviePassButtonPreview,
-  "shiny-button": ShinyButtonPreview,
-  sticky: StickyButtonPreview,
-  "thruster-button": ThrusterButtonPreview,
-  "3d-button": ThreeDButtonPreview,
-  "troll-button": TrollButtonPreview,
-  "doubt-button": DoubtButtonPreview,
-  "slide-to-detonate": SlideToDetonatePreview,
-  "morph-status-button": MorphStatusButtonPreview,
-  "cooldown-button": CooldownButtonPreview,
-  "realistic-switch": RealisticSwitchPreview,
-  "confetti-button": ConfettiButtonPreview,
-  "ash-burst-button": AshBurstButtonPreview,
-  "minecraft-button": MinecraftButtonPreview,
-  "tamper-seal-button": TamperSealButtonPreview,
-  "star-thief-button": StarThiefButtonPreview,
-  "like-button": LikeButtonPreview,
-  "heart-button": HeartButtonPreview,
-  "subscribe-button": SubscribeButtonPreview,
-  "upvote-button": UpvoteButtonPreview,
-  "add-to-cart-button": AddToCartButtonPreview,
-  "get-button": GetButtonPreview,
-  "skip-ad-button": SkipAdButtonPreview,
-  "send-button": SendButtonPreview,
-  "cookie-button": CookieButtonPreview,
-  "clap-button": ClapButtonPreview,
-  "mimic-button": MimicButtonPreview,
-  "voodoo-button": VoodooButtonPreview,
-  "possessed-button": PossessedButtonPreview,
-  "black-hole-button": BlackHoleButtonPreview,
-  "neon-button": NeonButtonPreview,
-  "ransom-button": RansomButtonPreview,
-  "slime-button": SlimeButtonPreview,
-  "flip-dot-button": FlipDotButtonPreview,
-  "holo-button": HoloButtonPreview,
-  "retro-button": RetroButtonPreview,
+// One module per button, named after its registry entry and loaded on demand.
+// The dial ones pull in dialkit; the static ones only their button.
+const modules: Record<string, () => Promise<ComponentType>> = {
+  ...import.meta.glob<ComponentType>("./dial/*.tsx", { import: "default" }),
+  ...import.meta.glob<ComponentType>("./static/*.tsx", { import: "default" }),
 };
 
-const staticButtonPreviews: Record<string, ComponentType> = {
-  "reveal-button": StaticRevealButtonPreview,
-  "command-button": StaticCommandButtonPreview,
-  "copy-button": StaticCopyButtonPreview,
-  "click-powerup": StaticClickPowerUpPreview,
-  "dither-button": StaticDitherButtonPreview,
-  "hold-button": StaticHoldButtonPreview,
-  "demonic-button": StaticDemonicButtonPreview,
-  "evil-eye-button": StaticEvilEyeButtonPreview,
-  "aqua-button": StaticAquaButtonPreview,
-  "brutal-button": StaticBrutalButtonPreview,
-  "chrome-button": StaticChromeButtonPreview,
-  "frame-button": StaticFrameButtonPreview,
-  "glitch-button": StaticGlitchButtonPreview,
-  "highlight-button": StaticHighlightButtonPreview,
-  minimal: StaticMinimalButtonPreview,
-  "movie-pass": StaticMoviePassButtonPreview,
-  "shiny-button": StaticShinyButtonPreview,
-  sticky: StaticStickyButtonPreview,
-  "thruster-button": StaticThrusterButtonPreview,
-  "3d-button": StaticThreeDButtonPreview,
-  "troll-button": StaticTrollButtonPreview,
-  "doubt-button": StaticDoubtButtonPreview,
-  "slide-to-detonate": StaticSlideToDetonatePreview,
-  "morph-status-button": StaticMorphStatusButtonPreview,
-  "cooldown-button": StaticCooldownButtonPreview,
-  "realistic-switch": StaticRealisticSwitchPreview,
-  "confetti-button": StaticConfettiButtonPreview,
-  "ash-burst-button": StaticAshBurstButtonPreview,
-  "minecraft-button": StaticMinecraftButtonPreview,
-  "tamper-seal-button": StaticTamperSealButtonPreview,
-  "star-thief-button": StaticStarThiefButtonPreview,
-  "like-button": StaticLikeButtonPreview,
-  "heart-button": StaticHeartButtonPreview,
-  "subscribe-button": StaticSubscribeButtonPreview,
-  "upvote-button": StaticUpvoteButtonPreview,
-  "add-to-cart-button": StaticAddToCartButtonPreview,
-  "get-button": StaticGetButtonPreview,
-  "skip-ad-button": StaticSkipAdButtonPreview,
-  "send-button": StaticSendButtonPreview,
-  "cookie-button": StaticCookieButtonPreview,
-  "clap-button": StaticClapButtonPreview,
-  "mimic-button": StaticMimicButtonPreview,
-  "voodoo-button": StaticVoodooButtonPreview,
-  "possessed-button": StaticPossessedButtonPreview,
-  "black-hole-button": StaticBlackHoleButtonPreview,
-  "neon-button": StaticNeonButtonPreview,
-  "ransom-button": StaticRansomButtonPreview,
-  "slime-button": StaticSlimeButtonPreview,
-  "flip-dot-button": StaticFlipDotButtonPreview,
-  "holo-button": StaticHoloButtonPreview,
-  "retro-button": StaticRetroButtonPreview,
-};
+const loaded = new Set<string>();
+const loading: Record<string, Promise<unknown>> = {};
+/** What `use` reads. Never rejects: a chunk that won't load leaves a gap, not an error page. */
+const previews: Record<string, Promise<ComponentType>> = {};
+
+function pathOf(registryName: string, dial: boolean) {
+  return `./${dial ? "dial" : "static"}/${registryName}.tsx`;
+}
+
+function load(path: string) {
+  return (loading[path] ??= modules[path]().then(
+    (Preview) => {
+      loaded.add(path);
+      // React sets these fields on promises it has waited for. With them set
+      // up front, `use` returns at once instead of suspending for a tick.
+      previews[path] = Object.assign(Promise.resolve(Preview), {
+        status: "fulfilled",
+        value: Preview,
+      });
+    },
+    (error) => {
+      delete loading[path]; // the next preload tries again
+      throw error;
+    },
+  ));
+}
+
+function Missing() {
+  return null;
+}
+
+function getPreview(path: string) {
+  return (previews[path] ??= load(path).then(
+    () => previews[path],
+    () => Missing,
+  ));
+}
 
 export function hasDialPreview(registryName: string) {
-  return registryName in dialButtonPreviews;
+  return pathOf(registryName, true) in modules;
 }
+
+/** Whether `ButtonPreview` can render this one without waiting. */
+export function isPreviewLoaded(registryName: string, dial = false) {
+  return loaded.has(pathOf(registryName, dial));
+}
+
+/** Loads a preview's module, so `ButtonPreview` renders it at once. Rejects if the chunk can't be loaded. */
+export async function preloadPreview(registryName: string, dial = false): Promise<void> {
+  const path = pathOf(registryName, dial);
+  if (path in modules) await load(path);
+}
+
+function LoadedPreview({ path }: { path: string }) {
+  return createElement(use(getPreview(path)));
+}
+
+const noop = () => () => {};
 
 export function ButtonPreview({
   registryName,
@@ -239,8 +82,21 @@ export function ButtonPreview({
   registryName: string;
   dial?: boolean;
 }) {
-  const map = dial ? dialButtonPreviews : staticButtonPreviews;
-  const Preview = map[registryName];
-  if (!Preview) return null;
-  return <Preview />;
+  // True on the server and while hydrating its HTML, then fixed for this mount.
+  const [inServerHtml] = useState(
+    useSyncExternalStore(noop, () => false, () => true),
+  );
+  const path = pathOf(registryName, dial);
+  if (!(path in modules)) return null;
+
+  // No boundary of its own in server HTML: React streams the contents of large
+  // ones after the page and moves them in with a script. One that isn't loaded
+  // holds up hydration instead, with the server's HTML still showing.
+  if (inServerHtml) return <LoadedPreview path={path} />;
+
+  return (
+    <Suspense fallback={null}>
+      <LoadedPreview path={path} />
+    </Suspense>
+  );
 }

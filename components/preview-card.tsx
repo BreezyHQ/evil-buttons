@@ -28,7 +28,7 @@ export function PreviewCard({ live, source, children }: PreviewCardProps) {
   ) {
     const { demo, variant } = children.props;
     if (live && (variant ?? "default") === "default") {
-      return <GpuiLivePreview slug={demo} />;
+      return <GpuiLivePreview key={demo} slug={demo} />;
     }
     return (
       <DocsFrame innerClassName="relative min-h-104">

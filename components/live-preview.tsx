@@ -1,17 +1,20 @@
 "use client";
 
-import { ArrowCounterClockwise, Check, Copy } from "@phosphor-icons/react";
-import { DialRoot, DialStore } from "dialkit";
-import "dialkit/styles.css";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useCallback, useRef } from "react";
+import { DialFrame, getLoadedDialKit, loadDialKit, useLoaded } from "@/components/dial-frame";
+import { DEFAULT_PANEL_HEIGHT, reactPanelHeights } from "@/components/dial-panel-heights";
 import { DocsFrame } from "@/components/docs-frame";
-import { ButtonPreview, hasDialPreview } from "@/components/landing/previews";
+import {
+  ButtonPreview,
+  hasDialPreview,
+  isPreviewLoaded,
+  preloadPreview,
+} from "@/components/landing/previews";
 import {
   LivePropsProvider,
   toJsx,
 } from "@/components/landing/previews/live-props";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { cn } from "@/lib/utils";
 
 export type LiveSource = {
   registryName: string;
@@ -23,7 +26,7 @@ export type LiveSource = {
 
 type LivePreviewProps = {
   source: LiveSource;
-  /** Rendered instead when the item has no dial-backed preview. */
+  /** The button as written in the page, shown when it has no dial-backed preview. */
   fallback: ReactNode;
 };
 
@@ -52,44 +55,17 @@ Keep every prop value as listed. Wire any event callbacks (onClick, onConfirm, a
 `;
 }
 
-const toolbarButton =
-  "inline-flex h-7 cursor-pointer items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-brand/10 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50";
+function getLoadedDials(registryName: string) {
+  return isPreviewLoaded(registryName, true) ? getLoadedDialKit() : null;
+}
 
-/**
- * Docs preview wired to DialKit: the button on top, its props as live
- * controls underneath, with reset and copy-as-agent-prompt actions.
- * Remounts on theme change so theme-aware defaults (colors) reset to the
- * matching palette.
- */
+async function loadDials(registryName: string) {
+  const [kit] = await Promise.all([loadDialKit(), preloadPreview(registryName, true)]);
+  return kit;
+}
+
+/** Docs preview wired to DialKit, which arrives after the page does. */
 export function LivePreview({ source, fallback }: LivePreviewProps) {
-  const theme = useAppTheme();
-  const propsRef = useRef<Record<string, unknown>>({});
-  const [copied, setCopied] = useState(false);
-  const copiedTimeout = useRef<number | undefined>(undefined);
-
-  const report = useCallback((props: Record<string, unknown>) => {
-    propsRef.current = props;
-  }, []);
-
-  const reset = () => {
-    for (const panel of DialStore.getPanels("panel")) {
-      DialStore.resetValues(panel.id);
-    }
-  };
-
-  const copyPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        buildPrompt(source, propsRef.current),
-      );
-    } catch {
-      return;
-    }
-    setCopied(true);
-    window.clearTimeout(copiedTimeout.current);
-    copiedTimeout.current = window.setTimeout(() => setCopied(false), 1500);
-  };
-
   if (!hasDialPreview(source.registryName)) {
     return (
       <DocsFrame innerClassName="button-stage flex min-h-104 items-center justify-center px-6 py-10">
@@ -98,38 +74,38 @@ export function LivePreview({ source, fallback }: LivePreviewProps) {
     );
   }
 
+  return <DialedPreview key={source.registryName} source={source} />;
+}
+
+/**
+ * The live button remounts on theme change so theme-aware defaults (colors)
+ * reset to the matching palette.
+ */
+function DialedPreview({ source }: { source: LiveSource }) {
+  const theme = useAppTheme();
+  const kit = useLoaded(source.registryName, getLoadedDials, loadDials);
+  const propsRef = useRef<Record<string, unknown>>({});
+
+  const report = useCallback((props: Record<string, unknown>) => {
+    propsRef.current = props;
+  }, []);
+
   return (
-    <DocsFrame key={theme} innerClassName="flex flex-col">
+    <DialFrame
+      kit={kit}
+      panelHeight={reactPanelHeights[source.registryName] ?? DEFAULT_PANEL_HEIGHT}
+      getPrompt={() => buildPrompt(source, propsRef.current)}
+    >
       <div className="button-stage relative flex min-h-104 items-center justify-center px-6 py-10">
-        <LivePropsProvider value={report}>
-          <ButtonPreview registryName={source.registryName} dial />
-        </LivePropsProvider>
+        {kit ? (
+          <LivePropsProvider key={theme} value={report}>
+            <ButtonPreview registryName={source.registryName} dial />
+          </LivePropsProvider>
+        ) : (
+          // The same button with the dials' defaults; the docs loader has it ready.
+          <ButtonPreview registryName={source.registryName} />
+        )}
       </div>
-      <div className="border-t border-border">
-        <div className="flex items-center justify-between gap-3 px-4 pt-3">
-          <p className="text-xs font-medium text-muted-foreground">Props</p>
-          <div className="flex items-center gap-1">
-            <button type="button" onClick={reset} className={toolbarButton}>
-              <ArrowCounterClockwise className="size-3.5" />
-              Reset
-            </button>
-            <button
-              type="button"
-              onClick={copyPrompt}
-              className={cn(toolbarButton, copied && "bg-brand/10 text-brand")}
-              title="Copy a prompt with the install command and this config"
-            >
-              {copied ? (
-                <Check className="size-3.5" />
-              ) : (
-                <Copy className="size-3.5" />
-              )}
-              {copied ? "Copied" : "Copy prompt"}
-            </button>
-          </div>
-        </div>
-        <DialRoot mode="inline" theme={theme} productionEnabled />
-      </div>
-    </DocsFrame>
+    </DialFrame>
   );
 }

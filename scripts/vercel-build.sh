@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Vercel build for evilbuttons.com. Installs a Rust toolchain + prebuilt
 # wasm-bindgen, builds the GPUI demo bundle the /docs/gpui previews load into
-# public/demo, then builds the Next.js site.
+# public/demo, then builds the site.
 set -euo pipefail
 WASM_BINDGEN_VERSION=0.2.129
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -29,9 +29,9 @@ if ! wasm-bindgen --version 2>/dev/null | grep -q "$WASM_BINDGEN_VERSION"; then
   export PATH="$HOME/.local/bin:$PATH"
 fi
 
-# Vercel keeps .next/cache between deploys, so compiled crates live there and
-# deploys that don't touch gpui/ only relink.
-export CARGO_TARGET_DIR="$ROOT/.next/cache/gpui-target"
+# Vercel keeps node_modules between deploys, so compiled crates live there and
+# deploys that don't touch gpui/ only relink. pnpm install leaves dot folders alone.
+export CARGO_TARGET_DIR="$ROOT/node_modules/.cache/gpui-target"
 bash "$ROOT/gpui/scripts/build-demo.sh" "$ROOT/public/demo"
 
 cd "$ROOT"

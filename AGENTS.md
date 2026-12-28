@@ -1,9 +1,8 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Evil Buttons
 
-# This is NOT the Next.js you know
+TanStack Start on Vite, deployed to Vercel through Nitro.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+- **Pages are static files.** Only `/`, `/stats` and `/api/stats` run a function, refreshed hourly. Keep it that way: every function call and extra request is billed. New pages go in `staticPaths` in `vite.config.ts`.
+- **Docs pages** are MDX in `content/docs`. `lib/mdx-plugins.ts` imports the buttons each page uses, so never add a shared list of all buttons: it puts every button on every page.
+- **`chunkGroups`** in `vite.config.ts` decides which modules share a file. A module in the `site` or `react` group must not import one from `docs`, or pages fail to start with a circular import.
+- **`components/evil-buttons`** is the source people install. It must run in any React project, so no router imports there.

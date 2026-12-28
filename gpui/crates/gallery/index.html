@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Evil Buttons GPUI demo</title>
+    <!-- gpui/scripts/hash-demo.mjs fills in the hashed file names. Preloading the
+         wasm starts it alongside the JS that asks for it, instead of after. -->
+    <link rel="modulepreload" href="__GALLERY_JS__" />
+    <link rel="preload" as="fetch" type="application/wasm" crossorigin href="__GALLERY_WASM__" />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
       body.dark { background: #0a0a0a; }
@@ -40,8 +44,8 @@
         input.dispatchEvent(new KeyboardEvent("keydown", init));
         input.dispatchEvent(new KeyboardEvent("keyup", init));
       });
-      import("./gallery.js")
-        .then((m) => m.default())
+      import("__GALLERY_JS__")
+        .then((m) => m.default({ module_or_path: "__GALLERY_WASM__" }))
         .then(() => parent.postMessage({ type: "evil-buttons-gpui:ready" }, "*"))
         .catch((error) => {
           console.error(error);

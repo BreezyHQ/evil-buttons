@@ -1,9 +1,4 @@
-import {
-  isValidElement,
-  type ComponentPropsWithoutRef,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import type { ComponentPropsWithoutRef } from "react";
 import type { MDXComponents } from "mdx/types";
 import { getCustomMDXComponents } from "@/components/mdx-custom-components";
 import CopyButton from "@/components/copy-button";
@@ -13,20 +8,20 @@ function cn(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
-function extractTextContent(node: ReactNode): string {
-  if (typeof node === "string" || typeof node === "number") {
-    return String(node);
-  }
-
-  if (Array.isArray(node)) {
-    return node.map((child) => extractTextContent(child)).join("");
-  }
-
-  if (isValidElement<{ children?: ReactNode }>(node)) {
-    return extractTextContent(node.props.children);
-  }
-
-  return "";
+/** A highlighted snippet; lib/mdx-plugins.ts compiles each fenced block to one. */
+function CodeBlock({ code, html }: { code: string; html: string }) {
+  return (
+    <DocsFrame>
+      <div data-code-block-wrapper="">
+        <CopyButton
+          className="absolute top-2.5 right-2.5 z-10 bg-background/80 backdrop-blur"
+          code={code}
+          outcome={{ name: "code_copied", properties: { source: "docs_code" } }}
+        />
+        <figure data-rehype-pretty-code-figure="" dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
+    </DocsFrame>
+  );
 }
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
@@ -123,50 +118,6 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     hr: ({ className, ...props }: ComponentPropsWithoutRef<"hr">) => (
       <hr className={cn("my-10 border-border", className)} {...props} />
     ),
-    pre: async ({ className, children, ...props }: ComponentPropsWithoutRef<"pre">) => {
-      const child = children as ReactElement<{ className?: string; children?: ReactNode }>;
-      if (isValidElement(child)) {
-        const language = child.props.className?.replace("language-", "") ?? "txt";
-        const code = extractTextContent(child.props.children).trimEnd();
-
-        if (code) {
-          return (
-            <DocsFrame>
-              <div data-code-block-wrapper="" data-language={language}>
-                <CopyButton
-                  className="absolute top-2.5 right-2.5 z-10 bg-background/80 backdrop-blur"
-                  code={code}
-                  outcome={{
-                    name: "code_copied",
-                    properties: {
-                      source: "docs_code",
-                      language,
-                    },
-                  }}
-                />
-                <figure data-rehype-pretty-code-figure="">
-                  <pre
-                    className={cn(
-                      "docs-scroll overflow-x-auto bg-transparent p-0 text-sm",
-                      className,
-                    )}
-                    {...props}
-                  >
-                    {children}
-                  </pre>
-                </figure>
-              </div>
-            </DocsFrame>
-          );
-        }
-      }
-
-      return (
-        <pre className={cn("docs-scroll overflow-x-auto bg-transparent p-0 text-sm", className)} {...props}>
-          {children}
-        </pre>
-      );
-    },
     code: ({
       className,
       children,
@@ -192,6 +143,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
         </code>
       );
     },
+    CodeBlock,
     ...customComponents,
     ...components,
   };

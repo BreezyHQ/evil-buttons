@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
-
-const DEFAULT_SITE_URL = "https://www.evilbuttons.com";
-
 export const siteConfig = {
   name: "Evil Buttons",
   shortName: "EvilButtons",
   tagline: "Animated button components for shadcn/ui",
   description:
     "Interactive, animated button components for shadcn/ui, built with React, Tailwind CSS and Motion. Live previews, documented props and one-command installs. Open source.",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/$/, ""),
+  /** Set in vite.config.ts; override with SITE_URL when building for another host. */
+  url: import.meta.env.SITE_URL,
   locale: "en_US",
   github: "https://github.com/BreezyHQ/evil-buttons",
   /** The lab Evil Buttons belongs to. */
@@ -45,103 +42,75 @@ export function absoluteUrl(path = "/"): string {
   return `${getSiteUrl()}${normalized}`;
 }
 
-export const rootMetadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  applicationName: siteConfig.shortName,
-  keywords: [...siteConfig.keywords],
-  authors: [{ name: siteConfig.author.name, url: siteConfig.author.url }],
-  creator: siteConfig.author.name,
-  publisher: siteConfig.author.name,
-  category: "technology",
-  alternates: {
-    canonical: "/docs",
-  },
-  openGraph: {
-    type: "website",
-    locale: siteConfig.locale,
-    url: "/docs",
-    siteName: siteConfig.name,
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: siteConfig.name,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    images: ["/og-image.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  other: {
-    "msapplication-TileColor": "#000000",
-    "toolfolio-verify": "rT59iZESwGSukRrSAxuf3ljuBSFexdhh",
-  },
-};
+const defaultTitle = `${siteConfig.name} — ${siteConfig.tagline}`;
 
-type PageMetadataInput = {
-  title: string;
+/** Tags every page shares. The root route renders these once. */
+export const siteMeta = [
+  { charSet: "utf-8" },
+  // Pages set their own; this is left for urls that match none.
+  { title: `Page not found | ${siteConfig.name}` },
+  { name: "viewport", content: "width=device-width, initial-scale=1" },
+  { name: "application-name", content: siteConfig.shortName },
+  { name: "author", content: siteConfig.author.name },
+  { name: "keywords", content: siteConfig.keywords.join(",") },
+  { name: "creator", content: siteConfig.author.name },
+  { name: "publisher", content: siteConfig.author.name },
+  { name: "category", content: "technology" },
+  { name: "msapplication-TileColor", content: "#000000" },
+  { name: "toolfolio-verify", content: "rT59iZESwGSukRrSAxuf3ljuBSFexdhh" },
+];
+
+type PageHeadInput = {
+  /** Without the site name, which is appended. Omit for the home page. */
+  title?: string;
   description?: string;
   path: string;
+  type?: "website" | "article";
+  index?: boolean;
 };
 
-export function createDocsPageMetadata({
+/** A page's title, description, canonical url and social cards, for a route's `head`. */
+export function createPageHead({
   title,
-  description,
+  description = siteConfig.description,
   path,
-}: PageMetadataInput): Metadata {
-  const pageDescription = description ?? siteConfig.description;
-  const pageTitle = `${title} | ${siteConfig.name}`;
+  type = "website",
+  index = true,
+}: PageHeadInput) {
+  const fullTitle = title ? `${title} | ${siteConfig.name}` : defaultTitle;
+  const url = path === "/" ? getSiteUrl() : absoluteUrl(path);
+  const image = absoluteUrl("/og-image.png");
 
   return {
-    title,
-    description: pageDescription,
-    alternates: {
-      canonical: path,
-    },
-    openGraph: {
-      type: "article",
-      locale: siteConfig.locale,
-      url: path,
-      siteName: siteConfig.name,
-      title: pageTitle,
-      description: pageDescription,
-      images: [
-        {
-          url: "/og-image.png",
-          width: 1200,
-          height: 630,
-          alt: pageTitle,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: pageTitle,
-      description: pageDescription,
-      images: ["/og-image.png"],
-    },
+    meta: [
+      { title: fullTitle },
+      { name: "description", content: description },
+      { name: "robots", content: index ? "index, follow" : "noindex, nofollow" },
+      ...(index
+        ? [
+            {
+              name: "googlebot",
+              content:
+                "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+            },
+          ]
+        : []),
+      { property: "og:title", content: fullTitle },
+      { property: "og:description", content: description },
+      { property: "og:url", content: url },
+      { property: "og:site_name", content: siteConfig.name },
+      { property: "og:locale", content: siteConfig.locale },
+      { property: "og:image", content: image },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: title ? fullTitle : siteConfig.name },
+      { property: "og:type", content: type },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: fullTitle },
+      { name: "twitter:description", content: description },
+      { name: "twitter:image", content: image },
+    ],
+    links: [{ rel: "canonical", href: url }],
   };
 }
 
@@ -239,7 +208,11 @@ export function createTechArticleJsonLd({
   title,
   description,
   path,
-}: PageMetadataInput) {
+}: {
+  title: string;
+  description?: string;
+  path: string;
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "TechArticle",
