@@ -93,14 +93,12 @@ export function DocsPage({ slug }: { slug?: string }) {
                 {page.description}
               </p>
             ) : null}
+            {rustApi ? (
+              <p className="text-[13px] text-muted-foreground">Previews show the React version.</p>
+            ) : null}
           </div>
         </header>
         <article className="docs-content relative mx-auto max-w-3xl min-w-0">
-          {rustApi ? (
-            <p className="text-[13px] text-muted-foreground">
-              Previews on this page show the React version of the button.
-            </p>
-          ) : null}
           <Body components={components} />
         </article>
         <DocsPager prev={prev} next={next} />
