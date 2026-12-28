@@ -84,7 +84,7 @@ heavy motion that steps aside under `prefers-reduced-motion`.
 ## GPUI
 
 All the buttons are also ported to [GPUI](https://gpui.rs), Zed's Rust UI framework, in [`gpui/`](gpui).
-Live demos and docs: [evilbuttons.com/docs/gpui](https://www.evilbuttons.com/docs/gpui).
+Docs: [evilbuttons.com/docs/gpui](https://www.evilbuttons.com/docs/gpui).
 
 ```sh
 cargo add evilbuttons

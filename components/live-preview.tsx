@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useRef } from "react";
 import { DialFrame, getLoadedDialKit, loadDialKit, useLoaded } from "@/components/dial-frame";
-import { DEFAULT_PANEL_HEIGHT, reactPanelHeights } from "@/components/dial-panel-heights";
+import { DEFAULT_PANEL_HEIGHT, panelHeights } from "@/components/dial-panel-heights";
 import { DocsFrame } from "@/components/docs-frame";
 import {
   ButtonPreview,
@@ -10,18 +10,13 @@ import {
   isPreviewLoaded,
   preloadPreview,
 } from "@/components/landing/previews";
-import {
-  LivePropsProvider,
-  toJsx,
-} from "@/components/landing/previews/live-props";
+import { LivePropsProvider } from "@/components/landing/previews/live-props";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
 export type LiveSource = {
   registryName: string;
-  installCommand: string;
-  /** The component import from the page's Usage snippet. */
-  importLine: string;
-  docsUrl: string;
+  /** What "Copy prompt" copies for the current prop values. */
+  getPrompt: (props: Record<string, unknown>) => string;
 };
 
 type LivePreviewProps = {
@@ -29,31 +24,6 @@ type LivePreviewProps = {
   /** The button as written in the page, shown when it has no dial-backed preview. */
   fallback: ReactNode;
 };
-
-function componentName(importLine: string) {
-  return importLine.match(/^import\s+(?:\{\s*)?(\w+)/)?.[1] ?? "Button";
-}
-
-function buildPrompt(source: LiveSource, props: Record<string, unknown>) {
-  const name = componentName(source.importLine);
-
-  return `Add the Evil Buttons ${name} component to this project, configured exactly as below.
-
-1. Install it with the shadcn CLI:
-
-${source.installCommand}
-
-2. Import it where it is needed:
-
-${source.importLine}
-
-3. Render it with these props:
-
-${toJsx(name, props)}
-
-Keep every prop value as listed. Wire any event callbacks (onClick, onConfirm, and so on) to the real action at the call site. Docs: ${source.docsUrl}
-`;
-}
 
 function getLoadedDials(registryName: string) {
   return isPreviewLoaded(registryName, true) ? getLoadedDialKit() : null;
@@ -93,8 +63,8 @@ function DialedPreview({ source }: { source: LiveSource }) {
   return (
     <DialFrame
       kit={kit}
-      panelHeight={reactPanelHeights[source.registryName] ?? DEFAULT_PANEL_HEIGHT}
-      getPrompt={() => buildPrompt(source, propsRef.current)}
+      panelHeight={panelHeights[source.registryName] ?? DEFAULT_PANEL_HEIGHT}
+      getPrompt={() => source.getPrompt(propsRef.current)}
     >
       <div className="button-stage relative flex min-h-104 items-center justify-center px-6 py-10">
         {kit ? (

@@ -6,6 +6,7 @@ import type { Root as MdastRoot } from "mdast";
 import type { MdxJsxFlowElement, MdxJsxTextElement } from "mdast-util-mdx-jsx";
 import { SKIP, visit } from "unist-util-visit";
 import type { VFile } from "vfile";
+import type { RustApi } from "./agent-prompt.ts";
 import registry from "../registry.components.json" with { type: "json" };
 
 type ButtonImport = { from: string; named: boolean };
@@ -57,13 +58,29 @@ function importNode(name: string, { from, named }: ButtonImport) {
   };
 }
 
+/** The builder calls a GPUI page documents, from the first column of its Props table. */
+function readRustApi(source: string): RustApi {
+  const calls = [...source.matchAll(/^\| (`[^|]+) \|/gm)].flatMap(([, cell]) => [
+    ...cell.matchAll(/(\w+)\(([^)]*)\)/g),
+  ]);
+  return {
+    newArgs: calls
+      .filter(([, name]) => name === "new")
+      .flatMap(([, , args]) => args.split(",").map((arg) => arg.trim())),
+    methods: calls.map(([, name]) => name).filter((name) => name !== "new"),
+  };
+}
+
 /**
  * Makes each page import exactly the buttons it shows, so opening one button's
  * docs never downloads the other fifty. Also exports what the page header and
  * live preview need from the source:
  * - `registryName`: from the `@evilbuttons/<name>` in the install snippet (the
  *   slug can differ, e.g. `sticky-button` → `sticky`); null without an item.
+ *   GPUI pages have no such snippet and go by their slug: they preview the
+ *   React button.
  * - `usageImport`: the component import in the Usage snippet.
+ * - `rustApi`: on GPUI pages, the builder's methods.
  */
 export function remarkButtons() {
   return (tree: MdastRoot, file: VFile) => {
@@ -85,7 +102,11 @@ export function remarkButtons() {
     }
 
     const source = String(file.value);
-    const name = source.match(/@evilbuttons\/([a-z0-9-]+)/i)?.[1];
+    const gpuiSlug = file.path.match(/[\\/]gpui[\\/]([^\\/]+)\.mdx$/)?.[1];
+    const name = gpuiSlug
+      ? registry.find((item) => item.docSlug === gpuiSlug)?.name
+      : source.match(/@evilbuttons\/([a-z0-9-]+)/i)?.[1];
+    const rustName = source.match(/^use evilbuttons::\{?\s*(\w+)/m)?.[1];
     const exports = (file.data["mdx-export"] ??= []) as { name: string; value: unknown }[];
     exports.push(
       {
@@ -94,9 +115,14 @@ export function remarkButtons() {
       },
       {
         name: "usageImport",
-        value:
-          source.match(/^import .+ from "@\/components\/evil-buttons\/[^"]+";$/m)?.[0] ?? null,
+        value: gpuiSlug
+          ? rustName
+            ? `use evilbuttons::${rustName};`
+            : null
+          : (source.match(/^import .+ from "@\/components\/evil-buttons\/[^"]+";$/m)?.[0] ??
+            null),
       },
+      { name: "rustApi", value: gpuiSlug ? readRustApi(source) : null },
     );
   };
 }

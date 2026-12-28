@@ -1,7 +1,6 @@
 import { isValidElement, type ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import { CargoBlock, CliBlock } from "@/components/cli-block";
-import { GpuiPreview } from "@/components/gpui-preview";
 import { PreviewCard } from "@/components/preview-card";
 
 type CmdProps = {
@@ -69,5 +68,5 @@ function Link({ children, href, _blank }: LinkProps) {
  * imports the ones it shows (remarkButtons in lib/mdx-plugins.ts).
  */
 export function getCustomMDXComponents(): MDXComponents {
-  return { PreviewCard, Cmd, GpuiPreview, Cargo: CargoBlock, Link };
+  return { PreviewCard, Cmd, Cargo: CargoBlock, Link };
 }

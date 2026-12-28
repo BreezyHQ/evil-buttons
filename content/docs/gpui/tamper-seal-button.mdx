@@ -7,7 +7,7 @@ category: Interactive
 ## Preview
 
 <PreviewCard live title="TamperSealButton" note="Drag the top-right corner">
-  <GpuiPreview demo="tamper-seal-button" eager />
+  <TamperSealButton>Delete project</TamperSealButton>
 </PreviewCard>
 
 ## Install
@@ -42,7 +42,7 @@ impl Render for ButtonDemo {
 `reseal_after(Duration::ZERO)` leaves the button live once the seal is broken.
 
 <PreviewCard title="Stays open" note="No reseal">
-  <GpuiPreview demo="tamper-seal-button" variant="stays-open" />
+  <TamperSealButton resealAfter={0} sealLabel="Break seal to deploy">Deploy to production</TamperSealButton>
 </PreviewCard>
 
 ```rust
@@ -57,7 +57,7 @@ TamperSealButton::new("deploy")
 A higher `tear_threshold` means the label has to come most of the way off before it lets go.
 
 <PreviewCard title="Stubborn adhesive" note="Tear at 65%">
-  <GpuiPreview demo="tamper-seal-button" variant="stubborn" />
+  <TamperSealButton tearThreshold={0.65} sealLabel="Authorized personnel only">Wipe database</TamperSealButton>
 </PreviewCard>
 
 ```rust

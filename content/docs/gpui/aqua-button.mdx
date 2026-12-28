@@ -7,13 +7,16 @@ category: Styles
 ## Preview
 
 <PreviewCard live title="AquaButton" note="Interactive">
-  <GpuiPreview demo="aqua-button" eager />
+  <div className="flex gap-4">
+    <AquaButton variant="secondary">Cancel</AquaButton>
+    <AquaButton>Save</AquaButton>
+  </div>
 </PreviewCard>
 
 ### Secondary
 
 <PreviewCard title="Secondary" note="Interactive">
-  <GpuiPreview demo="aqua-button" variant="secondary" />
+  <AquaButton variant="secondary">Cancel</AquaButton>
 </PreviewCard>
 
 ```rust
@@ -25,7 +28,14 @@ AquaButton::new("cancel", "Cancel").variant(AquaButtonVariant::Secondary)
 Make it a fixed square with a smaller radius for a compact icon button.
 
 <PreviewCard title="Icon Button" note="Interactive">
-  <GpuiPreview demo="aqua-button" variant="icon" />
+  <AquaButton
+    aria-label="Show menu"
+    className="h-9 w-9 min-w-0 rounded-md px-0"
+  >
+    <svg width="11" height="11" viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M1 3 L9 3 L5 8 Z" fill="currentColor" />
+    </svg>
+  </AquaButton>
 </PreviewCard>
 
 ```rust

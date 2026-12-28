@@ -26,13 +26,13 @@ Use this skill to add a new Evil Buttons component to the docs and shadcn regist
 5. Add the GPUI (Rust) version. CI fails without all three pieces:
    - the button in `gpui/crates/evilbuttons/src/<name>.rs`, declared and re-exported in `lib.rs`
    - a gallery demo in `gpui/crates/gallery/src/demos/<name>.rs` with `slug: "<docSlug>"`, declared and listed in `ALL` in `demos/mod.rs`
-   - a docs page at `content/docs/gpui/<docSlug>.mdx` with `<GpuiPreview demo="<docSlug>" />`
+   - a docs page at `content/docs/gpui/<docSlug>.mdx` whose `<PreviewCard>`s show the React button (the site has no Rust demos)
 6. Generate and verify:
    - `npm run registry:build`
    - `npm run registry:test`
    - `npm run gpui:check` (names any missing GPUI piece)
    - `cargo fmt --all --check`, `cargo clippy -p evilbuttons -- -D warnings` and `cargo test -p evilbuttons` in `gpui/`
-   - `npm run demo:build`
+   - `cargo run -p evilbuttons-gallery -- --demo <docSlug>` in `gpui/`, to compare it with the React button
    - `npm run lint`
    - `npm run build`
 

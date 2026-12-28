@@ -7,7 +7,7 @@ category: Styles
 ## Preview
 
 <PreviewCard live title="BrutalButton" note="Interactive">
-  <GpuiPreview demo="brutal-button" eager />
+  <BrutalButton>Deploy Doom</BrutalButton>
 </PreviewCard>
 
 ### Custom Variant
@@ -15,7 +15,9 @@ category: Styles
 You can easily override the default colors to create your own flavor of neobrutalism.
 
 <PreviewCard title="Custom Colors" note="Interactive">
-  <GpuiPreview demo="brutal-button" variant="custom" />
+  <div className="flex gap-4">
+    <BrutalButton color="#a3e635" textColor="#000000" radius={12}>Brutal Doom</BrutalButton>
+  </div>
 </PreviewCard>
 
 ```rust

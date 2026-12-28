@@ -11,7 +11,7 @@ function height(controls: number, folders = 0) {
 export const DEFAULT_PANEL_HEIGHT = height(4);
 
 /** By registry name. */
-export const reactPanelHeights: Record<string, number> = {
+export const panelHeights: Record<string, number> = {
   "reveal-button": height(6),
   "neon-button": height(2),
   "ransom-button": height(1),
@@ -63,54 +63,4 @@ export const reactPanelHeights: Record<string, number> = {
   "minecraft-button": height(4),
   "tamper-seal-button": height(4),
   "star-thief-button": height(2),
-};
-
-/** By demo slug. The demos left out have no controls. */
-export const gpuiPanelHeights: Record<string, number> = {
-  "minimal-button": height(2),
-  "brutal-button": height(8),
-  "shiny-button": height(2),
-  "hold-button": height(5),
-  "copy-button": height(5),
-  "chrome-button": height(5),
-  "click-power-up": height(3),
-  "sticky-button": height(5),
-  "confetti-button": height(11, 1),
-  "ash-burst-button": height(13, 1),
-  "slide-to-detonate": height(6),
-  "star-thief-button": height(2),
-  "tamper-seal-button": height(4),
-  "minecraft-button": height(3),
-  "morph-status-button": height(6),
-  "realistic-switch": height(6),
-  "reveal-button": height(6),
-  "doubt-button": height(9, 1),
-  "command-button": height(4),
-  "highlight-button": height(6),
-  "thruster-button": height(3),
-  "evil-eye-button": height(11, 1),
-  "aqua-button": height(2),
-  "frame-button": height(6),
-  "cooldown-button": height(8, 1),
-  "troll-button": height(6),
-  "like-button": height(1),
-  "heart-button": height(1),
-  "subscribe-button": height(2),
-  "upvote-button": height(1),
-  "add-to-cart-button": height(3),
-  "get-button": height(4),
-  "skip-ad-button": height(4),
-  "send-button": height(4),
-  "cookie-button": height(3),
-  "clap-button": height(3),
-  "mimic-button": height(3),
-  "voodoo-button": height(5, 1),
-  "possessed-button": height(2),
-  "black-hole-button": height(3),
-  "neon-button": height(2),
-  "ransom-button": height(1),
-  "slime-button": height(2),
-  "flip-dot-button": height(4),
-  "holo-button": height(2),
-  "retro-button": height(4),
 };

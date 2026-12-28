@@ -11,6 +11,7 @@ import { PreviewCard } from "@/components/preview-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ShadcnLabsCard } from "@/components/shadcn-labs";
 import { TracwellCard } from "@/components/tracwell-card";
+import { gpuiPrompt, reactPrompt } from "@/lib/agent-prompt";
 import { findDocPage, getLoadedDoc } from "@/lib/docs";
 import { getPager } from "@/lib/docs-nav";
 import {
@@ -24,16 +25,19 @@ import {
 /** One docs page. The route's loader has already loaded its chunk. */
 export function DocsPage({ slug }: { slug?: string }) {
   const page = findDocPage(slug)!;
-  const { default: Body, registryName, usageImport } = getLoadedDoc(page.slug);
+  const { default: Body, registryName, usageImport, rustApi } = getLoadedDoc(page.slug);
 
   const components = useMemo(() => {
+    const prompt = { importLine: usageImport ?? "", docsUrl: absoluteUrl(page.url) };
+    const installCommand = `npx shadcn@latest add ${absoluteUrl(`/r/${registryName}.json`)}`;
     const source: LiveSource | undefined =
       registryName && usageImport
         ? {
             registryName,
-            installCommand: `npx shadcn@latest add ${absoluteUrl(`/r/${registryName}.json`)}`,
-            importLine: usageImport,
-            docsUrl: absoluteUrl(page.url),
+            getPrompt: (props) =>
+              rustApi
+                ? gpuiPrompt({ ...prompt, rustApi }, props)
+                : reactPrompt({ ...prompt, installCommand }, props),
           }
         : undefined;
     return getMDXComponents({
@@ -41,11 +45,12 @@ export function DocsPage({ slug }: { slug?: string }) {
         <PreviewCard {...props} source={source} />
       ),
     });
-  }, [page.url, registryName, usageImport]);
+  }, [page.url, registryName, usageImport, rustApi]);
 
   const breadcrumbs = getDocsBreadcrumbs(page.url, page.title);
   const rawPath = `/raw/${page.slug}`;
-  const v0Url = registryName
+  // v0 only takes the React button.
+  const v0Url = registryName && !rustApi
     ? `https://v0.dev/chat/api/open?url=${encodeURIComponent(
         absoluteUrl(`/r/${registryName}.json`),
       )}`
@@ -91,6 +96,11 @@ export function DocsPage({ slug }: { slug?: string }) {
           </div>
         </header>
         <article className="docs-content relative mx-auto max-w-3xl min-w-0">
+          {rustApi ? (
+            <p className="text-[13px] text-muted-foreground">
+              Previews on this page show the React version of the button.
+            </p>
+          ) : null}
           <Body components={components} />
         </article>
         <DocsPager prev={prev} next={next} />

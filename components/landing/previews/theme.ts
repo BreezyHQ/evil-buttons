@@ -1,4 +1,4 @@
-// Shared by the static previews and gpui-dials.ts too, so it must not import dialkit.
+// Shared by the static previews too, so it must not import dialkit.
 
 // DialKit color controls require #RRGGBB hex — oklch() breaks the native picker.
 export const themeColors = {

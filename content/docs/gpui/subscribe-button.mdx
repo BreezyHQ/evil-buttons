@@ -7,7 +7,7 @@ category: Real world
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="subscribe-button" eager />
+  <SubscribeButton />
 </PreviewCard>
 
 ## Install
@@ -39,7 +39,7 @@ impl Render for ButtonDemo {
 Works for follows and newsletters too.
 
 <PreviewCard>
-  <GpuiPreview demo="subscribe-button" variant="custom-labels" />
+  <SubscribeButton label="Follow" subscribedLabel="Following" />
 </PreviewCard>
 
 ```rust
@@ -53,7 +53,7 @@ SubscribeButton::new("follow")
 Click it to drop the bell.
 
 <PreviewCard>
-  <GpuiPreview demo="subscribe-button" variant="already-subscribed" />
+  <SubscribeButton defaultSubscribed />
 </PreviewCard>
 
 ```rust

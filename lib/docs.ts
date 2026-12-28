@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { MDXComponents } from "mdx/types";
 import type { DocsCategory } from "@/lib/docs-categories";
+import type { RustApi } from "@/lib/agent-prompt";
 import { DEFAULT_DOCS_SLUG } from "@/lib/docs-categories";
 import { GPUI_SEGMENT } from "@/lib/framework";
 
@@ -11,6 +12,7 @@ type DocModule = {
   default: ComponentType<{ components?: MDXComponents }>;
   registryName: string | null;
   usageImport: string | null;
+  rustApi: RustApi | null;
 };
 
 export type DocPage = Frontmatter & {

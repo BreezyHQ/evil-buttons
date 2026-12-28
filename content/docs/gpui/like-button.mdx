@@ -7,7 +7,7 @@ category: Real world
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="like-button" eager />
+  <LikeButton count={4269} />
 </PreviewCard>
 
 ## Install
@@ -40,7 +40,7 @@ impl Render for ButtonDemo {
 Set `default_value` to start on either side.
 
 <PreviewCard>
-  <GpuiPreview demo="like-button" variant="already-liked" />
+  <LikeButton count={128} defaultValue="like" />
 </PreviewCard>
 
 ```rust

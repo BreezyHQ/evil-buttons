@@ -7,7 +7,7 @@ category: Interactive
 ## Preview
 
 <PreviewCard live title="RevealButton" note="Hold to reveal">
-  <GpuiPreview demo="reveal-button" eager />
+  <RevealButton secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" />
 </PreviewCard>
 
 ## Install
@@ -34,7 +34,7 @@ RevealButton::new("api-key")
 Click once to reveal, click again to hide.
 
 <PreviewCard title="Toggle" note="Click to toggle">
-  <GpuiPreview demo="reveal-button" variant="toggle" />
+  <RevealButton revealMode="toggle" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" label="API Key" hiddenLabel="API Key" />
 </PreviewCard>
 
 ```rust
@@ -51,7 +51,7 @@ RevealButton::new("api-key")
 The button follows the page by default: dark on light pages, light on dark ones. `RevealButtonVariant::Light` or `Dark` keeps one face everywhere.
 
 <PreviewCard title="Light" note="Hold to reveal">
-  <GpuiPreview demo="reveal-button" variant="light" />
+  <RevealButton variant="light" secret="sk_live_abc123_xQ4z9" maskedValue="sk_live_•••••••" />
 </PreviewCard>
 
 ```rust

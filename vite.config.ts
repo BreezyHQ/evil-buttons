@@ -35,7 +35,6 @@ const staticPaths = [
 // empty allowQuery keeps `?utm_source=…` on the one cached copy.
 const hourly = { isr: { expiration: 60 * 60, allowQuery: [] } };
 
-const immutable = { headers: { "cache-control": "public, max-age=31536000, immutable" } };
 const daily = { headers: { "cache-control": "public, max-age=86400" } };
 
 /** gpui.evilbuttons.com was its own site; its docs now live under /docs/gpui. */
@@ -62,19 +61,13 @@ function serveStatic404(outputDir: string) {
   if (catchAll?.dest !== "/__server") {
     throw new Error("Expected Nitro's catch-all to be the last Vercel route");
   }
-  config.routes.splice(
-    -1,
-    1,
-    // Not the year the files that do exist are cached for.
-    { src: "/demo/assets/(.*)", status: 404, headers: { "cache-control": "no-store" } },
-    {
-      src: "/(.*)",
-      status: 404,
-      dest: "/404.html",
-      // The rule for /raw/** has marked it as Markdown.
-      headers: { "content-type": "text/html; charset=utf-8" },
-    },
-  );
+  config.routes[config.routes.length - 1] = {
+    src: "/(.*)",
+    status: 404,
+    dest: "/404.html",
+    // The rule for /raw/** has marked it as Markdown.
+    headers: { "content-type": "text/html; charset=utf-8" },
+  };
   writeFileSync(file, JSON.stringify(config, null, 2));
 }
 
@@ -107,7 +100,7 @@ const chunkGroups = [
   {
     // Everything a docs page needs besides its own content.
     name: "docs",
-    test: /[\\/](app[\\/]routes[\\/]docs[\\/].*tsr-split|lib[\\/]docs|content[\\/]docs[\\/].*only=frontmatter|components[\\/](docs-(?!frame)|page-toc|framework-switch|counterpart-chip|mdx|preview-card|live-preview|gpui-|dial-frame|dial-panel-heights|ui[\\/](command|sheet|input|textarea)))|node_modules[\\/](cmdk|@floating-ui|@radix-ui[\\/]react-(collection|direction|dropdown-menu|menu|popper|roving-focus|use-is-hydrated|use-size))[\\/]/,
+    test: /[\\/](app[\\/]routes[\\/]docs[\\/].*tsr-split|lib[\\/](docs|agent-prompt)|content[\\/]docs[\\/].*only=frontmatter|components[\\/](docs-(?!frame)|page-toc|framework-switch|counterpart-chip|mdx|preview-card|live-preview|dial-frame|dial-panel-heights|ui[\\/](command|sheet|input|textarea)))|node_modules[\\/](cmdk|@floating-ui|@radix-ui[\\/]react-(collection|direction|dropdown-menu|menu|popper|roving-focus|use-is-hydrated|use-size))[\\/]/,
     priority: 1,
   },
   {
@@ -195,8 +188,6 @@ export default defineConfig(async ({ command }) => ({
         // The "part of Shadcn Labs" announcement page; they're a sponsor now.
         "/shadcn-labs": { redirect: { to: "/", status: 308 } },
         "/raw/**": { headers: { "content-type": "text/markdown; charset=utf-8" } },
-        // Built by gpui/scripts/build-demo.sh with hashes in the names.
-        "/demo/assets/**": immutable,
         "/favicon.ico": daily,
         "/icon.png": daily,
         "/apple-icon.png": daily,

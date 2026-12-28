@@ -7,7 +7,7 @@ category: Mischief
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="troll-button" eager />
+  <TrollButton>Catch Me</TrollButton>
 </PreviewCard>
 
 ## Install
@@ -33,7 +33,7 @@ TrollButton::new("catch-me")
 A long chase over a wide area before it gives in.
 
 <PreviewCard>
-  <GpuiPreview demo="troll-button" variant="stubborn" />
+  <TrollButton giveUpAfter={8000} range={220} fleeRadius={90} surrenderLabel="Okay, you win">Never</TrollButton>
 </PreviewCard>
 
 ```rust

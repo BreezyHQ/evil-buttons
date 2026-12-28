@@ -24,8 +24,8 @@ export default defineConfig([
     ".vercel/**",
     ".tanstack/**",
     "app/routeTree.gen.ts",
-    // wasm-bindgen glue for the GPUI demos (pnpm demo:build).
-    "public/demo/**",
+    // wasm-bindgen glue for the GPUI gallery (pnpm demo:build).
+    "gpui/target/**",
     // Bklit UI chart source, vendored from the @bklit registry and refreshed
     // with `shadcn add --overwrite`, so local lint fixes wouldn't survive.
     "components/charts/**",

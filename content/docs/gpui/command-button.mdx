@@ -7,7 +7,7 @@ category: Utility
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="command-button" eager />
+  <CommandButton shortcut="mod+s">Save</CommandButton>
 </PreviewCard>
 
 ## Install
@@ -41,7 +41,7 @@ impl Render for ButtonDemo {
 Each part of the shortcut gets its own cap.
 
 <PreviewCard>
-  <GpuiPreview demo="command-button" variant="three-keys" />
+  <CommandButton shortcut="mod+shift+p">Command palette</CommandButton>
 </PreviewCard>
 
 ```rust
@@ -55,7 +55,7 @@ CommandButton::new("palette")
 `enter`, `esc`, `space`, and the arrow keys render as symbols or short names.
 
 <PreviewCard>
-  <GpuiPreview demo="command-button" variant="named-keys" />
+  <CommandButton shortcut="mod+enter">Send</CommandButton>
 </PreviewCard>
 
 ```rust
@@ -69,7 +69,7 @@ CommandButton::new("send")
 Hide the caps with `show_shortcut(false)`.
 
 <PreviewCard>
-  <GpuiPreview demo="command-button" variant="no-keycaps" />
+  <CommandButton shortcut="alt+n" showShortcut={false}>New file</CommandButton>
 </PreviewCard>
 
 ```rust
