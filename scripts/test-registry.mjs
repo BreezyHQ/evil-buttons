@@ -29,10 +29,6 @@ if (index.name !== "evil-buttons") {
 const manifest = JSON.parse(
   await readFile(resolve(root, "registry.components.json"), "utf8"),
 );
-const mdxSource = await readFile(
-  resolve(root, "components/mdx-custom-components.tsx"),
-  "utf8",
-);
 // The landing carousel lists every component in its showcase.
 const showcaseSource = await readFile(
   resolve(root, "components/landing/showcase.ts"),
@@ -55,13 +51,15 @@ for (const name of indexNames) {
 }
 
 for (const entry of manifest) {
+  // Docs pages import buttons by exportName; see lib/mdx-plugins.ts.
   // Word-boundary match so "GridButton" doesn't satisfy a "Button" check.
-  const token = new RegExp(`\\b${entry.exportName}\\b`);
+  const exported = new RegExp(
+    `^export (?:default )?(?:(?:function|const) |\\{[^}]*)?\\b${entry.exportName}\\b`,
+    "m",
+  );
 
-  if (!token.test(mdxSource)) {
-    fail(
-      `components/mdx-custom-components.tsx does not reference ${entry.exportName} (${entry.name})`,
-    );
+  if (!exported.test(await readFile(resolve(root, entry.file), "utf8"))) {
+    fail(`${entry.file} does not export ${entry.exportName} (${entry.name})`);
   }
 
   if (!showcaseSource.includes(`registryName: "${entry.name}"`)) {

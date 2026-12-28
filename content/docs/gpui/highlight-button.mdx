@@ -7,7 +7,11 @@ category: Effects
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="highlight-button" eager />
+  <div className="flex flex-wrap items-center justify-center gap-4">
+    <HighlightButton>Hover Me</HighlightButton>
+    <HighlightButton variant="secondary">Click Me</HighlightButton>
+    <HighlightButton variant="outline">Outline</HighlightButton>
+  </div>
 </PreviewCard>
 
 ## Install
@@ -40,7 +44,7 @@ impl Render for ButtonDemo {
 A flat, muted fill.
 
 <PreviewCard>
-  <GpuiPreview demo="highlight-button" variant="secondary" />
+  <HighlightButton variant="secondary">Click Me</HighlightButton>
 </PreviewCard>
 
 ```rust
@@ -52,7 +56,7 @@ HighlightButton::new("click", "Click Me").variant(HighlightButtonVariant::Second
 The page background with a hairline border.
 
 <PreviewCard>
-  <GpuiPreview demo="highlight-button" variant="outline" />
+  <HighlightButton variant="outline">Outline</HighlightButton>
 </PreviewCard>
 
 ```rust
@@ -64,7 +68,7 @@ HighlightButton::new("outline", "Outline").variant(HighlightButtonVariant::Outli
 Any color works for the spotlight and the border.
 
 <PreviewCard>
-  <GpuiPreview demo="highlight-button" variant="custom-colors" />
+  <HighlightButton variant="outline" highlightColor="rgb(59 130 246 / 0.3)" borderColor="rgb(59 130 246)">Blue Glow</HighlightButton>
 </PreviewCard>
 
 ```rust

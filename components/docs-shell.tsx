@@ -1,31 +1,25 @@
 import type { ReactNode } from "react";
 import { DocsCommandMenu } from "@/components/docs-command-menu";
-import { type DocsNavSection, DocsMobileNav, DocsSidebar } from "@/components/docs-sidebar";
-import type { Framework } from "@/lib/framework";
-
-type DocsShellProps = {
-  children: ReactNode;
-  componentPages: { title: string; url: string; framework: Framework }[];
-  sections: Record<Framework, DocsNavSection[]>;
-  counterparts: Record<string, string>;
-};
+import { DocsMobileNav, DocsSidebar } from "@/components/docs-sidebar";
+import { docsNavPages, docsSections } from "@/lib/docs-nav";
 
 /**
  * Docs chrome: sidebar | page | contents, ruled apart with hairlines; no top
  * bar. `.docs-theme` gives the docs the landing shader's blue as their accent.
  */
-export function DocsShell({ children, componentPages, sections, counterparts }: DocsShellProps) {
+export function DocsShell({ children }: { children: ReactNode }) {
   return (
     <div
       data-docs-scroll
+      data-scroll-restoration-id="docs"
       className="docs-theme docs-scroll relative h-dvh overflow-y-auto bg-background font-display text-foreground"
     >
-      <DocsMobileNav sections={sections} counterparts={counterparts} />
+      <DocsMobileNav sections={docsSections} />
       <div className="mx-auto flex w-full max-w-[1440px]">
-        <DocsSidebar sections={sections} counterparts={counterparts} />
+        <DocsSidebar sections={docsSections} />
         <main className="min-w-0 flex-1">{children}</main>
       </div>
-      <DocsCommandMenu pages={componentPages} />
+      <DocsCommandMenu pages={docsNavPages} />
     </div>
   );
 }

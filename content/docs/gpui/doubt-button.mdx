@@ -7,7 +7,7 @@ category: Interactive
 ## Preview
 
 <PreviewCard live title="DoubtButton" note="Keep clicking through the doubt">
-  <GpuiPreview demo="doubt-button" eager />
+  <DoubtButton>Delete everything</DoubtButton>
 </PreviewCard>
 
 ## Install
@@ -32,7 +32,11 @@ DoubtButton::new("wipe")
 Pass a single confirmation for a lightweight "are you sure?" gate.
 
 <PreviewCard title="One doubt" note="Two clicks total">
-  <GpuiPreview demo="doubt-button" variant="one-doubt" />
+  <DoubtButton
+    label="Log out"
+    confirmations={["Sure about that?"]}
+    successLabel="Bye."
+  />
 </PreviewCard>
 
 ```rust
@@ -47,7 +51,19 @@ DoubtButton::new("log-out")
 A longer chain for the truly irreversible.
 
 <PreviewCard title="Maximum dread" note="Push through every doubt">
-  <GpuiPreview demo="doubt-button" variant="maximum-dread" />
+  <DoubtButton
+    label="Self destruct"
+    confirmations={[
+      "Are you sure?",
+      "Like, really?",
+      "No takebacks.",
+      "Think it through.",
+      "Final answer?",
+      "Going once...",
+      "Going twice...",
+    ]}
+    successLabel="Boom."
+  />
 </PreviewCard>
 
 ```rust

@@ -7,7 +7,7 @@ category: Interactive
 ## Preview
 
 <PreviewCard live title="HoldButton" note="Press and hold to delete">
-  <GpuiPreview demo="hold-button" eager />
+  <HoldButton />
 </PreviewCard>
 
 ## Install
@@ -35,7 +35,7 @@ HoldButton::new("delete")
 A snappier 800ms hold for low-stakes confirmations.
 
 <PreviewCard title="Fast hold" note="Hold for 800ms">
-  <GpuiPreview demo="hold-button" variant="fast" />
+  <HoldButton duration={800} label="Hold to dismiss" successLabel="Dismissed" />
 </PreviewCard>
 
 ```rust
@@ -50,7 +50,7 @@ HoldButton::new("dismiss")
 A longer 2.5s hold for high-stakes, irreversible actions.
 
 <PreviewCard title="Slow hold" note="Hold for 2.5s">
-  <GpuiPreview demo="hold-button" variant="slow" />
+  <HoldButton duration={2500} label="Hold to wipe account" successLabel="Wiped" />
 </PreviewCard>
 
 ```rust

@@ -25,7 +25,8 @@ tear like movie tickets, burn to ash and detonate on a slide. Installed with the
 <a href="https://crates.io/crates/evilbuttons"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/crates/v/evilbuttons.svg?logo=rust&mode=dark" /><img alt="crates.io version" src="https://shieldcn.dev/crates/v/evilbuttons.svg?logo=rust&mode=light" /></picture></a>
 </p>
 
-<img width="100%" alt="Evil Buttons: animated buttons for shadcn/ui and GPUI" src="./public/og-image.png" />
+<img width="1602" height="1012" alt="Evil Buttons: animated buttons for shadcn/ui and GPUI" src="https://github.com/user-attachments/assets/b52dd701-43e3-417f-a239-1dca3daa44c3" />
+
 
 </div>
 
@@ -83,7 +84,7 @@ heavy motion that steps aside under `prefers-reduced-motion`.
 ## GPUI
 
 All the buttons are also ported to [GPUI](https://gpui.rs), Zed's Rust UI framework, in [`gpui/`](gpui).
-Live demos and docs: [evilbuttons.com/docs/gpui](https://www.evilbuttons.com/docs/gpui).
+Docs: [evilbuttons.com/docs/gpui](https://www.evilbuttons.com/docs/gpui).
 
 ```sh
 cargo add evilbuttons

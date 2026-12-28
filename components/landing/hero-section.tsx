@@ -1,12 +1,14 @@
 "use client";
 
 import Gravity, { MatterBody } from "@/components/physics/gravity";
-import { ButtonPreview } from "@/components/landing/previews";
+import { ButtonPreview, isPreviewLoaded, preloadPreview } from "@/components/landing/previews";
 import { showcase } from "@/components/landing/showcase";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { siteConfig } from "@/lib/seo";
 import { ArrowUpRight } from "@phosphor-icons/react";
-import Link from "next/link";
+import logo from "@/assets/img/logo-40.webp?no-inline";
+import Link from "@/components/link";
+import { useEffect, useState } from "react";
 
 const matterOptions = {
   friction: 0.45,
@@ -31,6 +33,19 @@ type HeroSectionProps = {
 };
 
 export function HeroSection({ trapped = false }: HeroSectionProps) {
+  // Gravity measures each button once, when it mounts, so it waits for all of them.
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    Promise.allSettled(showcase.map((item) => preloadPreview(item.registryName))).then(() => {
+      if (mounted) setReady(true);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <div className="relative h-dvh overflow-hidden bg-background text-foreground">
       <div className="pointer-events-none relative z-10 flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5">
@@ -39,10 +54,10 @@ export function HeroSection({ trapped = false }: HeroSectionProps) {
             {trapped ? (
               <div className="inline-flex items-center gap-2 opacity-85">
                 <img
-                  src="/logo.png"
+                  src={logo}
                   alt="Evil Buttons"
-                  width={512}
-                  height={512}
+                  width={40}
+                  height={40}
                   className="h-auto w-9 sm:w-10"
                 />
                 <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
@@ -55,10 +70,10 @@ export function HeroSection({ trapped = false }: HeroSectionProps) {
                 className="pointer-events-auto inline-flex items-center gap-2 transition-opacity hover:opacity-85"
               >
                 <img
-                  src="/logo.png"
+                  src={logo}
                   alt="Evil Buttons"
-                  width={512}
-                  height={512}
+                  width={40}
+                  height={40}
                   className="h-auto w-9 sm:w-10"
                 />
                 <span className="font-display text-base font-semibold tracking-tight sm:text-lg">
@@ -86,30 +101,34 @@ export function HeroSection({ trapped = false }: HeroSectionProps) {
         </div>
       </div>
 
-      <Gravity
-        gravity={{ x: 0, y: 1 }}
-        addTopWall={false}
-        grabCursor={false}
-        className="inset-0"
-      >
-        {showcase.map((item, index) => {
-          const { x, y, angle } = getDropPosition(index);
+      {ready ? (
+        <Gravity
+          gravity={{ x: 0, y: 1 }}
+          addTopWall={false}
+          grabCursor={false}
+          className="inset-0"
+        >
+          {showcase.map((item, index) => {
+            // One that failed to load would be a body with no size.
+            if (!isPreviewLoaded(item.registryName)) return null;
+            const { x, y, angle } = getDropPosition(index);
 
-          return (
-            <MatterBody
-              key={item.registryName}
-              x={x}
-              y={y}
-              angle={angle}
-              matterBodyOptions={matterOptions}
-            >
-              <div className="origin-center scale-[0.82] sm:scale-90">
-                <ButtonPreview registryName={item.registryName} />
-              </div>
-            </MatterBody>
-          );
-        })}
-      </Gravity>
+            return (
+              <MatterBody
+                key={item.registryName}
+                x={x}
+                y={y}
+                angle={angle}
+                matterBodyOptions={matterOptions}
+              >
+                <div className="origin-center scale-[0.82] sm:scale-90">
+                  <ButtonPreview registryName={item.registryName} />
+                </div>
+              </MatterBody>
+            );
+          })}
+        </Gravity>
+      ) : null}
 
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground sm:text-[11px] sm:tracking-[0.2em]">

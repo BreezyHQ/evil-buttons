@@ -1,9 +1,8 @@
 "use client";
 
 import { GithubLogoIcon, HeartIcon, ListIcon, XLogoIcon } from "@phosphor-icons/react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/link";
+import { usePathname } from "@/lib/navigation";
 import {
   useEffect,
   useLayoutEffect,
@@ -25,7 +24,8 @@ import { DOCS_ROOT, frameworkOf, type Framework } from "@/lib/framework";
 import { siteConfig } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 // Imported so its URL changes with the file; a cached old logo can't linger.
-import logo from "@/public/logo.png";
+// no-inline: one cached file shared by every page instead of a copy in the HTML.
+import logo from "@/assets/img/logo-28.webp?no-inline";
 
 type DocsNavPage = {
   title: string;
@@ -189,17 +189,26 @@ const footerLink =
   "inline-flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Brand, framework and search: what used to live in a top bar. */
-function SidebarHead({ counterparts }: { counterparts: Record<string, string> }) {
+function SidebarHead() {
   return (
     <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3">
       <Link
         href="/"
         className="flex h-8 items-center gap-2 text-foreground transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Image src={logo} alt="" className="h-auto w-7" />
+        {/* Lazy, because phones keep this sidebar hidden. */}
+        <img
+          src={logo}
+          alt=""
+          width={28}
+          height={28}
+          loading="lazy"
+          decoding="async"
+          className="h-auto w-7"
+        />
         <span className="text-[15px] font-semibold tracking-tight">EvilButtons</span>
       </Link>
-      <FrameworkSwitch counterparts={counterparts} />
+      <FrameworkSwitch />
       <DocsSearchButton />
     </div>
   );
@@ -256,17 +265,15 @@ const navScroll =
 type SidebarProps = {
   /** One sidebar per framework; the current path picks which one shows. */
   sections: Record<Framework, DocsNavSection[]>;
-  /** Where the React | GPUI switch goes from each docs url. */
-  counterparts: Record<string, string>;
 };
 
 /** The desktop sidebar: full height, ruled off from the page. */
-export function DocsSidebar({ sections, counterparts }: SidebarProps) {
+export function DocsSidebar({ sections }: SidebarProps) {
   const nav = useNav(sections);
 
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start border-r border-border md:flex">
-      <SidebarHead counterparts={counterparts} />
+      <SidebarHead />
       <div className={navScroll}>{nav}</div>
       <SidebarFooter />
     </aside>
@@ -274,7 +281,7 @@ export function DocsSidebar({ sections, counterparts }: SidebarProps) {
 }
 
 /** Phones: the same sidebar in a sheet, from a floating menu button. */
-export function DocsMobileNav({ sections, counterparts }: SidebarProps) {
+export function DocsMobileNav({ sections }: SidebarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const nav = useNav(sections);
@@ -303,7 +310,7 @@ export function DocsMobileNav({ sections, counterparts }: SidebarProps) {
         showCloseButton
       >
         <SheetTitle className="sr-only">Docs</SheetTitle>
-        <SidebarHead counterparts={counterparts} />
+        <SidebarHead />
         <div className={navScroll}>{nav}</div>
         <SidebarFooter />
       </SheetContent>

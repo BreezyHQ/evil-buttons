@@ -7,7 +7,6 @@ import {
   XLogoIcon,
   YoutubeLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
-import Image from "next/image";
 import type { ComponentType, SVGProps } from "react";
 import { TestimonialsGrid } from "@/components/landing/testimonials-grid";
 import { testimonials, type Testimonial } from "@/components/landing/testimonials";
@@ -29,11 +28,13 @@ const platformIcon: Partial<
 function Avatar({ item }: { item: Testimonial }) {
   if (item.avatar) {
     return (
-      <Image
+      <img
         src={item.avatar}
         alt=""
         width={36}
         height={36}
+        loading="lazy"
+        decoding="async"
         className="chamfer size-9 shrink-0 bg-muted object-cover [--cut:6px]"
       />
     );

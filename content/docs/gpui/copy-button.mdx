@@ -7,7 +7,7 @@ category: Utility
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="copy-button" eager />
+  <CopyButton value="pnpm dlx shadcn@latest add @evilbuttons/copy-button" />
 </PreviewCard>
 
 ## Install
@@ -39,7 +39,7 @@ impl Render for ButtonDemo {
 Name the action after what it copies.
 
 <PreviewCard>
-  <GpuiPreview demo="copy-button" variant="custom-labels" />
+  <CopyButton value="git clone https://github.com/radiumcoders/Evil-Buttons.git" copyLabel="Copy clone URL" copiedLabel="Clone URL copied" />
 </PreviewCard>
 
 ```rust
@@ -53,7 +53,7 @@ CopyButton::new("clone", "git clone https://github.com/radiumcoders/Evil-Buttons
 Turn off `show_value` when the text shouldn't be flashed on screen, like an API key.
 
 <PreviewCard>
-  <GpuiPreview demo="copy-button" variant="secret" />
+  <CopyButton value="sk_live_51Hx9example" copyLabel="Copy API key" copiedLabel="API key copied" showValue={false} timeout={3000} />
 </PreviewCard>
 
 ```rust

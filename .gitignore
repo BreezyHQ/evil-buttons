@@ -13,10 +13,10 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
-/.source/
+# vite, nitro and tanstack start
+/.output/
+/.nitro/
+/.tanstack/
 
 # production
 /build
@@ -40,9 +40,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # rust (GPUI port in gpui/)
 /gpui/target/
-# GPUI demo bundle, built from gpui/crates/gallery (pnpm demo:build)
-/public/demo/

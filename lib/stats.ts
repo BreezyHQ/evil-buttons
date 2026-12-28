@@ -1,10 +1,6 @@
-import { unstable_cache } from "next/cache";
 import { showcase } from "@/components/landing/showcase";
 import { siteConfig } from "@/lib/seo";
 import { createTracwellMcp, TRACWELL_PROJECT_ID } from "@/lib/tracwell-mcp";
-
-/** Seconds a fetched number is served before it's refreshed. */
-const REVALIDATE = 10 * 60;
 
 export type RankedCount = { name: string; count: number };
 
@@ -29,7 +25,7 @@ const EMPTY_TRACWELL: TracwellStats = {
   mostCopied: [],
 };
 
-async function fetchStars(): Promise<number | null> {
+async function fetchStars(): Promise<number> {
   const repo = new URL(siteConfig.github).pathname.slice(1);
   const token = process.env.GITHUB_TOKEN;
   const response = await fetch(`https://api.github.com/repos/${repo}`, {
@@ -37,11 +33,12 @@ async function fetchStars(): Promise<number | null> {
       accept: "application/vnd.github+json",
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
-    next: { revalidate: REVALIDATE },
+    signal: AbortSignal.timeout(5000),
   });
-  if (!response.ok) return null;
+  if (!response.ok) throw new Error(`GitHub: ${response.status}`);
   const { stargazers_count } = (await response.json()) as { stargazers_count?: number };
-  return stargazers_count ?? null;
+  if (stargazers_count === undefined) throw new Error("GitHub: no star count");
+  return stargazers_count;
 }
 
 /** The project's first day; nothing was tracked before it. */
@@ -144,41 +141,51 @@ function viewsByReferrer(sources: Breakdown[]): RankedCount[] {
 }
 
 /** Reads the all-time numbers and breakdowns over Tracwell's MCP server. */
-const fetchTracwell = unstable_cache(
-  async (): Promise<TracwellStats> => {
-    const key = process.env.TRACWELL_MCP_KEY;
-    if (!key) return EMPTY_TRACWELL;
-    const mcp = await createTracwellMcp(key);
-    const range = { projectId: TRACWELL_PROJECT_ID, ...allTime() };
-    const [overview, installs] = await Promise.all([
-      mcp.callTool("analytics_overview", range),
-      mcp.callTool("analytics_event_detail", {
-        ...range,
-        eventName: "install_command_copied",
-      }),
-    ]);
-    const traffic = overview.structuredContent as Overview;
-    const copies = installs.structuredContent as EventDetail;
-    return {
-      pageViews: traffic?.metrics?.views?.value ?? null,
-      installsCopied: eventTotal(copies),
-      // Tracwell orders sources by visitors, so they're re-ranked by page views.
-      sources: viewsByReferrer(traffic?.breakdowns?.sources ?? []).slice(0, 6),
-      mostCopied: copiesByComponent(copies).slice(0, 6),
-    };
-  },
-  // Bump when the shape changes, so a cached entry of the old shape is never served.
-  ["tracwell-stats-v4"],
-  { revalidate: REVALIDATE },
-);
+async function fetchTracwell(): Promise<TracwellStats> {
+  const key = process.env.TRACWELL_MCP_KEY;
+  if (!key) return EMPTY_TRACWELL;
+  const mcp = await createTracwellMcp(key, AbortSignal.timeout(6000));
+  const range = { projectId: TRACWELL_PROJECT_ID, ...allTime() };
+  const [overview, installs] = await Promise.all([
+    mcp.callTool("analytics_overview", range),
+    mcp.callTool("analytics_event_detail", {
+      ...range,
+      eventName: "install_command_copied",
+    }),
+  ]);
+  const traffic = overview.structuredContent as Overview;
+  const copies = installs.structuredContent as EventDetail;
+  return {
+    pageViews: traffic?.metrics?.views?.value ?? null,
+    installsCopied: eventTotal(copies),
+    // Tracwell orders sources by visitors, so they're re-ranked by page views.
+    sources: viewsByReferrer(traffic?.breakdowns?.sources ?? []).slice(0, 6),
+    mostCopied: copiesByComponent(copies).slice(0, 6),
+  };
+}
 
-/** Every stat is independent: one failing source never hides the others. */
+/** A failed read is cached with the page for an hour, so try once more first. */
+function withRetry<T>(read: () => Promise<T>): Promise<T> {
+  return read().catch(read);
+}
+
+/**
+ * Every stat is independent: one failing source never hides the others, and
+ * falls back to its numbers from the last build. Not cached here; the routes
+ * that call it are (see routeRules in vite.config.ts).
+ */
 export async function getStats(): Promise<SiteStats> {
+  const built = import.meta.env.BUILD_STATS;
   const [stars, tracwell] = await Promise.all([
-    fetchStars().catch(() => null),
-    fetchTracwell().catch((error: unknown) => {
+    withRetry(fetchStars).catch((error: unknown) => {
+      console.warn("GitHub stars unavailable:", error);
+      return built?.stars ?? null;
+    }),
+    withRetry(fetchTracwell).catch((error: unknown) => {
       console.warn("Tracwell stats unavailable:", error);
-      return EMPTY_TRACWELL;
+      if (!built) return EMPTY_TRACWELL;
+      const { pageViews, installsCopied, sources, mostCopied } = built;
+      return { pageViews, installsCopied, sources, mostCopied };
     }),
   ]);
   return { stars, ...tracwell };

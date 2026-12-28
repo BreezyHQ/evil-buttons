@@ -7,7 +7,7 @@ category: Mischief
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="sticky-button" eager />
+  <StickyButton>Deploy Doom</StickyButton>
 </PreviewCard>
 
 ## Install
@@ -36,7 +36,7 @@ impl Render for ButtonDemo {
 A wider field and a stronger pull make the button chase the cursor from far away.
 
 <PreviewCard>
-  <GpuiPreview demo="sticky-button" variant="clingy" />
+  <StickyButton radius={220} strength={0.7} parallax={0.6}>Can't Escape</StickyButton>
 </PreviewCard>
 
 ```rust
@@ -51,7 +51,7 @@ StickyButton::new("clingy", "Can't Escape")
 A tight field with no tilt, for a gentle magnetic nudge.
 
 <PreviewCard>
-  <GpuiPreview demo="sticky-button" variant="subtle" />
+  <StickyButton radius={60} strength={0.25} parallax={0.2} tilt={0}>Barely Sticky</StickyButton>
 </PreviewCard>
 
 ```rust

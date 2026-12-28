@@ -11,11 +11,11 @@ Every new button must include:
 - **Accessible HTML:** Prefer a real `<button>` unless the component is explicitly link-based. Forward standard button props where reasonable, preserve focus states, and keep labels readable.
 - **Motion safety:** Hover, press, and animation states should respect `motion-reduce` when animation is significant.
 - **Documentation:** Add a matching MDX page in `content/docs/` with preview, install command, usage example, props table, notes, and registry details.
-- **Registry support:** Add an entry to `registry.components.json` so `pnpm registry:build` generates its `public/r/<name>.json` file and updates `public/r/index.json`. Also register it in `components/mdx-custom-components.tsx` and the landing showcase (`components/landing/showcase.ts` plus a preview in `components/landing/previews/`); `pnpm registry:test` checks all of these.
+- **Registry support:** Add an entry to `registry.components.json` so `pnpm registry:build` generates its `public/r/<name>.json` file and updates `public/r/index.json`. Also add it to the landing showcase (`components/landing/showcase.ts` plus a preview in `components/landing/previews/`); `pnpm registry:test` checks all of these.
 - **GPUI version:** Every button also ships as a Rust button for [GPUI](https://gpui.rs), and CI fails without it. Add all three pieces:
   - The button in `gpui/crates/evilbuttons/src/<name>.rs`, declared and re-exported in `lib.rs`.
   - A gallery demo in `gpui/crates/gallery/src/demos/<name>.rs` whose `slug` is the button's `docSlug`, declared and listed in `ALL` in `demos/mod.rs`.
-  - A docs page at `content/docs/gpui/<docSlug>.mdx` with `<GpuiPreview demo="<docSlug>" />`.
+  - A docs page at `content/docs/gpui/<docSlug>.mdx` that shows the React button in its `<PreviewCard>`s.
 - **Dependencies declared:** Any runtime dependency must be listed in the registry item. Registry dependencies should be listed separately from npm dependencies.
 - **Consistent imports:** Use the project alias and helpers already used in the repo, especially `cn` from `@/lib/utils` when composing classes.
 
@@ -67,15 +67,15 @@ cargo clippy -p evilbuttons -- -D warnings
 cargo test -p evilbuttons
 ```
 
-Then build the browser demos from the repo root and check the new docs page. The setup it needs is listed at the top of `gpui/scripts/build-demo.sh`.
+Then run the gallery in `gpui/` and compare the Rust button with the React one:
 
 ```bash
-pnpm demo:build
+cargo run -p evilbuttons-gallery -- --demo <docSlug>
 ```
 
-CI runs the `pnpm` checks on every pull request. When `gpui/` changes, it also runs the cargo checks and compiles the demos.
+CI runs the `pnpm` checks on every pull request. When `gpui/` changes, it also runs the cargo checks and compiles the gallery.
 
-If a command fails because of an existing unrelated issue, mention the exact file and error in your handoff. If `next build` needs network access for Google Fonts, rerun it in an environment where font fetching is available.
+If a command fails because of an existing unrelated issue, mention the exact file and error in your handoff.
 
 ## Style Guidance
 

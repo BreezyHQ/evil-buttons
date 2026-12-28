@@ -16,8 +16,8 @@ gpui = { package = "gpui-pre", version = "0.3.9" }
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.9" }
 evilbuttons = { path = "crates/evilbuttons" }
 
-# Only the wasm demo bundle builds in release; keep it small.
+# Only the wasm gallery builds in release; keep it small.
 [profile.release]
-opt-level = "s"
+opt-level = "z"
 lto = true
 codegen-units = 1

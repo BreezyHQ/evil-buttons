@@ -7,7 +7,7 @@ category: Mischief
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="voodoo-button" eager />
+  <VoodooButton />
 </PreviewCard>
 
 ## Install
@@ -38,7 +38,7 @@ impl Render for ButtonDemo {
 Pass more labels for a longer ritual.
 
 <PreviewCard>
-  <GpuiPreview demo="voodoo-button" variant="one-pin-per-label" />
+  <VoodooButton labels={["Do it", "Harder", "Again", "One more", "Last one"]} cursedLabel="It is done" />
 </PreviewCard>
 
 ```rust

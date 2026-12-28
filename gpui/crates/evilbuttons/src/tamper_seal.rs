@@ -413,7 +413,7 @@ impl Fold {
     fn new(q: V2, w: f32) -> Option<Self> {
         let q = clamp_q(q);
         let len = length(q);
-        (len >= 0.5).then(|| Self {
+        (len >= 0.5).then_some(Self {
             u: (q.0 / len, q.1 / len),
             mid: (w + q.0 / 2.0, q.1 / 2.0),
             len,

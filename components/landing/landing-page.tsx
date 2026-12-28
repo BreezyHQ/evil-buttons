@@ -7,8 +7,7 @@ import {
   Star,
   Sun,
 } from "@phosphor-icons/react";
-import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { motion, useReducedMotion } from "motion/react";
 import {
   type PointerEvent,
@@ -29,7 +28,8 @@ import { useAppTheme } from "@/hooks/use-app-theme";
 import { siteConfig } from "@/lib/seo";
 import { toggleTheme } from "@/lib/theme-preference";
 // Imported so its URL changes with the file; a cached old logo can't linger.
-import logo from "@/public/logo.png";
+// no-inline: one cached file shared by every page instead of a copy in the HTML.
+import logo from "@/assets/img/logo-28.webp?no-inline";
 
 type LandingPageProps = {
   /** Sections below the first screen, rendered on the server. */
@@ -73,7 +73,7 @@ export function Navbar() {
             href="/"
             className="flex items-center gap-2 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Image src={logo} alt="" className="size-7" />
+            <img src={logo} alt="" width={28} height={28} decoding="async" className="size-7" />
             <span className="text-base font-semibold tracking-tight">Evil Buttons</span>
           </Link>
         </div>

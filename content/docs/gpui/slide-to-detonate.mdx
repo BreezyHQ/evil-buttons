@@ -7,7 +7,7 @@ category: Interactive
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="slide-to-detonate" eager />
+  <SlideToDetonate>Slide to detonate</SlideToDetonate>
 </PreviewCard>
 
 ## Install
@@ -40,7 +40,7 @@ impl Render for ButtonDemo {
 The groove follows the page by default: dark on light pages, light on dark ones. `SlideToDetonateVariant::Light` or `Dark` keeps one everywhere.
 
 <PreviewCard>
-  <GpuiPreview demo="slide-to-detonate" variant="light" />
+  <SlideToDetonate variant="light">Slide to detonate</SlideToDetonate>
 </PreviewCard>
 
 ```rust
@@ -52,7 +52,7 @@ SlideToDetonate::new("launch").variant(SlideToDetonateVariant::Light)
 High `resistance` makes the handle lag further behind the pointer the closer it gets to the end.
 
 <PreviewCard>
-  <GpuiPreview demo="slide-to-detonate" variant="heavy-fuse" />
+  <SlideToDetonate resistance={0.85}>Push through</SlideToDetonate>
 </PreviewCard>
 
 ```rust
@@ -66,7 +66,7 @@ SlideToDetonate::new("launch")
 `smoothness(0.0)` and `resistance(0.0)` give a direct, one-to-one drag with no spring.
 
 <PreviewCard>
-  <GpuiPreview demo="slide-to-detonate" variant="locked" />
+  <SlideToDetonate smoothness={0} resistance={0}>Slide to detonate</SlideToDetonate>
 </PreviewCard>
 
 ```rust
@@ -78,7 +78,7 @@ SlideToDetonate::new("launch").smoothness(0.0).resistance(0.0)
 High `smoothness` lets the handle glide behind the pointer on a loose spring.
 
 <PreviewCard>
-  <GpuiPreview demo="slide-to-detonate" variant="floaty" />
+  <SlideToDetonate smoothness={0.9}>Slide to detonate</SlideToDetonate>
 </PreviewCard>
 
 ```rust

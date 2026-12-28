@@ -1,22 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 
 export function DropTrap() {
-  const router = useRouter();
+  const navigate = useNavigate();
 
   useEffect(() => {
     window.history.pushState({ dropTrap: true }, "", "/drop");
 
     const onPopState = () => {
       window.history.pushState({ dropTrap: true }, "", "/drop");
-      router.replace("/drop");
+      void navigate({ to: "/drop", replace: true });
     };
 
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [router]);
+  }, [navigate]);
 
   return null;
 }

@@ -7,7 +7,7 @@ category: Mischief
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="thruster-button" eager />
+  <ThrusterButton>Liftoff</ThrusterButton>
 </PreviewCard>
 
 ## Install
@@ -41,7 +41,7 @@ impl Render for ButtonDemo {
 High thrust makes it snap across the playground and slam on the brakes.
 
 <PreviewCard>
-  <GpuiPreview demo="thruster-button" variant="afterburner" />
+  <ThrusterButton thrust={7000}>Full Burn</ThrusterButton>
 </PreviewCard>
 
 ```rust
@@ -53,7 +53,7 @@ ThrusterButton::new("burn", "Full Burn").thrust(7000.0)
 Weak jets make it drift over slowly, sag and overshoot before it settles.
 
 <PreviewCard>
-  <GpuiPreview demo="thruster-button" variant="low-fuel" />
+  <ThrusterButton thrust={900} tilt={18}>Running on Fumes</ThrusterButton>
 </PreviewCard>
 
 ```rust

@@ -7,7 +7,7 @@ category: Interactive
 ## Preview
 
 <PreviewCard live title="StarThiefButton" note="Star it, then give it back">
-  <GpuiPreview demo="star-thief-button" eager />
+  <StarThiefButton count={4269} />
 </PreviewCard>
 
 ## Install
@@ -46,7 +46,7 @@ impl Render for ButtonDemo {
 Leave out `count` and the star sits in the window on its own, leaving an outline when it is stolen.
 
 <PreviewCard title="Without a count" note="Label only">
-  <GpuiPreview demo="star-thief-button" variant="without-a-count" />
+  <StarThiefButton>Star this repo</StarThiefButton>
 </PreviewCard>
 
 ```rust
@@ -56,7 +56,7 @@ StarThiefButton::new("star").label("Star this repo")
 ### Already starred
 
 <PreviewCard title="Already starred" note="Starts stolen">
-  <GpuiPreview demo="star-thief-button" variant="already-starred" />
+  <StarThiefButton count={128} defaultStarred>Starred</StarThiefButton>
 </PreviewCard>
 
 ```rust

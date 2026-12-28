@@ -17,7 +17,7 @@ Use this skill to add a new Evil Buttons component to the docs and shadcn regist
    - Use `scripts/generate-docs.mjs` to scaffold a page when starting from scratch.
    - Keep the install command as `<Cmd>@evilbuttons/<registry-name></Cmd>`.
    - Include a `<PreviewCard live>` using the real component (swapped for the dial-backed preview with prop controls when one exists in `components/landing/previews`).
-3. Add the preview component to `components/mdx-custom-components.tsx` if the MDX page references it.
+3. Use the component in the page by the `exportName` from `registry.components.json`. There is no import to add: `lib/mdx-plugins.ts` imports the buttons each page uses.
 4. Add the item to `scripts/build-registry.mjs`.
    - Read the source file with `readFile`.
    - Create a registry item with embedded `content`.
@@ -26,13 +26,13 @@ Use this skill to add a new Evil Buttons component to the docs and shadcn regist
 5. Add the GPUI (Rust) version. CI fails without all three pieces:
    - the button in `gpui/crates/evilbuttons/src/<name>.rs`, declared and re-exported in `lib.rs`
    - a gallery demo in `gpui/crates/gallery/src/demos/<name>.rs` with `slug: "<docSlug>"`, declared and listed in `ALL` in `demos/mod.rs`
-   - a docs page at `content/docs/gpui/<docSlug>.mdx` with `<GpuiPreview demo="<docSlug>" />`
+   - a docs page at `content/docs/gpui/<docSlug>.mdx` whose `<PreviewCard>`s show the React button (the site has no Rust demos)
 6. Generate and verify:
    - `npm run registry:build`
    - `npm run registry:test`
    - `npm run gpui:check` (names any missing GPUI piece)
    - `cargo fmt --all --check`, `cargo clippy -p evilbuttons -- -D warnings` and `cargo test -p evilbuttons` in `gpui/`
-   - `npm run demo:build`
+   - `cargo run -p evilbuttons-gallery -- --demo <docSlug>` in `gpui/`, to compare it with the React button
    - `npm run lint`
    - `npm run build`
 
@@ -122,7 +122,7 @@ The script refuses to overwrite an existing docs page unless `--force` is passed
 
 Before handing off, confirm:
 
-- The docs page renders with the component imported in `components/mdx-custom-components.tsx`.
+- The docs page renders the component.
 - `public/r/index.json` and `public/r/<name>.json` are regenerated.
 - `npm run registry:test` reports the item count and passes.
 - `npm run gpui:check` passes.
