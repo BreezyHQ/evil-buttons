@@ -7,7 +7,7 @@ category: Styles
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="neon-button" eager />
+  <NeonButton />
 </PreviewCard>
 
 ## Install
@@ -38,7 +38,7 @@ impl Render for ButtonDemo {
 Any color works.
 
 <PreviewCard>
-  <GpuiPreview demo="neon-button" variant="another-gas" />
+  <NeonButton label="OPEN" color="#18e0ff" dead={[0]} />
 </PreviewCard>
 
 ```rust
@@ -53,7 +53,7 @@ NeonButton::new("open")
 Pick them with `dead`. Without its S, this one is much friendlier.
 
 <PreviewCard>
-  <GpuiPreview demo="neon-button" variant="which-letters-die" />
+  <NeonButton label="SLAUGHTER" color="#8dff3a" dead={[0]} />
 </PreviewCard>
 
 ```rust

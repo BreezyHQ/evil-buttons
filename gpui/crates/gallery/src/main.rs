@@ -1,9 +1,9 @@
-//! Demo host for the GPUI live previews in the docs (evilbuttons.com/docs/gpui).
+//! Shows the buttons running, to compare them with the React ones.
 //!
-//! In the browser each docs preview is an iframe running this binary with
-//! `?demo=<slug>&variant=<name>&theme=<dark|light>`; it renders that one demo
-//! centred on the page. Natively, `cargo run -p evilbuttons-gallery` shows
-//! every demo in one window (pass `--theme light` for the light background).
+//! `cargo run -p evilbuttons-gallery` shows every demo in one window; pass
+//! `--demo <slug>` for one button and `--theme light` for the light background.
+//! The wasm build (`pnpm demo:build`) shows one demo per page, from
+//! `?demo=<slug>&variant=<name>&theme=<dark|light>`.
 
 #![cfg_attr(target_family = "wasm", no_main)]
 

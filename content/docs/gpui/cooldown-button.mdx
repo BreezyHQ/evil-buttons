@@ -7,7 +7,7 @@ category: Interactive
 ## Preview
 
 <PreviewCard live title="CooldownButton" note="Click, then try to click again">
-  <GpuiPreview demo="cooldown-button" eager />
+  <CooldownButton>Send it</CooldownButton>
 </PreviewCard>
 
 ## Install
@@ -32,7 +32,12 @@ CooldownButton::new("send")
 Tune `cooldown` and supply your own taunts.
 
 <PreviewCard title="Five second penalty" note="No spamming the API">
-  <GpuiPreview demo="cooldown-button" variant="longer-leash" />
+  <CooldownButton
+    cooldown={5000}
+    taunts={["Nope.", "Still waiting.", "Touch grass."]}
+  >
+    {"Refresh"}
+  </CooldownButton>
 </PreviewCard>
 
 ```rust

@@ -7,7 +7,7 @@ category: Real world
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="skip-ad-button" eager />
+  <SkipAdButton resetAfter={2000} />
 </PreviewCard>
 
 ## Install
@@ -38,7 +38,7 @@ impl Render for ButtonDemo {
 One short ad, and it really skips.
 
 <PreviewCard>
-  <GpuiPreview demo="skip-ad-button" variant="merciful" />
+  <SkipAdButton seconds={3} ads={1} resetAfter={2000} />
 </PreviewCard>
 
 ```rust
@@ -53,7 +53,7 @@ SkipAdButton::new("skip")
 Five ads in a row.
 
 <PreviewCard>
-  <GpuiPreview demo="skip-ad-button" variant="cruel" />
+  <SkipAdButton seconds={2} ads={5} moreLabel="Just one more" resetAfter={2000} />
 </PreviewCard>
 
 ```rust

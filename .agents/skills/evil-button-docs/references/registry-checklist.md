@@ -12,5 +12,5 @@ Use this checklist when debugging registry/docs mismatches.
 - The GPUI version is complete (`npm run gpui:check`):
   - `gpui/crates/evilbuttons/src/<name>.rs` defines the button, and `lib.rs` declares and re-exports it.
   - `gpui/crates/gallery/src/demos/<name>.rs` uses the button and sets `slug: "<docSlug>"`; `demos/mod.rs` declares it and lists it in `ALL`.
-  - `content/docs/gpui/<docSlug>.mdx` includes `<GpuiPreview demo="<docSlug>" />`.
+  - `content/docs/gpui/<docSlug>.mdx` shows the React button in `<PreviewCard live>`.
 - Run `npm run registry:build` before `npm run registry:test`.

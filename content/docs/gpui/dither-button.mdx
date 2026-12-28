@@ -6,8 +6,8 @@ category: Effects
 
 ## Preview
 
-<PreviewCard live title="DitherButton" note="Interactive">
-  <GpuiPreview demo="dither-button" eager />
+<PreviewCard title="DitherButton" note="Interactive">
+  <DitherButton>Deploy Doom</DitherButton>
 </PreviewCard>
 
 ## Install
@@ -38,7 +38,7 @@ impl Render for ButtonDemo {
 ### Rounded pill
 
 <PreviewCard title="Pill" note="Rounded full + extra padding">
-  <GpuiPreview demo="dither-button" variant="pill" />
+  <DitherButton className="rounded-full px-10 py-3 tracking-widest border-emerald-500 text-emerald-500" ditherColor="#10b981" ditherOpacity={0.5}>Press Start</DitherButton>
 </PreviewCard>
 
 ```rust
@@ -54,7 +54,7 @@ DitherButton::new("press-start", "Press Start")
 ### Hot pink
 
 <PreviewCard title="Hot pink" note="Magenta dither on deep navy">
-  <GpuiPreview demo="dither-button" variant="hot-pink" />
+  <DitherButton className="border-pink-400 bg-indigo-950 text-pink-400 rounded-none" ditherColor="#f472b6" ditherOpacity={0.5}>Synthwave</DitherButton>
 </PreviewCard>
 
 ```rust
@@ -68,7 +68,7 @@ DitherButton::new("synthwave", "Synthwave")
 ### Tiny chip
 
 <PreviewCard title="Chip" note="Compact size with thin border">
-  <GpuiPreview demo="dither-button" variant="chip" />
+  <DitherButton className="border px-3 py-1 text-xs">v0.1.0</DitherButton>
 </PreviewCard>
 
 ```rust
@@ -81,7 +81,7 @@ DitherButton::new("version", "v0.1.0")
 ### Chunky dither
 
 <PreviewCard title="Chunky" note="Big particles via dither_size(10.0)">
-  <GpuiPreview demo="dither-button" variant="chunky" />
+  <DitherButton ditherSize={10}>Boss Mode</DitherButton>
 </PreviewCard>
 
 ```rust
@@ -91,7 +91,7 @@ DitherButton::new("boss", "Boss Mode").dither_size(10.0)
 ### Fine dither
 
 <PreviewCard title="Fine" note="Tight particles via dither_size(2.0)">
-  <GpuiPreview demo="dither-button" variant="fine" />
+  <DitherButton ditherSize={2} ditherOpacity={0.7}>Hi-Res</DitherButton>
 </PreviewCard>
 
 ```rust

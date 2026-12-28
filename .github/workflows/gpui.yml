@@ -28,5 +28,5 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy -p evilbuttons -- -D warnings
       - run: cargo test -p evilbuttons
-      - name: Build the crate and the demo gallery for wasm (the docs previews use it)
+      - name: Build the crate and the demo gallery for wasm
         run: cargo build --release --target wasm32-unknown-unknown -p evilbuttons -p evilbuttons-gallery

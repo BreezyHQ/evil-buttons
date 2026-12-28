@@ -7,7 +7,7 @@ category: Effects
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="frame-button" eager />
+  <FrameButton>Get Started</FrameButton>
 </PreviewCard>
 
 ## Install
@@ -36,7 +36,7 @@ impl Render for ButtonDemo {
 Fills in with the foreground color on hover.
 
 <PreviewCard>
-  <GpuiPreview demo="frame-button" variant="secondary" />
+  <FrameButton variant="secondary">Get Started</FrameButton>
 </PreviewCard>
 
 ```rust
@@ -46,7 +46,7 @@ FrameButton::new("start", "Get Started").variant(FrameButtonVariant::Secondary)
 ### `Outline`
 
 <PreviewCard>
-  <GpuiPreview demo="frame-button" variant="outline" />
+  <FrameButton variant="outline">Get Started</FrameButton>
 </PreviewCard>
 
 ```rust
@@ -56,7 +56,7 @@ FrameButton::new("start", "Get Started").variant(FrameButtonVariant::Outline)
 ### Glow
 
 <PreviewCard>
-  <GpuiPreview demo="frame-button" variant="glow" />
+  <FrameButton variant="outline" glow hoverOffset={8}>Engage</FrameButton>
 </PreviewCard>
 
 ```rust

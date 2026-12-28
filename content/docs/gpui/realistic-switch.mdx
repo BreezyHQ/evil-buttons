@@ -7,7 +7,7 @@ category: Utility
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="realistic-switch" eager />
+  <RealisticSwitch size="lg" sound />
 </PreviewCard>
 
 ## Install
@@ -51,7 +51,11 @@ RealisticSwitch::new("live")
 Pass any color.
 
 <PreviewCard>
-  <GpuiPreview demo="realistic-switch" variant="colors" />
+  <div className="flex items-center gap-6">
+    <RealisticSwitch size="lg" defaultChecked />
+    <RealisticSwitch size="lg" color="#1f6feb" defaultChecked />
+    <RealisticSwitch size="lg" color="#f5f5f5" markColor="#2a2a2a" illuminated={false} />
+  </div>
 </PreviewCard>
 
 ```rust
@@ -77,7 +81,11 @@ div()
 ### Sizes
 
 <PreviewCard>
-  <GpuiPreview demo="realistic-switch" variant="sizes" />
+  <div className="flex items-center gap-6">
+    <RealisticSwitch size="sm" />
+    <RealisticSwitch />
+    <RealisticSwitch size="lg" />
+  </div>
 </PreviewCard>
 
 ```rust

@@ -6,8 +6,8 @@ category: Styles
 
 ## Preview
 
-<PreviewCard live>
-  <GpuiPreview demo="movie-pass" eager />
+<PreviewCard>
+  <MoviePassButton>Admit One</MoviePassButton>
 </PreviewCard>
 
 ## Install
@@ -40,7 +40,7 @@ impl Render for ButtonDemo {
 Both halves pivot on their shared bottom corners, opening a V along the tear.
 
 <PreviewCard>
-  <GpuiPreview demo="movie-pass" variant="tilt" />
+  <MoviePassButton variant="tilt">Book Seat</MoviePassButton>
 </PreviewCard>
 
 ```rust
@@ -52,7 +52,7 @@ MoviePassButton::new("book", "Book Seat").variant(MoviePassVariant::Tilt)
 The stub breaks off in a straight line and leaves a small gap.
 
 <PreviewCard>
-  <GpuiPreview demo="movie-pass" variant="snap" />
+  <MoviePassButton variant="snap">Book Seat</MoviePassButton>
 </PreviewCard>
 
 ```rust
@@ -64,7 +64,7 @@ MoviePassButton::new("book", "Book Seat").variant(MoviePassVariant::Snap)
 Pass `reset_delay(None)` to leave the ticket torn until it is clicked again, and swap the stub text with `stub`.
 
 <PreviewCard>
-  <GpuiPreview demo="movie-pass" variant="keep-it-torn" />
+  <MoviePassButton variant="tilt" resetDelay={null} stub="VIP">{"Backstage"}</MoviePassButton>
 </PreviewCard>
 
 ```rust

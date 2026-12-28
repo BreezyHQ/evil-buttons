@@ -330,20 +330,20 @@ for (const entry of manifest) {
     }
   }
 
-  // (c) The docs page. Commented-out or code-sample previews don't count.
+  // (c) The docs page, which previews the React button. Commented-out or
+  // code-sample previews don't count.
   const page = `${DOCS}/${docSlug}.mdx`;
   const pageSource = await readOptional(page);
-  const preview = `<GpuiPreview demo="${docSlug}" />`;
+  const preview = `<PreviewCard live><${exportName} /></PreviewCard>`;
   if (pageSource === null) {
     missing.push(`Docs page: add ${page} with \`${preview}\``);
   } else {
     const rendered = pageSource
       .replace(/\{\/\*[\s\S]*?\*\/\}|<!--[\s\S]*?-->/g, "")
       .replace(/^(`{3,})[\s\S]*?^\1/gm, "");
-    const demos = [
-      ...rendered.matchAll(/<GpuiPreview\b[^>]*?\sdemo="([^"]+)"/g),
-    ].map((match) => match[1]);
-    if (!demos.includes(docSlug)) {
+    // Demo wrappers count too, e.g. MorphStatusButtonDemo.
+    const button = new RegExp(`<PreviewCard\\b[^>]*>\\s[\\s\\S]*?<${exportName}(?:Demo)?\\b`);
+    if (!button.test(rendered)) {
       missing.push(`Docs page: ${page} has no preview. Add \`${preview}\``);
     }
   }

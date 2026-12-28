@@ -7,7 +7,7 @@ category: Styles
 ## Preview
 
 <PreviewCard live>
-  <GpuiPreview demo="retro-button" eager />
+  <RetroButton />
 </PreviewCard>
 
 ## Install
@@ -38,7 +38,7 @@ impl Render for ButtonDemo {
 Turn off `crashes` for a plain old button.
 
 <PreviewCard>
-  <GpuiPreview demo="retro-button" variant="stable-release" />
+  <RetroButton crashes={false}>OK</RetroButton>
 </PreviewCard>
 
 ```rust
@@ -52,7 +52,7 @@ RetroButton::new("ok")
 Greyed out the old way.
 
 <PreviewCard>
-  <GpuiPreview demo="retro-button" variant="disabled" />
+  <RetroButton disabled>Cancel</RetroButton>
 </PreviewCard>
 
 ```rust

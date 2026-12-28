@@ -4,8 +4,8 @@ Playful, highly animated, slightly evil buttons for [GPUI](https://gpui.rs), Zed
 framework. They're ported from the [Evil Buttons](https://www.evilbuttons.com) React registry,
 which lives at the root of this repo.
 
-**Live demos: [evilbuttons.com/docs/gpui](https://www.evilbuttons.com/docs/gpui).** Every preview there is the
-real Rust component, compiled to WebAssembly and rendered by GPUI's browser platform.
+**Docs: [evilbuttons.com/docs/gpui](https://www.evilbuttons.com/docs/gpui).** The previews there show the React
+buttons. To see the Rust ones, run `cargo run -p evilbuttons-gallery` in this folder.
 
 ```sh
 cargo add evilbuttons
@@ -52,8 +52,8 @@ element state, so give each one an id that's unique among its siblings.
 ```
 gpui/Cargo.toml             Cargo workspace
 gpui/crates/evilbuttons     the published crate (one module per button in src/)
-gpui/crates/gallery         the demos the docs pages embed, compiled to WebAssembly
-gpui/scripts/build-demo.sh  builds the gallery into public/demo/ (`pnpm demo:build`)
+gpui/crates/gallery         every button in one window, to try them out
+gpui/scripts/build-demo.sh  builds the gallery for the browser (`pnpm demo:build`)
 gpui/rust-toolchain.toml    current stable Rust + the wasm32 target
 ```
 
@@ -70,9 +70,8 @@ cargo clippy -p evilbuttons -- -D warnings
 cargo build --release --target wasm32-unknown-unknown -p evilbuttons
 ```
 
-The demo gallery and the docs pages live in this repo too. To see your changes in the docs, run
-`pnpm demo:build` from the repo root (it needs `wasm-bindgen-cli` 0.2.129), then `pnpm dev` and
-open `/docs/gpui/<slug>`.
+To see your changes, run `cargo run -p evilbuttons-gallery -- --demo <slug>`. For the docs pages, run
+`pnpm dev` from the repo root and open `/docs/gpui/<slug>`.
 
 ## Adding a button
 
@@ -81,9 +80,8 @@ Every new button needs a GPUI version, so port it in the same change as the Reac
 1. Port it to `gpui/crates/evilbuttons/src/<name>.rs` and export it from `lib.rs`.
 2. Add its demo to `gpui/crates/gallery/src/demos/<name>.rs` and register it in `demos/mod.rs`
    (`mod` and `ALL`).
-3. Add its docs page, `content/docs/gpui/<slug>.mdx`.
-4. Add its Props panel config to `components/gpui-dials.ts`, with the React prop names.
-5. Add it to the list at the top of this file.
+3. Add its docs page, `content/docs/gpui/<slug>.mdx`, with the React button in the previews.
+4. Add it to the list at the top of this file.
 
 ## License
 
